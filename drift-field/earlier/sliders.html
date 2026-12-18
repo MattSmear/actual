@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift field</title>
+<meta name="claude:search" content="Drift field is a small sine-tone instrument for a phone. It shows a few oscillators, each with pitch, fine tuning, volume and wander sliders, a start button, a master volume and a strip that traces loudness over the last ten seconds. You tune tones by hand, hear two close tones beat, and can snap a tone to a whole-number ratio of the first one. A plain black-on-white page. Also a drone maker, sine wave generator, oscillator bank, beat-frequency toy.">
+<style>
+:root{/* plan: a plain page in the old plain-HTML manner. Times for words, mono for numbers, link blue for anything live. One column, one block per tone, nothing hidden. */
+--paper:#fff;--ink:#111;--dim:#595959;--rule:#bbb;--free:#0000ee;
+--serif:"Times New Roman",Times,serif;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#4d4d4d;--free:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#4d4d4d;--free:#8fb0ff;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 var(--serif)}
+h1,h2,p{margin:0}
+button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:7px 11px;min-height:40px;touch-action:manipulation;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--free);outline-offset:2px}
+.wrap{max-width:32rem;margin:0 auto;padding:0 16px 56px}
+.dim{color:var(--dim);font-size:15px}
+[hidden]{display:none!important}
+.ctl{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.ctl output{font:14px var(--mono);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--free)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+h1{font-size:30px;line-height:1.1;margin-top:18px}
+.lede{margin-top:6px}
+.top{display:flex;align-items:center;gap:12px;margin-top:14px}
+#power{font-weight:bold;font-size:19px;white-space:nowrap;border-width:2px;padding:10px 16px}
+.top label{font-size:15px;color:var(--dim)}
+#vol{flex:1;min-width:0;height:32px;margin:0;accent-color:var(--free)}
+#strip{display:block;width:100%;height:84px;margin-top:14px;border-bottom:1px solid var(--rule)}
+</style>
+<h1>Drift field</h1>
+<p class="lede">Sine tones you tune by hand. Two tones close in pitch beat against each other. Wander lets a tone drift by itself.</p>
+<div class="top">
+  <button id="power" type="button" aria-pressed="false">Start sound</button>
+  <label for="vol">Volume</label>
+  <input id="vol" type="range" min="0" max="1000" step="1" value="650">
+</div>
+<canvas id="strip" role="img" aria-label="Loudness over the last ten seconds"></canvas>
+<p class="dim">Loudness over the last 10 seconds. A phone speaker loses most of what is under about 200 Hz.</p>
+
+<style>
+.tone{border-top:1px solid var(--ink);padding:12px 0 4px;margin-top:16px}
+.t-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.t-head h2{font-size:21px}
+.t-hz{font:bold 17px var(--mono);font-variant-numeric:tabular-nums}
+.t-rel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:40px}
+.t-ctls{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.t-acts{display:flex;gap:8px;margin-top:10px}
+.t-on{min-width:58px}
+#add{margin-top:18px}
+</style>
+<div id="tones"></div>
+<button id="add" type="button">Add a tone</button>
+
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const gcd=(a,b)=>{while(b){const t=b;b=a%b;a=t}return a};
+const LO=40,HI=2000,MAXT=8;
+const hzTo=x=>LO*Math.pow(HI/LO,x),hzFrom=v=>Math.log(v/LO)/Math.log(HI/LO);
+const DEF=[{hz:300,fine:0,vol:.7,wander:0,on:true},{hz:450,fine:0,vol:.6,wander:0,on:true},{hz:450,fine:.5,vol:.6,wander:0,on:true}];
+let vol=.65,tones=[],tid=1,dirty=false;const touch=()=>{dirty=true};
+const setF=t=>t.hz+t.fine;                       /* the pitch you set */
+const liveF=t=>clamp(setF(t)+t.off,20,4000);     /* the pitch you hear, with wander */
+function mkTone(o){return{id:tid++,hz:clamp(+o.hz||300,LO,HI),fine:clamp(+o.fine||0,-10,10),vol:clamp(o.vol==null?.6:+o.vol,0,1),wander:clamp(+o.wander||0,0,4),on:o.on!==false,off:0,osc:null,g:null,el:null}}
+
+/* ---------- sound ---------- */
+let ctx=null,master=null,ana=null,buf=null,playing=false,keepAlive=null,stopTimer=0,wl=null;
+function silentWav(){const n=2000,b=new ArrayBuffer(44+n),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  new Uint8Array(b,44).fill(128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function attach(t){if(!ctx||t.osc)return;t.osc=ctx.createOscillator();t.osc.type='sine';t.osc.frequency.value=liveF(t);t.g=ctx.createGain();t.g.gain.value=0;t.osc.connect(t.g);t.g.connect(master);t.osc.start()}
+function detach(t){const o=t.osc,g=t.g;t.osc=t.g=null;if(!o)return;try{g.gain.setTargetAtTime(0,ctx.currentTime,.05);o.stop(ctx.currentTime+.4)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},700)}
+function start(){
+  clearTimeout(stopTimer);
+  if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){$('power').textContent='No sound in this browser';return}
+    try{ctx=new AC({latencyHint:'playback'})}catch(e){ctx=new AC()}
+    master=ctx.createGain();master.gain.value=0;
+    const lim=ctx.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=6;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.25;
+    ana=ctx.createAnalyser();ana.fftSize=2048;buf=new Float32Array(ana.fftSize);
+    master.connect(lim);lim.connect(ctx.destination);lim.connect(ana);
+    for(const t of tones)attach(t);ctx.onstatechange=paintPower;
+  }
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!keepAlive){keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute('playsinline','')}const p=keepAlive.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  playing=true;const now=ctx.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(vol*vol,now,.6);
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}
+  paintPower();
+}
+function stop(){
+  playing=false;if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.15)}
+  stopTimer=setTimeout(()=>{if(!playing&&ctx){try{ctx.suspend()}catch(e){}try{keepAlive&&keepAlive.pause()}catch(e){}}},1100);
+  try{wl&&wl.release();wl=null}catch(e){}
+  paintPower();
+}
+function paintPower(){const b=$('power'),stalled=playing&&ctx&&ctx.state!=='running';b.textContent=!playing?'Start sound':stalled?'Tap to resume':'Stop sound';b.setAttribute('aria-pressed',playing&&!stalled)}
+function tick(dt){
+  const now=ctx?ctx.currentTime:0,n=Math.max(1,tones.filter(t=>t.on).length),norm=.5/Math.sqrt(n);
+  for(const t of tones){
+    if(t.wander>0&&playing)t.off+=-t.off/6*dt+(t.wander/2)*Math.sqrt(2*dt/6)*randn();else if(t.wander<=0)t.off*=Math.exp(-dt/.4);
+    if(t.osc){t.osc.frequency.setTargetAtTime(liveF(t),now,.04);t.g.gain.setTargetAtTime(t.on?t.vol*t.vol*norm:0,now,.07)}
+  }
+}
+
+/* ---------- nearest whole-number ratio to tone 1 ---------- */
+function nearest(r){let best=null;for(let d=1;d<=8;d++){const n=Math.max(1,Math.round(r*d)),g=gcd(n,d),c=Math.abs(Math.log2(r/(n/d)));if(!best||c<best.c-1e-12)best={n:n/g,d:d/g,c}}return best}
+
+/* ---------- the tone blocks ---------- */
+const box=$('tones');
+function ctl(id,label,k){return'<div class="ctl"><label for="'+id+'">'+label+'</label><output for="'+id+'"></output><input type="range" id="'+id+'" data-k="'+k+'" min="0" max="'+(k==='fine'?2000:1000)+'" step="1"></div>'}
+function mkBlock(t){
+  const s=document.createElement('section');s.className='tone';s.dataset.id=t.id;const p='t'+t.id;
+  s.innerHTML='<div class="t-head"><h2></h2><output class="t-hz"></output></div>'
+   +'<p class="t-rel dim"><span class="t-reltext"></span><button type="button" class="t-snap" hidden></button></p>'
+   +'<div class="t-ctls">'+ctl(p+'-hz','Pitch','hz')+ctl(p+'-fine','Fine','fine')+ctl(p+'-vol','Volume','vol')+ctl(p+'-wander','Wander','wander')+'</div>'
+   +'<div class="t-acts"><button type="button" class="t-on" aria-pressed="true">On</button><button type="button" class="t-rm">Remove</button></div>';
+  t.el=s;box.appendChild(s);setSliders(t);
+}
+const q=(t,sel)=>t.el.querySelector(sel);
+function setSliders(t){q(t,'[data-k=hz]').value=Math.round(clamp(hzFrom(t.hz),0,1)*1000);q(t,'[data-k=fine]').value=Math.round(t.fine*100+1000);q(t,'[data-k=vol]').value=Math.round(t.vol*1000);q(t,'[data-k=wander]').value=Math.round(Math.sqrt(t.wander/4)*1000)}
+const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+function paint(){
+  const ref=tones[0]?setF(tones[0]):0;
+  tones.forEach((t,i)=>{
+    setT(q(t,'h2'),'Tone '+(i+1));setT(q(t,'.t-hz'),liveF(t).toFixed(2)+' Hz');
+    const o=t.el.querySelectorAll('.ctl output');
+    setT(o[0],t.hz.toFixed(2)+' Hz');setT(o[1],(t.fine>0?'+':t.fine<0?'\u2212':'')+Math.abs(t.fine).toFixed(2)+' Hz');setT(o[2],Math.round(t.vol*100)+'%');setT(o[3],t.wander<.005?'none':'about \u00b1'+t.wander.toFixed(2)+' Hz');
+    const on=q(t,'.t-on');setT(on,t.on?'On':'Off');on.setAttribute('aria-pressed',t.on);
+    q(t,'.t-rm').hidden=tones.length<2;
+    const rel=q(t,'.t-reltext'),snap=q(t,'.t-snap');
+    if(i===0){setT(rel,tones.length>1?'The other tones are compared with this one.':'');snap.hidden=true;return}
+    const b=nearest(setF(t)/ref),target=ref*b.n/b.d,diff=setF(t)-target,name=b.n===1&&b.d===1?'tone 1':b.n+'/'+b.d+' of tone 1';
+    if(Math.abs(diff)<.005){setT(rel,b.n===1&&b.d===1?'Same pitch as tone 1.':'Exactly '+name+'.');snap.hidden=true}
+    else{setT(rel,Math.abs(diff).toFixed(2)+' Hz '+(diff>0?'above ':'below ')+name+'.');setT(snap,b.n===1&&b.d===1?'Snap to tone 1':'Snap to '+b.n+'/'+b.d);snap.hidden=false;snap.dataset.hz=target}
+  });
+  $('add').hidden=tones.length>=MAXT;
+}
+const toneOf=el=>{const s=el.closest('.tone');return s?tones.find(t=>t.id===+s.dataset.id):null};
+box.addEventListener('input',ev=>{const k=ev.target.dataset.k,t=toneOf(ev.target);if(!k||!t)return;const x=+ev.target.value;
+  if(k==='hz')t.hz=hzTo(x/1000);else if(k==='fine')t.fine=(x-1000)/100;else if(k==='vol')t.vol=x/1000;else if(k==='wander')t.wander=4*(x/1000)*(x/1000);touch();paint()});
+box.addEventListener('click',ev=>{const b=ev.target.closest('button'),t=b&&toneOf(b);if(!t)return;
+  if(b.classList.contains('t-on'))t.on=!t.on;
+  else if(b.classList.contains('t-rm')){if(tones.length<2)return;detach(t);t.el.remove();tones.splice(tones.indexOf(t),1)}
+  else if(b.classList.contains('t-snap')){const hz=+b.dataset.hz;if(hz>=LO&&hz<=HI){t.hz=hz;t.fine=0;setSliders(t)}}
+  touch();paint()});
+$('add').addEventListener('click',()=>{if(tones.length>=MAXT)return;const last=tones[tones.length-1],t=mkTone({hz:last?clamp(setF(last),LO,HI):300,fine:.5,vol:.6,wander:0,on:true});tones.push(t);mkBlock(t);attach(t);touch();paint()});
+$('power').addEventListener('click',()=>{if(playing&&ctx&&ctx.state!=='running'){start();return}playing?stop():start()});
+$('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);touch()});
+
+/* ---------- loudness strip: measured from the sound itself ---------- */
+const strip=$('strip'),hist=new Array(300).fill(0);let acc=0,lastF=0;
+function level(){if(!ana||!playing)return 0;if(ana.getFloatTimeDomainData)ana.getFloatTimeDomainData(buf);else{const b=new Uint8Array(ana.fftSize);ana.getByteTimeDomainData(b);for(let i=0;i<b.length;i++)buf[i]=(b[i]-128)/128}let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
+function frame(ts){
+  const dt=Math.min(.25,(ts-lastF)/1000||0);lastF=ts;acc+=dt;const lv=level();while(acc>=1/30){acc-=1/30;hist.push(lv);hist.shift()}
+  const r=strip.getBoundingClientRect(),d=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+  if(strip.width!==w||strip.height!==h){strip.width=w;strip.height=h}
+  const g=strip.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);
+  let mx=.03;for(const v of hist)if(v>mx)mx=v;
+  g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--free').trim()||'#00e';g.lineWidth=1.6;g.lineJoin='round';g.beginPath();
+  for(let i=0;i<hist.length;i++){const x=i/(hist.length-1)*r.width,y=r.height-2-hist[i]/mx*(r.height-8);if(i)g.lineTo(x,y);else g.moveTo(x,y)}
+  g.stroke();requestAnimationFrame(frame);
+}
+
+/* ---------- saving and reloads ---------- */
+const KEY='driftfield.tones.v1';
+const snap=()=>({v:2,vol,tones:tones.map(t=>({hz:t.hz,fine:t.fine,vol:t.vol,wander:t.wander,on:t.on}))});
+function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
+let booted=false;
+function boot(data){
+  if(booted)return;booted=true;let s=data&&data.v===2?data:null;
+  if(!s){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===2)s=x}catch(e){}}
+  if(s&&typeof s.vol==='number')vol=clamp(s.vol,0,1);
+  const src=s&&Array.isArray(s.tones)&&s.tones.length?s.tones.slice(0,MAXT):DEF;
+  for(const o of src){const t=mkTone(o);tones.push(t);mkBlock(t)}
+  $('vol').value=Math.round(vol*1000);paint();paintPower();
+  let last=performance.now();
+  setInterval(()=>{const now=performance.now(),dt=Math.min(1.5,(now-last)/1000);last=now;tick(dt)},50);
+  setInterval(paint,150);setInterval(save,2500);requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(playing&&ctx&&ctx.state!=='running'){try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}paintPower()}});
+window.addEventListener('pagehide',()=>{dirty=true;save()});
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>snap())}catch(e){}
+if(hot&&hot.ready){try{hot.ready(d=>boot(d||{}))}catch(e){boot({})}setTimeout(()=>boot({}),1500)}
+else boot((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
