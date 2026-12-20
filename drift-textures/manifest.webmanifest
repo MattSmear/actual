@@ -1,7 +1,7 @@
 {
   "name": "Drift textures",
   "short_name": "Drift textures",
-  "description": "One stream of short hits over a steady kick, from rain to a sizzle to a drum break.",
+  "description": "A steady kick, tones that swell in ratio with it, and a stream of hits from rain to a drum break.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
