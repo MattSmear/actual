@@ -37,12 +37,12 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 <style>
 h1{font-size:30px;line-height:1.1;margin-top:18px}
 .lede{margin-top:6px}
-.top{display:flex;align-items:center;gap:12px;margin-top:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 #power{font-weight:bold;font-size:19px;white-space:nowrap;border-width:2px;padding:10px 16px}
-.top label{font-size:15px;color:var(--dim)}
-#vol{flex:1;min-width:0;height:32px;margin:0;accent-color:var(--free)}
+.mix{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:2px;align-items:center;margin-top:10px}
+.mix input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--free)}
+.mix output{font:14px var(--mono);font-variant-numeric:tabular-nums;min-width:4.9em;text-align:right}
 .sp{display:flex;gap:8px;margin-top:10px}
-.recrow{align-items:center;gap:12px}
 #beatline{font:14px var(--mono);font-variant-numeric:tabular-nums;margin-top:10px;white-space:pre-wrap}
 #pad{display:block;width:100%;aspect-ratio:1;margin-top:6px;border:1px solid var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
@@ -50,10 +50,16 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 <p class="lede">A steady thump, tones that swell in ratio with it, and a stream of hits on a Euclidean rhythm. The beat is the base pitch, many octaves down. Touch the square to place a tone.</p>
 <div class="top">
   <button id="power" type="button" aria-pressed="false">Start sound</button>
-  <label for="vol">Volume</label>
-  <input id="vol" type="range" min="0" max="1000" step="1" value="650">
+  <button id="rec" type="button" aria-pressed="false">Record</button>
+  <span class="dim" id="rec-s" aria-live="polite"></span>
 </div>
-<div class="sp recrow"><button id="rec" type="button" aria-pressed="false">Record</button><span class="dim" id="rec-s" aria-live="polite"></span></div>
+<div class="mix" role="group" aria-label="Levels">
+  <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
+  <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
+  <label for="k-lvl">Kick</label><input id="k-lvl" type="range" min="0" max="1000" step="1"><output id="k-lvl-o" for="k-lvl"></output>
+  <label for="t-lvl">Textures</label><input id="t-lvl" type="range" min="0" max="1000" step="1"><output id="t-lvl-o" for="t-lvl"></output>
+  <label for="hiss-lvl">Hiss</label><input id="hiss-lvl" type="range" min="0" max="1000" step="1"><output id="hiss-lvl-o" for="hiss-lvl"></output>
+</div>
 <p id="beatline"></p>
 <canvas id="pad" tabindex="0" role="img" aria-label="Touch pad. Columns are pitch ratios of the base, rows are swells per beat."></canvas>
 <p class="dim">Across is pitch, as a ratio of the base. Up is swells per beat. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
@@ -88,7 +94,6 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 <p class="sub">Drums</p>
 <div class="ctls">
   <div><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label></div>
-  <div class="ctl"><label for="k-lvl">Kick level</label><output id="k-lvl-o" for="k-lvl"></output><input type="range" id="k-lvl" min="0" max="1000" step="1"></div>
   <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
   <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
 </div>
@@ -116,7 +121,6 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
   <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim">Small is a short bright tick. Large is a long low drum.</p></div>
   <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim">How unlike each other the hits are. On the pattern it sorts them into low, middle and high. Hits that fall by chance get many small and a few large.</p></div>
   <div class="ctl"><label for="ringk">Ring</label><output id="ringk-o" for="ringk"></output><input type="range" id="ringk" min="0" max="1000" step="1"><p class="dim">Noise at one end, pitch at the other. The pitches are the base, its fifth and their octaves.</p></div>
-  <div class="ctl"><label for="t-lvl">Texture level</label><output id="t-lvl-o" for="t-lvl"></output><input type="range" id="t-lvl" min="0" max="1000" step="1"></div>
 </div>
 
 <p class="sub">Tones</p>
@@ -135,7 +139,6 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 
 <p class="sub">Mix</p>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk"><input type="checkbox" id="hiss" checked> Hiss</label></div>
-<div class="ctls"><div class="ctl"><label for="hiss-lvl">Hiss level</label><output id="hiss-lvl-o" for="hiss-lvl"></output><input type="range" id="hiss-lvl" min="0" max="1000" step="1"></div></div>
 
 <style>
 #tl{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--rule)}
@@ -315,7 +318,7 @@ const MAXD=6,TOP=8,BOTPAD=42,BLO=60,BHI=440,ROOM=4,EAR=.09,CS=343;
 const baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
 
 /* ---------- state ---------- */
-let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=true,hissLvl=.5;
+let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=true,hissLvl=.5,tonesLvl=.7;
 let kOn=true,kLvl=.7,kOct=2,kHpb=1;
 /* textures: grid is steps per kick; hits, steps and phase make the Euclidean rhythm */
 const GR=[[1,4],[1,2],[1,1],[2,1],[3,1],[4,1],[6,1],[8,1],[12,1],[16,1],[24,1],[32,1],[64,1],[128,1],[256,1],[512,1],[1024,1],[2048,1]];
@@ -330,6 +333,7 @@ function mkDot(c,r,v){return{id:did++,c:clamp(c|0,0,NC-1),r:clamp(r|0,0,NR-1),vo
   a:null,ga:null,g:null,lfo:null,lg:null,dl:null,dr:null,gl:null,gr:null,an:null,buf:null,mo:null,mg:null}}
 const fOf=d=>base*RAT[d.c][0]/RAT[d.c][1];
 const fbeat=()=>base/DIVS[div],hpb=()=>HPB[kHpb][0]/HPB[kHpb][1],kf=()=>base/Math.pow(2,kOct),fmIdx=()=>3*fm*fm,wobCents=()=>80*wob*wob,wanderPct=()=>.1*wander*wander;
+const toneGain=()=>.8*Math.pow(tonesLvl/.7,2);   /* 70% is the level the tones had before this slider */
 const hissGain=()=>hiss?.064*hissLvl*hissLvl:0;   /* half way is the level it had before the slider; the top is four times that */
 const WG=()=>{const w=WAVES.find(x=>x[0]===wave);return w?w[2]:1};
 
@@ -403,7 +407,7 @@ function build(){
   {const N=2048,re=new Float32Array(N+1),im=new Float32Array(N+1);for(let n=1;n<=N;n++){const x=Math.PI*n/(N+1);im[n]=-(2/(Math.PI*n))*(Math.sin(x)/x)}rampW=ctx.createPeriodicWave(re,im,{disableNormalization:true})}
   master=ctx.createGain();master.gain.value=0;lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=3;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.1;
   master.connect(lim);lim.connect(ctx.destination);
-  merger=ctx.createChannelMerger(2);toneBus=ctx.createGain();toneBus.gain.value=.8;merger.connect(toneBus);toneBus.connect(master);
+  merger=ctx.createChannelMerger(2);toneBus=ctx.createGain();toneBus.gain.value=toneGain();merger.connect(toneBus);toneBus.connect(master);
   wobSum=ctx.createGain();wobSum.gain.value=1;
   /* reverb and hiss */
   conv=ctx.createConvolver();conv.buffer=makeIR();wet=ctx.createGain();wet.gain.value=rev?.6:0;conv.connect(wet);wet.connect(master);
@@ -568,9 +572,9 @@ function chips(id,items,label,get,set){const box=$(id);items.forEach((it,i)=>{co
 const paints=[];
 function paintOut(){
   setT($('base-o'),base.toFixed(1)+' Hz');const fb=fbeat();setT($('div-o'),fb.toFixed(2)+' a second');
-  setT($('k-lvl-o'),Math.round(kLvl*100)+'%');setT($('koct-o'),kf().toFixed(1)+' Hz');
+  setT($('vol-o'),Math.round(vol*100)+'%');setT($('tones-lvl-o'),Math.round(tonesLvl*100)+'%');setT($('k-lvl-o'),Math.round(kLvl*100)+'%'+(kOn?'':' out'));setT($('koct-o'),kf().toFixed(1)+' Hz');
   setT($('depth-o'),Math.round(depth*100)+'%');setT($('wander-o'),wander<.005?'none':'up to \u00b1'+(wanderPct()*100).toFixed(1)+'%');
-  setT($('hiss-lvl-o'),Math.round(hissLvl*100)+'%');setT($('fm-o'),fmIdx()<.005?'none':fmIdx().toFixed(2));setT($('wob-o'),wob<.005?'none':'\u00b1'+wobCents().toFixed(0)+' cents');paintTex()}
+  setT($('hiss-lvl-o'),Math.round(hissLvl*100)+'%'+(hiss?'':' out'));setT($('fm-o'),fmIdx()<.005?'none':fmIdx().toFixed(2));setT($('wob-o'),wob<.005?'none':'\u00b1'+wobCents().toFixed(0)+' cents');paintTex()}
 const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
 function paintTex(){
   tPat=Hits.pattern(tK,tN,tRot);const txt=tPat.map(x=>x<0?'.':'x').join('');
@@ -578,7 +582,7 @@ function paintTex(){
   const sps=fbeat()*hpb()*tGrid();setT($('texline'),f1(sps)+' steps a second   '+f1(sps*tK/tN)+' hits a second');
   setT($('grid-o'),grTxt(tG));setT($('hits-o'),tK+' of '+tN);setT($('steps-o'),String(tN));setT($('phase-o'),'starts on step '+tRot);
   {const G=tGrid(),even=Number.isInteger(G)&&G%2===0;setT($('chance-o'),Math.round(tChance*100)+'%');setT($('swing-o'),tChance>.999?'off while every hit falls by chance':tSwing===50?'50%, straight':even?tSwing+'%':tSwing+'%, needs an even grid')}const ms=Hits.tau(tSize)*1000;setT($('size-o'),'fades in '+(ms<10?ms.toFixed(1):Math.round(ms))+' ms');
-  setT($('variety-o'),Math.round(tVar*100)+'%');setT($('ringk-o'),tRing<.005?'all noise':tRing>.995?'all pitch':Math.round(tRing*100)+'% pitch');setT($('t-lvl-o'),Math.round(tLvl*100)+'%')}
+  setT($('variety-o'),Math.round(tVar*100)+'%');setT($('ringk-o'),tRing<.005?'all noise':tRing>.995?'all pitch':Math.round(tRing*100)+'% pitch');setT($('t-lvl-o'),Math.round(tLvl*100)+'%'+(tOn?'':' out'))}
 function texCtl(){$('hits').max=tN;$('phase').max=Math.max(0,tN-1);$('phase').disabled=tN<2;$('grid').value=tG;$('hits').value=tK;$('steps').value=tN;$('phase').value=tRot;
   $('swing').value=tSwing;$('swing').disabled=tChance>.999;$('chance').value=Math.round(tChance*1000);$('size').value=Math.round(tSize*1000);$('variety').value=Math.round(tVar*1000);$('ringk').value=Math.round(tRing*1000);$('t-lvl').value=Math.round(tLvl*1000);$('t-on').checked=tOn}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. They may stutter while the screen is off.';
@@ -587,7 +591,7 @@ function paintEngine(){const pg='on the page thread, because the audio thread wi
 (async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
   await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
 function paintCtl(){
-  texCtl();  $('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('k-lvl').value=Math.round(kLvl*1000);$('depth').value=Math.round(depth*1000);$('wander').value=Math.round(wander*1000);$('fm').value=Math.round(fm*1000);$('wob').value=Math.round(wob*1000);$('hiss-lvl').value=Math.round(hissLvl*1000);$('vol').value=Math.round(vol*1000);
+  texCtl();  $('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('k-lvl').value=Math.round(kLvl*1000);$('depth').value=Math.round(depth*1000);$('wander').value=Math.round(wander*1000);$('fm').value=Math.round(fm*1000);$('wob').value=Math.round(wob*1000);$('hiss-lvl').value=Math.round(hissLvl*1000);$('vol').value=Math.round(vol*1000);$('tones-lvl').value=Math.round(tonesLvl*1000);
   $('k-on').checked=kOn;$('rev').checked=rev;$('hiss').checked=hiss;for(const p of paints)p();paintOut();
   $('space').setAttribute('aria-pressed',space);setT($('space'),space?'Space on':'Space off');$('headctl').hidden=!space;$('face').setAttribute('aria-pressed',face);
   setT($('head-hint'),headMode==='still'?'The head stays where you put it.':headMode==='circle'?'The head circles the middle of the square, from wherever you put it.':headMode==='roam'?'The head drifts around the spot where you put it.':path.length>1?'The head travels the path you drew, back and forth. Drag it again to draw a new one.':'Drag the head along a path. It will keep travelling it, back and forth.');
@@ -604,16 +608,16 @@ function paintList(){
 }
 $('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dots.find(x=>x.id===+li.dataset.id);if(!d)return;d.vol=ev.target.value/1000;d.mx=0;d.hl=performance.now();setT(li.children[2],Math.round(d.vol*100)+'%');touch()});
 const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
-slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
-$('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);touch()});
-$('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;touch()});
+slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('tones-lvl',x=>{tonesLvl=x;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05)});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
+$('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);paintOut();touch()});
+$('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;paintOut();touch()});
 $('rev').addEventListener('change',ev=>{rev=ev.target.checked;if(ctx)wet.gain.setTargetAtTime(rev?.6:0,ctx.currentTime,.15);touch()});
-$('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.15);touch()});
+$('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.15);paintOut();touch()});
 const tslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
 const twhole=(id,fn)=>$(id).addEventListener('input',ev=>{fn(Math.round(+ev.target.value));paintCtl();touch();texSend()});
 twhole('grid',x=>{tG=clamp(x,0,GR.length-1)});twhole('hits',x=>{tK=clamp(x,0,tN)});twhole('steps',x=>{tN=clamp(x,1,32);tK=Math.min(tK,tN);tRot=Math.min(tRot,tN-1)});twhole('phase',x=>{tRot=clamp(x,0,tN-1)});
 twhole('swing',x=>{tSwing=clamp(x,50,75)});$('chance').addEventListener('input',ev=>{tChance=ev.target.value/1000;paintCtl();touch();texSend()});tslide('size',x=>{tSize=x});tslide('variety',x=>{tVar=x});tslide('ringk',x=>{tRing=x});tslide('t-lvl',x=>{tLvl=x});
-$('t-on').addEventListener('change',ev=>{tOn=ev.target.checked;touch();texSend()});
+$('t-on').addEventListener('change',ev=>{tOn=ev.target.checked;paintOut();touch();texSend()});
 $('power').addEventListener('click',()=>{if(playing&&ctx&&ctx.state!=='running'){start();return}playing?stop():start()});
 $('space').addEventListener('click',()=>{space=!space;headSet();paintCtl();touch()});
 $('face').addEventListener('click',()=>{face=!face;paintCtl();touch()});
@@ -665,7 +669,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='drifttextures.v2';
-const snap=()=>({v:2,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tRing,tLvl,hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:2,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tRing,tLvl,hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -675,7 +679,7 @@ function boot(data){
   if(!s&&old)s={v:2,tG:old.g,tK:old.k,tN:old.n,tRot:old.rot,tLoose:old.loose,tSize:old.size,tVar:old.variety,tRing:old.ring,tLvl:old.level};
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
     vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
-    if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss!==false;hissLvl=num('hissLvl',0,1,hissLvl);
+    if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss!==false;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;tOn=s.tOn!==false;tG=int('tG',0,GR.length-1,tG);tN=int('tN',1,32,tN);tK=int('tK',0,tN,Math.min(tK,tN));tRot=int('tRot',0,tN-1,Math.min(tRot,tN-1));
