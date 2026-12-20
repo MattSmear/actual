@@ -111,7 +111,8 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
   <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
   <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim">How many steps before the pattern repeats.</p></div>
   <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim">Which step the pattern starts on. It turns the ring against the kick.</p></div>
-  <div class="ctl"><label for="loose">Loose</label><output id="loose-o" for="loose"></output><input type="range" id="loose" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall by chance, as many a second as the pattern would give.</p></div>
+  <div class="ctl"><label for="swing">Swing</label><output id="swing-o" for="swing"></output><input type="range" id="swing" min="50" max="75" step="1"><p class="dim">As on an MPC: every second step plays late. 50% is straight, 66% is a triplet feel, 75% is the limit. It needs an even number of steps a kick.</p></div>
+  <div class="ctl"><label for="chance">Chance</label><output id="chance-o" for="chance"></output><input type="range" id="chance" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall at random, as many a second as the pattern would give. In between, some of each. Rain and Sizzle sit at 100%.</p></div>
   <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim">Small is a short bright tick. Large is a long low drum.</p></div>
   <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim">How unlike each other the hits are. On the pattern it sorts them into low, middle and high. Hits that fall by chance get many small and a few large.</p></div>
   <div class="ctl"><label for="ringk">Ring</label><output id="ringk-o" for="ringk"></output><input type="range" id="ringk" min="0" max="1000" step="1"><p class="dim">Noise at one end, pitch at the other. The pitches are the base, its fifth and their octaves.</p></div>
@@ -170,7 +171,7 @@ const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
 const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 /*HITS<*/
 /* The textures: one stream of short hits. The same code runs on the audio thread (a worklet) and, where that will not load, on the page thread.
-   When: a Euclidean rhythm on a grid that cuts the kick interval, loosened toward random timing.
+   When: a Euclidean rhythm on a grid that cuts the kick interval, swung as on an MPC, with a chance amount that slides it toward hits falling at random at the same rate.
    What: each hit is a sine and a band of noise under one fast-decaying envelope. */
 class Hits{
   /* Bjorklund's algorithm as Toussaint describes it: n steps, k of them hits, spread as evenly as possible */
@@ -190,6 +191,10 @@ class Hits{
       if(k>1){const off=Math.max(1,Math.round(k/(2*kl)));for(let i=0;i<k;i++)if(lo[i]){const j=(i+off)%k;if(kind[j]!==2)kind[j]=1}}}
     let h=0;const flat=e.map(x=>x?kind[h++]:-1),out=new Array(n);
     rot=(((rot|0)%n)+n)%n;for(let j=0;j<n;j++)out[j]=flat[(j+rot)%n];return out}
+  /* swing as on an MPC: every second step plays late. sw is the share of each pair of steps given to the first one: 0.5 is straight, 2/3 a triplet, 0.75 the limit.
+     It needs an even number of steps a kick, so that no late step falls on a kick. Where a step is a whole number of 96ths of a kick, the lag is rounded to them,
+     as that machine's clock would, which makes 66% an exact triplet on sixteenths. Returns the lag as a share of one step. */
+  static swingLag(sw,grid){if(!(sw>.5)||!Number.isInteger(grid)||grid%2)return 0;const x=2*Math.min(.75,sw)-1,tp=96/grid;return Number.isInteger(tp)&&tp>=12?Math.round(x*tp)/tp:x}
   /* size 0 to 1 gives the time constant of the decay, the pitch of the sine and the centre of the noise band */
   static tau(s){return Math.exp(-7.82+11.25*s-5.26*s*s)}
   static pitch(s){return Math.exp(8.52-8.27*s+3.66*s*s)}
@@ -197,17 +202,18 @@ class Hits{
 
   constructor(sr){
     this.sr=sr;const N=this.NV=64,F=()=>new Float64Array(N);
-    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,loose:0,size:.55,variety:1,ring:.5,level:.7,kick:true,kickLvl:.7,kOct:2};
+    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,loose:0,swing:.5,size:.55,variety:1,ring:.5,level:.7,kick:true,kickLvl:.7,kOct:2};
     this.pat=Hits.pattern(11,16,0);this.pn=16;this.pk=11;this.pr=0;this.dirty=true;this.rs=0x2545f491;
     this.on=new Uint8Array(N);this.wait=new Int32Array(N);this.left=new Int32Array(N);this.age=new Int32Array(N);this.atk=new Int32Array(N);
     this.d=F();this.dec=F();this.gL=F();this.gR=F();this.tA=F();this.nA=F();this.ph=F();this.w=F();this.gl=F();this.gd=F();this.p2=F();
     this.b0=F();this.a1=F();this.a2=F();this.z1=F();this.z2=F();
     this.pT=[];this.pK=[];this.pU=[];                 /* hits waiting for their moment */
     this.m=0;this.q=0;this.tp=Infinity;this.lastStepT=-1e9;this.lastKickT=-1e9;this.kv=0;
-    this.stepDur=.145;this.comp=1;this.lam=0;this.was=false;this.fired=0;this.stolen=0;this.pend=null;this.clocked=false}
+    this.stepDur=.145;this.comp=1;this.lam=0;this.was=false;this.fired=0;this.stolen=0;this.pend=null;this.clocked=false;this.lag=0;this.sdWas=0;this.trefWas=0}
   /* a clock change comes with the moment it takes hold, so the stream and the oscillators change together */
   set(o){for(const k in o){if(k==='clock')this.pend=o.clock;else{this.p[k]=o[k];if(k==='tref')this.clocked=true}}this.dirty=true}
   rnd(){let s=this.rs;s^=s<<13;s^=s>>>17;s^=s<<5;this.rs=s;return(s>>>0)/4294967296}
+  stepT(m){return this.p.tref+m*this.stepDur+((m&1)?this.lag:0)}   /* when step m sounds: odd steps are the late ones */
   gauss(){let u=this.rnd();if(u<1e-9)u=1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*this.rnd())}
 
   /* work out the pattern and where the grid stands; called whenever a knob has moved */
@@ -215,13 +221,15 @@ class Hits{
     const p=this.p;this.dirty=false;
     const n=Math.max(1,Math.min(64,p.n|0)),k=Math.max(0,Math.min(n,p.k|0));
     if(n!==this.pn||k!==this.pk||p.rot!==this.pr){this.pat=Hits.pattern(k,n,p.rot);this.pn=n;this.pk=k;this.pr=p.rot}
-    this.stepDur=1/(p.fb*p.grid);
+    const same=this.was&&this.sdWas===1/(p.fb*p.grid)&&this.trefWas===p.tref;   /* the grid has not moved: carry on from the next step, so turning the swing never drops or doubles a hit */
+    this.stepDur=1/(p.fb*p.grid);this.lag=Hits.swingLag(p.swing,p.grid)*this.stepDur;
     const rate=(k/n)/this.stepDur;
     this.comp=1/Math.sqrt(1+2*rate*Hits.tau(p.size));          /* many overlapping hits are each made quieter, so the level knob means the same everywhere */
     this.lam=p.loose*rate;
     if(!on){this.pT.length=this.pK.length=this.pU.length=0;this.was=false;return}
-    this.m=Math.ceil((t0-p.tref)*p.fb*p.grid-1e-9);
-    while(p.tref+this.m*this.stepDur<=this.lastStepT+.25*this.stepDur)this.m++;
+    if(!same){this.m=Math.ceil((t0-p.tref)*p.fb*p.grid-1e-9)-1;      /* one step back, because a late step may still be to come */
+      while(this.stepT(this.m)<t0-1e-6||this.stepT(this.m)<=this.lastStepT+.25*this.stepDur)this.m++}
+    this.sdWas=this.stepDur;this.trefWas=p.tref;
     this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);
     while(p.tref+this.q/p.fb<=this.lastKickT+.25/p.fb)this.q++;
     this.tp=this.lam>0?Math.max(t0,p.tref)-Math.log(1-this.rnd())/this.lam:Infinity;this.was=true}
@@ -260,14 +268,14 @@ class Hits{
     if(this.dirty||on!==this.was)this.plan(t0,on);
     if(on){
       const sd=this.stepDur,look=p.loose>0?Math.min(.5*sd,.25):0;
-      let tm=p.tref+this.m*sd;
-      if(tm<t0-sd){this.m=Math.ceil((t0-p.tref)/sd-1e-9);tm=p.tref+this.m*sd}
+      let tm=this.stepT(this.m);
+      if(tm<t0-sd){this.m=Math.ceil((t0-p.tref)/sd-1e-9);tm=this.stepT(this.m)}
       for(let c=0;tm<t1+look&&c<8192;c++){
         const kind=this.pat[((this.m%this.pn)+this.pn)%this.pn];
-        if(kind>=0&&tm>=t0-1e-4&&(p.loose<=0||this.rnd()>=p.loose)){
-          let t=tm;if(look>0){const j=this.gauss()*.25*p.loose*sd;t+=Math.max(-look,Math.min(look,j))}
+        if(kind>=0&&tm>=t0-sd&&(p.loose<=0||this.rnd()>=p.loose)){
+          let t=tm<t0?t0:tm;if(look>0){const j=this.gauss()*.25*p.loose*sd;t+=Math.max(-look,Math.min(look,j))}
           this.pT.push(t);this.pK.push(kind);this.pU.push(0)}
-        this.lastStepT=tm;this.m++;tm=p.tref+this.m*sd}
+        this.lastStepT=tm;this.m++;tm=this.stepT(this.m)}
       for(let c=0;this.tp<t1&&c<8192;c++){this.pT.push(this.tp);this.pK.push(-1);this.pU.push(this.rnd());this.tp-=Math.log(1-this.rnd())/this.lam}
       let tk=p.tref+this.q/p.fb;
       if(tk<t0-1/p.fb){this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);tk=p.tref+this.q/p.fb}
@@ -312,8 +320,8 @@ let kOn=true,kLvl=.7,kOct=2,kHpb=1;
 /* textures: grid is steps per kick; hits, steps and phase make the Euclidean rhythm */
 const GR=[[1,4],[1,2],[1,1],[2,1],[3,1],[4,1],[6,1],[8,1],[12,1],[16,1],[24,1],[32,1],[64,1],[128,1],[256,1],[512,1],[1024,1],[2048,1]];
 const grTxt=i=>{const[a,b]=GR[i];return b>1?'1 step in '+b+' kicks':a===1?'1 step a kick':a+' steps a kick'};
-const PRE=[['Rain',{g:13,k:8,n:16,rot:0,loose:1,size:.18,variety:.55,ring:.06}],['Sizzle',{g:16,k:16,n:16,rot:0,loose:1,size:.05,variety:.2,ring:0}],['Break',{g:5,k:11,n:16,rot:0,loose:.03,size:.55,variety:1,ring:.5}]];
-let tOn=true,tG=5,tK=11,tN=16,tRot=0,tLoose=.03,tSize=.55,tVar=1,tRing=.5,tLvl=.7,tPat=Hits.pattern(11,16,0);
+const PRE=[['Rain',{g:13,k:8,n:16,rot:0,chance:1,size:.18,variety:.55,ring:.06}],['Sizzle',{g:16,k:16,n:16,rot:0,chance:1,size:.05,variety:.2,ring:0}],['Break',{g:5,k:11,n:16,rot:0,chance:0,size:.55,variety:1,ring:.5}]];
+let tOn=true,tG=5,tK=11,tN=16,tRot=0,tSwing=50,tChance=0,tSize=.55,tVar=1,tRing=.5,tLvl=.7,tPat=Hits.pattern(11,16,0);
 let texBus=null,texNode=null,texPost=null,texReady=null,engine='',canThread=null;
 const tGrid=()=>GR[tG][0]/GR[tG][1];
 let space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,headMode='still',headN=8,path=[],rec=null,recT0=0,circR=.3,circA=0,ancX=.5,ancY=.62,roamT=0,headB0=0,headDrag=false;
@@ -329,7 +337,7 @@ const WG=()=>{const w=WAVES.find(x=>x[0]===wave);return w?w[2]:1};
 let ctx=null,Kref=0,Tref=0,fbCur=0,K0=0,nextResetK=0,aBase=0,aDiv=-1,aOct=-1,aHpb=-1,clockBusy=0,wobT=0;
 const beatPos=t=>fbCur?Kref+(t-Tref)*fbCur:0,beatTime=k=>Tref+(k-Kref)/fbCur;
 /* the textures count kicks, not beats: kick position is beat position times hits per beat */
-const texP=()=>({on:playing&&tOn,base,grid:tGrid(),k:tK,n:tN,rot:tRot,loose:tLoose,size:tSize,variety:tVar,ring:tRing,level:tLvl,kick:false});
+const texP=()=>({on:playing&&tOn,base,grid:tGrid(),k:tK,n:tN,rot:tRot,loose:tChance,swing:tSwing/100,size:tSize,variety:tVar,ring:tRing,level:tLvl,kick:false});
 const texSend=()=>{if(texPost)texPost(texP())};
 const texClock=(at,hp)=>{if(texPost&&fbCur)texPost({clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}})};
 
@@ -520,14 +528,15 @@ function drawRing(run){
   const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const W=r.width,H=r.height,cx=W/2,cy=H/2,R=Math.min(W,H)*.36;c.clearRect(0,0,W,H);
   const N=tPat.length,ang=j=>-Math.PI/2+2*Math.PI*j/N,G=tGrid(),fp=fbeat()*hpb(),live=!!run&&tOn&&!!texPost;
   const pulses=live?Math.max(0,beatPos(ctx.currentTime)*hpb()):0,steps=pulses*G,turn=Math.floor(steps/N)*N,pos=steps-turn;
+  const lagS=tChance>.999?0:Hits.swingLag(tSwing/100,G),late=j=>lagS&&((turn+j)&1)?lagS:0,angS=j=>ang(j+late(j));   /* swung steps sit late on the ring too */
   c.strokeStyle=C.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.stroke();
   if(N/G<=48){c.strokeStyle=C.ink;c.lineWidth=2;for(let p=Math.ceil(turn/G-1e-9);p*G<turn+N-1e-9;p++){const a=-Math.PI/2+2*Math.PI*(p*G-turn)/N;c.beginPath();c.moveTo(cx+(R+13)*Math.cos(a),cy+(R+13)*Math.sin(a));c.lineTo(cx+(R+22)*Math.cos(a),cy+(R+22)*Math.sin(a));c.stroke()}}
   const on=[];for(let j=0;j<N;j++)if(tPat[j]>=0)on.push(j);
-  if(on.length>1){c.strokeStyle=C.dim;c.lineWidth=1;c.beginPath();on.forEach((j,i)=>{const x=cx+R*Math.cos(ang(j)),y=cy+R*Math.sin(ang(j));i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke()}
+  if(on.length>1){c.strokeStyle=C.dim;c.lineWidth=1;c.beginPath();on.forEach((j,i)=>{const x=cx+R*Math.cos(angS(j)),y=cy+R*Math.sin(angS(j));i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke()}
   const sc=Math.min(1,2*Math.PI*R/N/22),slow=fp*G/N<=2.5&&!calm,stepSec=1/(fp*G),cur=Math.floor(pos);
-  for(let j=0;j<N;j++){const x=cx+R*Math.cos(ang(j)),y=cy+R*Math.sin(ang(j)),kd=tPat[j];
+  for(let j=0;j<N;j++){const x=cx+R*Math.cos(angS(j)),y=cy+R*Math.sin(angS(j)),kd=tPat[j];
     if(kd<0){c.fillStyle=C.dim;c.beginPath();c.arc(x,y,1.6,0,2*Math.PI);c.fill();continue}
-    const rad=sc*(6.5+tVar*((kd===2?10:kd===1?7:4)-6.5)),hot=live&&slow&&j===cur&&(pos-cur)*stepSec<.14&&tLoose<.999;
+    const rad=sc*(6.5+tVar*((kd===2?10:kd===1?7:4)-6.5)),hot=live&&slow&&j===cur&&pos-cur>=late(j)&&(pos-cur-late(j))*stepSec<.14&&tChance<.999;
     c.fillStyle=hot?C.free:C.ink;c.globalAlpha=tOn?1:.4;c.beginPath();c.arc(x,y,rad,0,2*Math.PI);c.fill();c.globalAlpha=1}
   c.fillStyle=C.dim;c.font='11px '+C.mono;c.textAlign='center';c.textBaseline='bottom';c.fillText('0',cx,cy-R-24);
   if(live&&slow){const a=-Math.PI/2+2*Math.PI*pos/N;c.strokeStyle=C.free;c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+(R-14)*Math.cos(a),cy+(R-14)*Math.sin(a));c.stroke()}
@@ -568,10 +577,10 @@ function paintTex(){
   setT($('patline'),'E('+tK+','+tN+')  '+txt);cv.setAttribute('aria-label','The pattern, drawn as a ring of '+tN+' steps with '+tK+' hits: '+txt);
   const sps=fbeat()*hpb()*tGrid();setT($('texline'),f1(sps)+' steps a second   '+f1(sps*tK/tN)+' hits a second');
   setT($('grid-o'),grTxt(tG));setT($('hits-o'),tK+' of '+tN);setT($('steps-o'),String(tN));setT($('phase-o'),'starts on step '+tRot);
-  setT($('loose-o'),Math.round(tLoose*100)+'%');const ms=Hits.tau(tSize)*1000;setT($('size-o'),'fades in '+(ms<10?ms.toFixed(1):Math.round(ms))+' ms');
+  {const G=tGrid(),even=Number.isInteger(G)&&G%2===0;setT($('chance-o'),Math.round(tChance*100)+'%');setT($('swing-o'),tChance>.999?'off while every hit falls by chance':tSwing===50?'50%, straight':even?tSwing+'%':tSwing+'%, needs an even grid')}const ms=Hits.tau(tSize)*1000;setT($('size-o'),'fades in '+(ms<10?ms.toFixed(1):Math.round(ms))+' ms');
   setT($('variety-o'),Math.round(tVar*100)+'%');setT($('ringk-o'),tRing<.005?'all noise':tRing>.995?'all pitch':Math.round(tRing*100)+'% pitch');setT($('t-lvl-o'),Math.round(tLvl*100)+'%')}
 function texCtl(){$('hits').max=tN;$('phase').max=Math.max(0,tN-1);$('phase').disabled=tN<2;$('grid').value=tG;$('hits').value=tK;$('steps').value=tN;$('phase').value=tRot;
-  $('loose').value=Math.round(tLoose*1000);$('size').value=Math.round(tSize*1000);$('variety').value=Math.round(tVar*1000);$('ringk').value=Math.round(tRing*1000);$('t-lvl').value=Math.round(tLvl*1000);$('t-on').checked=tOn}
+  $('swing').value=tSwing;$('swing').disabled=tChance>.999;$('chance').value=Math.round(tChance*1000);$('size').value=Math.round(tSize*1000);$('variety').value=Math.round(tVar*1000);$('ringk').value=Math.round(tRing*1000);$('t-lvl').value=Math.round(tLvl*1000);$('t-on').checked=tOn}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. They may stutter while the screen is off.';
   setT($('engine'),engine==='audio'?'Textures run on the audio thread.':engine==='page'?'Textures run '+pg:canThread===true?'Textures are ready to run on the audio thread.':canThread===false?'Textures will run '+pg:'')}
 /* ask, before any sound, whether the audio thread will take the code */
@@ -603,7 +612,7 @@ $('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gai
 const tslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
 const twhole=(id,fn)=>$(id).addEventListener('input',ev=>{fn(Math.round(+ev.target.value));paintCtl();touch();texSend()});
 twhole('grid',x=>{tG=clamp(x,0,GR.length-1)});twhole('hits',x=>{tK=clamp(x,0,tN)});twhole('steps',x=>{tN=clamp(x,1,32);tK=Math.min(tK,tN);tRot=Math.min(tRot,tN-1)});twhole('phase',x=>{tRot=clamp(x,0,tN-1)});
-tslide('loose',x=>{tLoose=x});tslide('size',x=>{tSize=x});tslide('variety',x=>{tVar=x});tslide('ringk',x=>{tRing=x});tslide('t-lvl',x=>{tLvl=x});
+twhole('swing',x=>{tSwing=clamp(x,50,75)});$('chance').addEventListener('input',ev=>{tChance=ev.target.value/1000;paintCtl();touch();texSend()});tslide('size',x=>{tSize=x});tslide('variety',x=>{tVar=x});tslide('ringk',x=>{tRing=x});tslide('t-lvl',x=>{tLvl=x});
 $('t-on').addEventListener('change',ev=>{tOn=ev.target.checked;touch();texSend()});
 $('power').addEventListener('click',()=>{if(playing&&ctx&&ctx.state!=='running'){start();return}playing?stop():start()});
 $('space').addEventListener('click',()=>{space=!space;headSet();paintCtl();touch()});
@@ -656,7 +665,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='drifttextures.v2';
-const snap=()=>({v:2,tOn,tG,tK,tN,tRot,tLoose,tSize,tVar,tRing,tLvl,hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:2,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tRing,tLvl,hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -670,7 +679,8 @@ function boot(data){
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;tOn=s.tOn!==false;tG=int('tG',0,GR.length-1,tG);tN=int('tN',1,32,tN);tK=int('tK',0,tN,Math.min(tK,tN));tRot=int('tRot',0,tN-1,Math.min(tRot,tN-1));
-      tLoose=num('tLoose',0,1,tLoose);tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tRing=num('tRing',0,1,tRing);tLvl=num('tLvl',0,1,tLvl)}
+      tSwing=int('tSwing',50,75,tSwing);tChance=typeof s.tChance==='number'?clamp(s.tChance,0,1):s.tChance===true?1:s.tChance===false?0:typeof s.tLoose==='number'?clamp(s.tLoose,0,1):tChance;   /* older saves: a looseness from 0 to 1, then an on-off switch */
+      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tRing=num('tRing',0,1,tRing);tLvl=num('tLvl',0,1,tLvl)}
     if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
   const src=s&&Array.isArray(s.dots)?s.dots.slice(0,MAXD):[{c:0,r:3},{c:4,r:2},{c:2,r:5}];
   for(const o of src)dots.push(mkDot(o.c,o.r,o.vol));
@@ -679,7 +689,7 @@ function boot(data){
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
-  for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{tG=v.g;tK=v.k;tN=v.n;tRot=v.rot;tLoose=v.loose;tSize=v.size;tVar=v.variety;tRing=v.ring;paintCtl();touch();texSend()});$('pres').appendChild(b)}
+  for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{tG=v.g;tK=v.k;tN=v.n;tRot=v.rot;tChance=v.chance;tSize=v.size;tVar=v.variety;tRing=v.ring;paintCtl();touch();texSend()});$('pres').appendChild(b)}
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
   if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
   let last=performance.now();

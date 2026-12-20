@@ -36,7 +36,8 @@ Everything in Drift + drums, plus one stream of short hits locked to the kick, i
 
 - Grid cuts one kick interval into steps, from 1 step in 4 kicks to 2048 steps a kick, so the hit rate is always a whole-number ratio of the kick.
 - Hits, Steps and Phase make a Euclidean rhythm on that grid: the hits are spread as evenly as the steps allow, after Toussaint, "The Euclidean algorithm generates traditional musical rhythms".
-- Loose slides the timing from the grid toward chance, at the same average rate.
+- Swing plays every second step late, as on an MPC: 50% is straight, 66% a triplet feel, 75% the limit. It needs an even number of steps a kick.
+- Chance slides the timing from the grid toward hits that fall at random, at the same average rate. Rain and Sizzle sit at 100%.
 - Size, Variety and Ring set what each hit is: tick to drum, alike to unlike, noise to pitch. The pitches are the base, its fifth and their octaves.
 - With Loose at 0 and Ring up, a fast grid turns the pattern into a tone. Steps sets its pitch and Hits picks its loudest harmonic.
 - The stream runs in an audio worklet, and on the page thread where a worklet will not load. A switch takes it in and out. Recording works as in the other two.
