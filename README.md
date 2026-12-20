@@ -28,6 +28,19 @@ A steady kick with tones that swell in ratio with it, in `drift-drums/`.
 
 It installs to a home screen the same way, from `/drift-drums/`.
 
+## Drift textures
+
+One stream of short hits over the same steady kick, in `drift-textures/`. Eight knobs take it from rain to a sizzle to a drum break.
+
+- Grid cuts one kick interval into steps, from 1 step in 4 kicks to 2048 steps a kick, so the hit rate is always a whole-number ratio of the kick.
+- Hits, Steps and Phase make a Euclidean rhythm on that grid: the hits are spread as evenly as the steps allow, after Toussaint, "The Euclidean algorithm generates traditional musical rhythms".
+- Loose slides the timing from the grid toward chance, at the same average rate.
+- Size, Variety and Ring set what each hit is: tick to drum, alike to unlike, noise to pitch. The pitches are the base, its fifth and their octaves.
+- With Loose at 0 and Ring up, a fast grid turns the pattern into a tone. Steps sets its pitch and Hits picks its loudest harmonic.
+- The sound runs in an audio worklet, and on the page thread where a worklet will not load. Recording works as in the other two.
+
+It installs to a home screen the same way, from `/drift-textures/`.
+
 ### Putting it on a phone
 
 The page has to be served from a web address. GitHub Pages does that from this repository if the repository is public, or if the account has GitHub Pro. A Pages site is public on the internet even when its repository is private.

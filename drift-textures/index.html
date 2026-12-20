@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift textures</title>
+<meta name="description" content="Drift textures: one stream of short hits over a steady kick, from rain to a sizzle to a drum break. A Euclidean rhythm decides when the hits fall.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drift textures">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<style>
+:root{/* plan: the same plain page as Drift field and Drift + drums. Times for words, mono for numbers, link blue for what is sounding. One ring to read, then the knobs in two groups: when, and what. */
+--paper:#fff;--ink:#111;--dim:#595959;--rule:#c4c4c4;--free:#0000ee;
+--serif:"Times New Roman",Times,serif;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#444;--free:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#444;--free:#8fb0ff;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 var(--serif)}
+h1,h2,p,ul{margin:0}
+button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:7px 11px;min-height:40px;touch-action:manipulation;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--free);outline-offset:2px}
+.wrap{max-width:30rem;margin:0 auto;padding:0 16px 48px}
+.dim{color:var(--dim);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+h1{font-size:30px;line-height:1.1;margin-top:18px}
+.lede{margin-top:6px}
+.top{display:flex;align-items:center;gap:12px;margin-top:12px}
+#power{font-weight:bold;font-size:19px;white-space:nowrap;border-width:2px;padding:10px 16px}
+.top label{font-size:15px;color:var(--dim)}
+#vol{flex:1;min-width:0;height:32px;margin:0;accent-color:var(--free)}
+.sp{display:flex;gap:8px;margin-top:10px}
+.recrow{align-items:center;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{min-width:44px}
+.from{margin-top:14px}
+</style>
+<h1>Drift textures</h1>
+<p class="lede">One stream of short hits over a steady kick. Eight knobs set when the hits fall and what each one is: rain, a sizzle, a drum break, and what lies between.</p>
+<div class="top">
+  <button id="power" type="button" aria-pressed="false">Start sound</button>
+  <label for="vol">Volume</label>
+  <input id="vol" type="range" min="0" max="1000" step="1" value="650">
+</div>
+<div class="sp recrow"><button id="rec" type="button" aria-pressed="false">Record</button><span class="dim" id="rec-s" aria-live="polite"></span></div>
+<div class="from"><span id="pre-l">Start from</span><div class="chips" id="pres" role="group" aria-labelledby="pre-l"></div></div>
+
+<style>
+#ring{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:8px auto 0}
+#patline,#beatline{font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere}
+#patline{text-align:center}
+#beatline{margin-top:4px}
+</style>
+<canvas id="ring" role="img" aria-label="The pattern, drawn as a ring of steps."></canvas>
+<p id="patline"></p>
+<p id="beatline"></p>
+<p class="dim" style="margin-top:6px">The ring is one turn of the pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks.</p>
+
+<style>
+.ctls{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ctl{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.ctl output,.row output{font:14px var(--mono);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--free)}
+.ctl .dim{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px}
+.sub{font-weight:bold;margin-top:22px;border-top:1px solid var(--ink);padding-top:10px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-right:22px}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--free)}
+</style>
+<p class="sub">When the hits fall</p>
+<div class="ctls">
+  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Ring up, a tone in tune with the base.</p></div>
+  <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
+  <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim">How many steps before the pattern repeats.</p></div>
+  <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim">Which step the pattern starts on. It turns the ring against the kick.</p></div>
+  <div class="ctl"><label for="loose">Loose</label><output id="loose-o" for="loose"></output><input type="range" id="loose" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall by chance, as many a second as the pattern would give.</p></div>
+</div>
+
+<p class="sub">What each hit is</p>
+<div class="ctls">
+  <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim">Small is a short bright tick. Large is a long low drum.</p></div>
+  <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim">How unlike each other the hits are. On the pattern it sorts them into low, middle and high. Hits that fall by chance get many small and a few large.</p></div>
+  <div class="ctl"><label for="ringk">Ring</label><output id="ringk-o" for="ringk"></output><input type="range" id="ringk" min="0" max="1000" step="1"><p class="dim">Noise at one end, pitch at the other. The pitches are the base, its fifth and their octaves.</p></div>
+  <div class="ctl"><label for="level">Level</label><output id="level-o" for="level"></output><input type="range" id="level" min="0" max="1000" step="1"></div>
+</div>
+
+<p class="sub">Kick</p>
+<div class="ctls">
+  <div><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label></div>
+  <div class="ctl"><label for="k-lvl">Kick level</label><output id="k-lvl-o" for="k-lvl"></output><input type="range" id="k-lvl" min="0" max="1000" step="1"></div>
+  <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div><p class="dim">The kick is very low. Raise it an octave for a phone speaker.</p></div>
+  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim">It sets the tempo, as in Drift + drums: the kick falls at this pitch divided by 128.</p></div>
+</div>
+
+<style>
+.acts{display:flex;gap:8px;margin-top:12px}
+#takes{list-style:none;padding:0;margin-top:8px}
+#takes li{border-top:1px solid var(--rule);padding:8px 0;display:flex;flex-direction:column;gap:6px}
+#takes audio{width:100%}
+#takes .acts{margin-top:0}
+.tk-t{font:14px var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap}
+</style>
+<p class="sub" id="tk-l">Takes</p>
+<p class="dim">Record captures what you hear as you play, changes and all. Takes stay only until this page is closed or reloaded, so save the ones you want.</p>
+<ul id="takes" aria-labelledby="tk-l"></ul>
+<p class="dim" id="engine" style="margin-top:22px"></p>
+
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+/*HITS<*/
+/* One stream of short hits. The same code runs on the audio thread (a worklet) and, where that will not load, on the page thread.
+   When: a Euclidean rhythm on a grid that cuts the kick interval, loosened toward random timing.
+   What: each hit is a sine and a band of noise under one fast-decaying envelope. */
+class Hits{
+  /* Bjorklund's algorithm as Toussaint describes it: n steps, k of them hits, spread as evenly as possible */
+  static euclid(k,n){
+    n=Math.max(1,n|0);k=Math.max(0,Math.min(n,k|0));
+    if(k===0)return new Array(n).fill(0);
+    if(k===n)return new Array(n).fill(1);
+    let a=[],b=[];for(let i=0;i<k;i++)a.push([1]);for(let i=0;i<n-k;i++)b.push([0]);
+    do{const m=Math.min(a.length,b.length),na=[];for(let i=0;i<m;i++)na.push(a[i].concat(b[i]));const ra=a.slice(m),rb=b.slice(m);a=na;b=ra.length?ra:rb}while(b.length>1);
+    const out=[];for(const s of a)for(const x of s)out.push(x);for(const s of b)for(const x of s)out.push(x);return out}
+  /* -1 is a rest; 2, 1 and 0 are a low, a middle and a high hit. The kinds are Euclidean rhythms over the hits themselves:
+     a quarter of them low, a quarter middle and set between the lows, the rest high. They turn with the pattern. */
+  static pattern(k,n,rot){
+    const e=Hits.euclid(k,n);n=e.length;k=0;for(const x of e)k+=x;
+    const kind=new Array(k).fill(0);
+    if(k>0){const kl=Math.max(1,Math.round(k/4)),lo=Hits.euclid(kl,k);for(let i=0;i<k;i++)if(lo[i])kind[i]=2;
+      if(k>1){const off=Math.max(1,Math.round(k/(2*kl)));for(let i=0;i<k;i++)if(lo[i]){const j=(i+off)%k;if(kind[j]!==2)kind[j]=1}}}
+    let h=0;const flat=e.map(x=>x?kind[h++]:-1),out=new Array(n);
+    rot=(((rot|0)%n)+n)%n;for(let j=0;j<n;j++)out[j]=flat[(j+rot)%n];return out}
+  /* size 0 to 1 gives the time constant of the decay, the pitch of the sine and the centre of the noise band */
+  static tau(s){return Math.exp(-7.82+11.25*s-5.26*s*s)}
+  static pitch(s){return Math.exp(8.52-8.27*s+3.66*s*s)}
+  static band(s){const u=Math.max(0,s-.5);return Math.exp(9.21-1.84*s-9.4*u*u)}
+
+  constructor(sr){
+    this.sr=sr;const N=this.NV=64,F=()=>new Float64Array(N);
+    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,loose:0,size:.55,variety:1,ring:.5,level:.7,kick:true,kickLvl:.7,kOct:2};
+    this.pat=Hits.pattern(11,16,0);this.pn=16;this.pk=11;this.pr=0;this.dirty=true;this.rs=0x2545f491;
+    this.on=new Uint8Array(N);this.wait=new Int32Array(N);this.left=new Int32Array(N);this.age=new Int32Array(N);this.atk=new Int32Array(N);
+    this.d=F();this.dec=F();this.gL=F();this.gR=F();this.tA=F();this.nA=F();this.ph=F();this.w=F();this.gl=F();this.gd=F();this.p2=F();
+    this.b0=F();this.a1=F();this.a2=F();this.z1=F();this.z2=F();
+    this.pT=[];this.pK=[];this.pU=[];                 /* hits waiting for their moment */
+    this.m=0;this.q=0;this.tp=Infinity;this.lastStepT=-1e9;this.lastKickT=-1e9;this.kv=0;
+    this.stepDur=.145;this.comp=1;this.lam=0;this.was=false;this.fired=0;this.stolen=0}
+  set(o){for(const k in o)this.p[k]=o[k];this.dirty=true}
+  rnd(){let s=this.rs;s^=s<<13;s^=s>>>17;s^=s<<5;this.rs=s;return(s>>>0)/4294967296}
+  gauss(){let u=this.rnd();if(u<1e-9)u=1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*this.rnd())}
+
+  /* work out the pattern and where the grid stands; called whenever a knob has moved */
+  plan(t0){
+    const p=this.p;this.dirty=false;
+    const n=Math.max(1,Math.min(64,p.n|0)),k=Math.max(0,Math.min(n,p.k|0));
+    if(n!==this.pn||k!==this.pk||p.rot!==this.pr){this.pat=Hits.pattern(k,n,p.rot);this.pn=n;this.pk=k;this.pr=p.rot}
+    this.stepDur=1/(p.fb*p.grid);
+    const rate=(k/n)/this.stepDur;
+    this.comp=1/Math.sqrt(1+2*rate*Hits.tau(p.size));          /* many overlapping hits are each made quieter, so the level knob means the same everywhere */
+    this.lam=p.loose*rate;
+    if(!p.on){this.pT.length=this.pK.length=this.pU.length=0;this.was=false;return}
+    this.m=Math.ceil((t0-p.tref)*p.fb*p.grid-1e-9);
+    while(p.tref+this.m*this.stepDur<=this.lastStepT+.25*this.stepDur)this.m++;
+    this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);
+    while(p.tref+this.q/p.fb<=this.lastKickT+.25/p.fb)this.q++;
+    this.tp=this.lam>0?Math.max(t0,p.tref)-Math.log(1-this.rnd())/this.lam:Infinity;this.was=true}
+
+  /* start one hit. kind 3 is the kick, 2 1 0 are low, middle and high hits on the pattern, -1 is a hit that fell at random */
+  voice(wait,kind,r){
+    const p=this.p,sr=this.sr;let v;
+    if(kind===3){v=this.kv;this.kv^=1}
+    else{v=2;let best=9;for(let i=2;i<this.NV;i++){if(!this.on[i]){v=i;best=-1;break}if(this.d[i]<best){best=this.d[i];v=i}}if(best>=0)this.stolen++}
+    let s,tau,f,ring,amp,pan,g,tg,p2;
+    if(kind===3){s=1;tau=.16;f=p.base/Math.pow(2,p.kOct);ring=1;amp=1.3*p.kickLvl*p.kickLvl;pan=0;g=.6;tg=1/(.6*f);p2=0}
+    else{
+      let off=kind===2?.45:kind===1?0:kind===0?-.2:-.25+.7*Math.pow(r,3.5);off*=p.variety;   /* random hits: many small, few large */
+      s=Math.min(1,Math.max(0,p.size+off));
+      const rel=off>0?off/.45:off/.25;                         /* -1 to 1: how far this hit sits from the centre size */
+      ring=Math.pow(Math.min(1,Math.max(0,p.ring)),rel>0?1-.9*rel:1-2.5*rel);   /* bigger hits lean to pitch, smaller ones to noise; the two ends of the knob stay pure */
+      tau=Hits.tau(s);
+      f=Hits.pitch(s);{const x=Math.log2(f/p.base),a=Math.round(x),b=Math.round(x-.585)+.585;f=p.base*Math.pow(2,Math.abs(x-a)<=Math.abs(x-b)?a:b)}   /* the base, its fifth, and their octaves */
+      const u=Math.min(1,Math.max(0,(s-.55)/.45)),big=u*u*(3-2*u);g=.9*big;tg=Math.min(.03,.25*tau);p2=.3*(1-big);
+      amp=p.level*p.level*this.comp*Math.pow(10,(rel>0?3*rel:9*rel)/20);
+      pan=kind===2?0:kind===1?-.12:kind===0?.22:.9*(2*this.rnd()-1)}
+    const fn=Math.min(.45*sr,Hits.band(s)),w0=6.283185307179586*fn/sr,al=Math.sin(w0)/1.8,a0=1+al;
+    this.b0[v]=al/a0;this.a1[v]=-2*Math.cos(w0)/a0;this.a2[v]=(1-al)/a0;this.z1[v]=0;this.z2[v]=0;
+    this.nA[v]=(1-ring)*1.25/Math.sqrt(Math.max(.02,Math.min(1,(1.5708*fn/.9)/(sr/2))));this.tA[v]=ring;
+    const th=(pan+1)*.7853981633974483;this.gL[v]=amp*Math.cos(th);this.gR[v]=amp*Math.sin(th);
+    this.ph[v]=0;this.w[v]=6.283185307179586*f/sr;this.gl[v]=g;this.gd[v]=Math.exp(-1/(tg*sr));this.p2[v]=p2;
+    this.d[v]=1;this.dec[v]=Math.exp(-1/(tau*sr));this.left[v]=Math.ceil(6.2*tau*sr)+1;this.age[v]=0;
+    this.atk[v]=Math.max(2,Math.round(Math.min(kind===3?.006:.0015,.4*tau)*sr));this.wait[v]=wait;this.on[v]=1;this.fired++}
+
+  /* fill n frames that begin at time t0, in seconds on the audio clock */
+  render(L,R,n,t0){
+    const p=this.p,sr=this.sr,t1=t0+n/sr;
+    for(let i=0;i<n;i++){L[i]=0;R[i]=0}
+    if(this.dirty||p.on!==this.was)this.plan(t0);
+    if(p.on){
+      const sd=this.stepDur,look=p.loose>0?Math.min(.5*sd,.25):0;
+      let tm=p.tref+this.m*sd;
+      if(tm<t0-sd){this.m=Math.ceil((t0-p.tref)/sd-1e-9);tm=p.tref+this.m*sd}
+      for(let c=0;tm<t1+look&&c<8192;c++){
+        const kind=this.pat[((this.m%this.pn)+this.pn)%this.pn];
+        if(kind>=0&&tm>=t0-1e-4&&(p.loose<=0||this.rnd()>=p.loose)){
+          let t=tm;if(look>0){const j=this.gauss()*.25*p.loose*sd;t+=Math.max(-look,Math.min(look,j))}
+          this.pT.push(t);this.pK.push(kind);this.pU.push(0)}
+        this.lastStepT=tm;this.m++;tm=p.tref+this.m*sd}
+      for(let c=0;this.tp<t1&&c<8192;c++){this.pT.push(this.tp);this.pK.push(-1);this.pU.push(this.rnd());this.tp-=Math.log(1-this.rnd())/this.lam}
+      let tk=p.tref+this.q/p.fb;
+      if(tk<t0-1/p.fb){this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);tk=p.tref+this.q/p.fb}
+      while(tk<t1){if(p.kick&&tk>=t0-1e-4){this.pT.push(tk);this.pK.push(3);this.pU.push(0)}this.lastKickT=tk;this.q++;tk=p.tref+this.q/p.fb}
+    }
+    for(let i=this.pT.length-1;i>=0;i--){const t=this.pT[i];if(t<t1){
+      const w=Math.max(0,Math.min(n-1,Math.round((t-t0)*sr)));this.voice(w,this.pK[i],this.pU[i]);
+      const z=this.pT.length-1;this.pT[i]=this.pT[z];this.pK[i]=this.pK[z];this.pU[i]=this.pU[z];this.pT.pop();this.pK.pop();this.pU.pop()}}
+    let rs=this.rs;
+    for(let v=0;v<this.NV;v++){
+      if(!this.on[v])continue;
+      let i=this.wait[v];if(i>=n){this.wait[v]=i-n;continue}this.wait[v]=0;
+      let d=this.d[v],ph=this.ph[v],gl=this.gl[v],z1=this.z1[v],z2=this.z2[v],age=this.age[v],left=this.left[v];
+      const dec=this.dec[v],gL=this.gL[v],gR=this.gR[v],tA=this.tA[v],nA=this.nA[v],w=this.w[v],gd=this.gd[v],p2=this.p2[v],b0=this.b0[v],a1=this.a1[v],a2=this.a2[v],atk=this.atk[v];
+      for(;i<n&&left>0;i++,left--,age++){
+        let x=0;
+        if(tA>0){x=tA*(p2>0?Math.sin(ph)+p2*d*Math.sin(1.593*ph):Math.sin(ph));ph+=w*(1+gl);gl*=gd}
+        if(nA>0){rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;const u=(rs|0)*4.656612875245797e-10,y=b0*u+z1;z1=z2-a1*y;z2=-b0*u-a2*y;x+=nA*y}
+        x*=age<atk?d*(age+1)/atk:d;d*=dec;
+        L[i]+=gL*x;R[i]+=gR*x}
+      if(left<=0)this.on[v]=0;
+      this.d[v]=d;this.ph[v]=ph;this.gl[v]=gl;this.z1[v]=z1;this.z2[v]=z2;this.age[v]=age;this.left[v]=left}
+    this.rs=rs}
+}
+/*>HITS*/
+/* the same class, handed to the audio thread as text */
+const WORKLET=Hits.toString()+"\nregisterProcessor('hits',class extends AudioWorkletProcessor{constructor(){super();this.h=new Hits(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});";
+
+/* ---------- the knobs ---------- */
+const GR=[[1,4],[1,2],[1,1],[2,1],[3,1],[4,1],[6,1],[8,1],[12,1],[16,1],[24,1],[32,1],[64,1],[128,1],[256,1],[512,1],[1024,1],[2048,1]];
+const grTxt=i=>{const[a,b]=GR[i];return b>1?'1 step in '+b+' kicks':a===1?'1 step a kick':a+' steps a kick'};
+const PRE=[['Rain',{g:13,k:8,n:16,rot:0,loose:1,size:.18,variety:.55,ring:.06}],['Sizzle',{g:16,k:16,n:16,rot:0,loose:1,size:.05,variety:.2,ring:0}],['Break',{g:5,k:11,n:16,rot:0,loose:.03,size:.55,variety:1,ring:.5}]];
+const BLO=60,BHI=440,baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
+let vol=.65,base=220,g=5,k=11,n=16,rot=0,loose=.03,size=.55,variety=1,ring=.5,level=.7,kOn=true,kLvl=.7,kOct=2;
+let ctx=null,master=null,lim=null,node=null,post=null,ready=null,engine='',tref=0,playing=false,stopTimer=0,keepAlive=null,wl=null,dirty=false,pat=Hits.pattern(k,n,rot);
+const fbeat=()=>base/128,grid=()=>GR[g][0]/GR[g][1];
+const P=()=>({on:playing,tref,fb:fbeat(),base,grid:grid(),k,n,rot,loose,size,variety,ring,level,kick:kOn,kickLvl:kLvl,kOct});
+const send=()=>{if(post)post(P())};
+const touch=()=>{dirty=true;send()};
+
+/* ---------- sound ---------- */
+function silentWav(){const m=2000,b=new ArrayBuffer(44+m),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+m,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,m,true);
+  for(let i=0;i<m;i++)d.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+async function engineUp(){
+  if(!/pagethread/.test(location.search)&&ctx.audioWorklet&&window.AudioWorkletNode){
+    try{const url=URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);
+      node=new AudioWorkletNode(ctx,'hits',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});node.connect(master);post=m=>node.port.postMessage(m);engine='audio';paintEngine();return}catch(e){}}
+  /* the audio thread would not take the code: run the same class here instead */
+  const h=new Hits(ctx.sampleRate);node=ctx.createScriptProcessor(1024,0,2);let t0=-1,done=0;   /* it counts its own frames, so hits keep their spacing even when the page is busy */
+  node.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate);done+=b.length};
+  node.connect(master);post=m=>h.set(m);engine='page';paintEngine()}
+function start(){
+  clearTimeout(stopTimer);
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('power').textContent='No sound in this browser';return}
+    try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
+    master=ctx.createGain();master.gain.value=0;lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=3;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.1;
+    master.connect(lim);lim.connect(ctx.destination);ctx.onstatechange=paintPower;tref=ctx.currentTime+.15;ready=engineUp()}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!keepAlive){keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute('playsinline','')}const p=keepAlive.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  playing=true;const now=ctx.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(vol*vol,now,.08);
+  try{if(!inClaude&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}
+  ready.then(send);paintPower()}
+function stop(){
+  recStop();playing=false;send();if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.12)}
+  stopTimer=setTimeout(()=>{if(!playing&&ctx){try{ctx.suspend()}catch(e){}try{keepAlive&&keepAlive.pause()}catch(e){}}},1000);
+  try{wl&&wl.release();wl=null}catch(e){}
+  paintPower()}
+function paintPower(){const b=$('power'),stalled=playing&&ctx&&ctx.state!=='running';b.textContent=!playing?'Start sound':stalled?'Tap to resume':'Stop sound';b.setAttribute('aria-pressed',playing&&!stalled)}
+function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. It may stutter while the screen is off.';
+  setT($('engine'),engine==='audio'?'Sound engine: on the audio thread.':engine==='page'?'Sound engine: '+pg:canThread===true?'Sound engine: ready on the audio thread.':canThread===false?'Sound engine: will run '+pg:'')}
+/* ask, before any sound, whether the audio thread will take the code */
+let canThread=null;
+(async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
+  await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
+/* tempo follows the base pitch; the place in the beat is kept through the change */
+function setBase(nb){if(ctx){const now=ctx.currentTime,pos=(now-tref)*fbeat();base=nb;tref=now-pos/fbeat()}else base=nb}
+
+/* ---------- the ring ---------- */
+const cv=$('ring'),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;let C={};
+function colors(){const s=getComputedStyle(document.documentElement),v=x=>s.getPropertyValue(x).trim();C={paper:v('--paper'),ink:v('--ink'),dim:v('--dim'),rule:v('--rule'),free:v('--free'),mono:v('--mono')}}
+function draw(){
+  requestAnimationFrame(draw);
+  const r=cv.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const W=r.width,H=r.height,cx=W/2,cy=H/2,R=Math.min(W,H)*.36;c.clearRect(0,0,W,H);
+  const N=pat.length,ang=j=>-Math.PI/2+2*Math.PI*j/N,G=grid(),live=playing&&ctx&&ctx.state==='running'&&!!post;
+  const pulses=live?Math.max(0,(ctx.currentTime-tref)*fbeat()):0,steps=pulses*G,turn=Math.floor(steps/N)*N,at=steps-turn;
+  c.strokeStyle=C.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.stroke();
+  /* where the kicks fall in this turn of the pattern */
+  if(N/G<=48){c.strokeStyle=C.ink;c.lineWidth=2;for(let p=Math.ceil(turn/G-1e-9);p*G<turn+N-1e-9;p++){const a=-Math.PI/2+2*Math.PI*(p*G-turn)/N;c.beginPath();c.moveTo(cx+(R+13)*Math.cos(a),cy+(R+13)*Math.sin(a));c.lineTo(cx+(R+22)*Math.cos(a),cy+(R+22)*Math.sin(a));c.stroke()}}
+  /* the polygon through the hits, as Toussaint draws them */
+  const on=[];for(let j=0;j<N;j++)if(pat[j]>=0)on.push(j);
+  if(on.length>1){c.strokeStyle=C.dim;c.lineWidth=1;c.beginPath();on.forEach((j,i)=>{const x=cx+R*Math.cos(ang(j)),y=cy+R*Math.sin(ang(j));i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke()}
+  const sc=Math.min(1,2*Math.PI*R/N/22),slow=fbeat()*G/N<=2.5&&!calm,stepSec=1/(fbeat()*G),cur=Math.floor(at);
+  for(let j=0;j<N;j++){const x=cx+R*Math.cos(ang(j)),y=cy+R*Math.sin(ang(j)),kd=pat[j];
+    if(kd<0){c.fillStyle=C.dim;c.beginPath();c.arc(x,y,1.6,0,2*Math.PI);c.fill();continue}
+    const rad=sc*(6.5+variety*((kd===2?10:kd===1?7:4)-6.5)),hot=live&&slow&&j===cur&&(at-cur)*stepSec<.14&&loose<.999;
+    c.fillStyle=hot?C.free:C.ink;c.beginPath();c.arc(x,y,rad,0,2*Math.PI);c.fill()}
+  c.fillStyle=C.dim;c.font='11px '+C.mono;c.textAlign='center';c.textBaseline='bottom';c.fillText('0',cx,cy-R-24);
+  if(live&&slow){const a=-Math.PI/2+2*Math.PI*at/N;c.strokeStyle=C.free;c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+(R-14)*Math.cos(a),cy+(R-14)*Math.sin(a));c.stroke()}
+  /* the centre lights on each kick */
+  const age=live&&kOn?(pulses-Math.floor(pulses))/fbeat():9;c.beginPath();c.arc(cx,cy,5,0,2*Math.PI);
+  if(age<.15&&!calm){c.globalAlpha=1-age/.15;c.fillStyle=C.free;c.fill();c.globalAlpha=1}c.strokeStyle=C.ink;c.lineWidth=1;c.stroke()}
+
+/* ---------- painting the controls ---------- */
+const paints=[];
+const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
+function paintOut(){
+  pat=Hits.pattern(k,n,rot);const txt=pat.map(x=>x<0?'.':'x').join('');
+  setT($('patline'),'E('+k+','+n+')  '+txt);cv.setAttribute('aria-label','The pattern, drawn as a ring of '+n+' steps with '+k+' hits: '+txt);
+  const sps=fbeat()*grid();setT($('beatline'),(fbeat()*60).toFixed(1)+' kicks a minute   '+f1(sps)+' steps a second   '+f1(sps*k/n)+' hits a second');
+  setT($('grid-o'),grTxt(g));setT($('hits-o'),k+' of '+n);setT($('steps-o'),String(n));setT($('phase-o'),'starts on step '+rot);
+  setT($('loose-o'),Math.round(loose*100)+'%');const ms=Hits.tau(size)*1000;setT($('size-o'),'fades in '+(ms<10?ms.toFixed(1):Math.round(ms))+' ms');
+  setT($('variety-o'),Math.round(variety*100)+'%');setT($('ringk-o'),ring<.005?'all noise':ring>.995?'all pitch':Math.round(ring*100)+'% pitch');
+  setT($('level-o'),Math.round(level*100)+'%');setT($('k-lvl-o'),Math.round(kLvl*100)+'%');setT($('koct-o'),(base/Math.pow(2,kOct)).toFixed(1)+' Hz');setT($('base-o'),base.toFixed(1)+' Hz');
+  for(const f of paints)f()}
+function paintCtl(){
+  $('hits').max=n;$('phase').max=Math.max(0,n-1);$('phase').disabled=n<2;
+  $('grid').value=g;$('hits').value=k;$('steps').value=n;$('phase').value=rot;
+  $('loose').value=Math.round(loose*1000);$('size').value=Math.round(size*1000);$('variety').value=Math.round(variety*1000);$('ringk').value=Math.round(ring*1000);$('level').value=Math.round(level*1000);
+  $('k-lvl').value=Math.round(kLvl*1000);$('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('vol').value=Math.round(vol*1000);$('k-on').checked=kOn;paintOut()}
+function chips(id,items,label,get,set){const box=$(id);items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label(it);b.addEventListener('click',()=>{set(i);paintCtl();touch()});box.appendChild(b)});
+  return()=>{[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===get()))}}
+const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
+const whole=(id,fn)=>$(id).addEventListener('input',ev=>{fn(Math.round(+ev.target.value));paintCtl();touch()});
+whole('grid',x=>{g=clamp(x,0,GR.length-1)});whole('hits',x=>{k=clamp(x,0,n)});whole('steps',x=>{n=clamp(x,1,32);k=Math.min(k,n);rot=Math.min(rot,n-1)});whole('phase',x=>{rot=clamp(x,0,n-1)});
+slide('loose',x=>{loose=x});slide('size',x=>{size=x});slide('variety',x=>{variety=x});slide('ringk',x=>{ring=x});slide('level',x=>{level=x});slide('k-lvl',x=>{kLvl=x});slide('base',x=>{setBase(baseTo(x))});
+$('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);dirty=true});
+$('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;touch()});
+$('power').addEventListener('click',()=>{if(playing&&ctx&&ctx.state!=='running'){start();return}playing?stop():start()});
+
+/* ---------- recording: what you hear, as it happens ---------- */
+const A_TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
+const inClaude=!!(window.claude&&window.claude.use);
+let recDest=null,mrec=null,chunks=[],recT=0,recTick=0,takes=[],takeN=0,dl=null,recMsg='';
+const pick=l=>{for(const t of l){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return''};
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),p2=x=>String(x).padStart(2,'0');
+function paintRec(){const on=!!mrec,b=$('rec');setT(b,on?'End take':'Record');b.setAttribute('aria-pressed',on);setT($('rec-s'),on?'Recording '+mmss((performance.now()-recT)/1000):recMsg)}
+function recStart(){
+  if(!window.MediaRecorder){recMsg='This browser cannot record.';paintRec();return}
+  if(!playing)start();if(!ctx)return;
+  if(!recDest){recDest=ctx.createMediaStreamDestination();lim.connect(recDest)}
+  const stream=recDest.stream,type=pick(A_TYPES);
+  let r;try{r=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream)}catch(e){try{r=new MediaRecorder(stream)}catch(e2){recMsg='Recording did not start here.';paintRec();return}}
+  chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{clearInterval(recTick);const mt=r.mimeType||type||'audio/webm',blob=new Blob(chunks,{type:mt}),dur=(performance.now()-recT)/1000;chunks=[];mrec=null;
+    if(blob.size){takeN++;takes.unshift({n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,when:new Date(),msg:''});recMsg='Take '+takeN+' is in the list at the bottom.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
+  r.onerror=()=>{recMsg='Recording stopped with an error.';try{r.stop()}catch(e){}};
+  mrec=r;recT=performance.now();try{r.start(1000)}catch(e){mrec=null;recMsg='Recording did not start here.';paintRec();return}
+  recTick=setInterval(paintRec,500);paintRec()}
+function recStop(){if(mrec&&mrec.state!=='inactive')try{mrec.stop()}catch(e){}}
+function takeName(t){const d=t.when,mp4=/mp4/.test(t.mt),ext=mp4?(inClaude?'mp4':'m4a'):'webm';return'drift-textures-take-'+t.n+'-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.'+ext}
+const takeFile=t=>new File([t.blob],takeName(t),{type:t.mt.split(';')[0]});
+function canShare(t){try{return!!(navigator.canShare&&navigator.canShare({files:[takeFile(t)]}))}catch(e){return false}}
+function saveTake(t,say){
+  if(inClaude){if(!dl){say('Takes cannot be saved from this view.');return}
+    dl.save({filename:takeName(t),data:t.blob}).then(()=>say('Saved.'),e=>{const c=e&&e.code;say(c==='declined'?'Not saved.':c==='rate_limited'?'Too many saves at once. Wait a moment and try again.':c==='host_unavailable'?'This app cannot save files. Open the page in a browser to save.':'Could not save here'+(e&&e.message?': '+e.message:'.'))});return}
+  const a=document.createElement('a');a.href=t.url;a.download=takeName(t);document.body.appendChild(a);a.click();a.remove();say('Sent to your downloads as '+takeName(t)+'.')}
+function shareTake(t,say){try{navigator.share({files:[takeFile(t)],title:'Drift textures take '+t.n}).catch(e=>{if(e&&e.name!=='AbortError')say('Sharing did not work here.')})}catch(e){say('Sharing did not work here.')}}
+function paintTakes(){
+  const ul=$('takes');ul.textContent='';
+  for(const t of takes){const li=document.createElement('li'),h=document.createElement('div'),m=document.createElement('audio'),a=document.createElement('div'),msg=document.createElement('p'),say=x=>{t.msg=x;msg.textContent=x};
+    h.className='tk-t';h.textContent='Take '+t.n+'  '+mmss(t.dur)+'  '+(t.blob.size/1048576).toFixed(2)+' MB  '+takeName(t).split('.').pop();
+    m.controls=true;m.preload='metadata';m.src=t.url;a.className='acts';msg.className='dim';msg.textContent=t.msg;
+    const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);a.appendChild(b)};
+    if(!inClaude||dl)btn('Save',()=>saveTake(t,say));if(!inClaude&&canShare(t))btn('Share',()=>shareTake(t,say));
+    btn('Remove',()=>{URL.revokeObjectURL(t.url);takes.splice(takes.indexOf(t),1);paintTakes()});li.append(h,m,a,msg);ul.appendChild(li)}
+  if(inClaude&&!dl&&takes.length){const li=document.createElement('li');li.className='dim';li.textContent='Takes cannot be saved from this view.';ul.appendChild(li)}}
+$('rec').addEventListener('click',()=>{mrec?recStop():recStart()});
+
+/* ---------- saving and reloads ---------- */
+const KEY='raintobreak.v1';   /* the page's first name; kept so saved knob positions still load */
+const snap=()=>({v:1,vol,base,g,k,n,rot,loose,size,variety,ring,level,kOn,kLvl,kOct});
+function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
+let booted=false;
+function boot(data){
+  if(booted)return;booted=true;let s=data&&data.v===1?data:null;
+  if(!s){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===1)s=x}catch(e){}}
+  if(s){const num=(key,lo,hi,cur)=>typeof s[key]==='number'&&isFinite(s[key])?clamp(s[key],lo,hi):cur,int=(key,lo,hi,cur)=>Number.isInteger(s[key])?clamp(s[key],lo,hi):cur;
+    vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);g=int('g',0,GR.length-1,g);n=int('n',1,32,n);k=int('k',0,n,Math.min(k,n));rot=int('rot',0,n-1,Math.min(rot,n-1));
+    loose=num('loose',0,1,loose);size=num('size',0,1,size);variety=num('variety',0,1,variety);ring=num('ring',0,1,ring);level=num('level',0,1,level);kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);kOct=int('kOct',1,4,kOct)}
+  for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{g=v.g;k=v.k;n=v.n;rot=v.rot;loose=v.loose;size=v.size;variety=v.variety;ring=v.ring;paintCtl();touch()});$('pres').appendChild(b)}
+  paints.push(chips('kocts',[1,2,3,4],x=>String(x),()=>kOct-1,i=>{kOct=i+1}));
+  colors();paintCtl();paintPower();paintRec();paintTakes();paintEngine();
+  if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
+  setInterval(()=>{colors();save()},2500);requestAnimationFrame(draw)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(playing&&ctx&&ctx.state!=='running'){try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}paintPower()}});
+window.addEventListener('pagehide',()=>{dirty=true;save()});
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>snap())}catch(e){}
+if(hot&&hot.ready){try{hot.ready(d=>boot(d||{}))}catch(e){boot({})}setTimeout(()=>boot({}),1500)}
+else boot((hot&&hot.data)||{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
