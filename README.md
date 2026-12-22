@@ -87,3 +87,16 @@ The square, tones, origin and kick of Drift origin, with the stream of textures 
 - The square and the pads stay on screen. A bar of buttons at the bottom opens the controls, one window per aspect.
 
 It installs to a home screen the same way, from `/drift-hands/`.
+
+## Drift screw
+
+Drift hands with its four synthesized pads replaced by one recorded loop to slow and cut, in `drift-screw/`.
+
+- One loop plays round and round, locked to the kick. It is slowed the way tape is, so its pitch falls with its speed. A 137 beats a minute break against the 103 kick plays at three quarters speed, about five semitones down.
+- Load a loop of your own from the device. It is read in the browser and kept in the browser's storage; it is never part of this site. Until then the page plays a plain break it makes itself.
+- The four pads are the four quarters of the loop, with its sound drawn on them. Hold a pad and the loop cuts to the place under the finger, again on every hit of that pad's Euclidean rhythm. Let go and the loop carries on where it would have been.
+- Lower on a pad plays the cut slower: 3/4, 2/3 or 1/2 of the loop's speed.
+- Tone, Grit and Wobble: a low-pass filter, an old sampler's bits and clock, and tape that does not run quite steadily.
+- Try, Keep, Erase, as on Drift hands: what is played can be kept and repeats every 4, 8, 16 or 32 kicks.
+
+It installs to a home screen the same way, from `/drift-screw/`.
