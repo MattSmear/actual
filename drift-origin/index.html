@@ -114,12 +114,13 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 <canvas id="ring" role="img" aria-label="The pattern, drawn as a ring of steps."></canvas>
 <p id="patline"></p>
 <p id="texline"></p>
-<p class="dim">The ring is one turn of the pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks.</p>
+<p class="dim">The ring is the whole pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks. In the lines above it, X is a large hit, x a middle one, o a small one, and a point is a rest.</p>
 <div class="ctls">
-  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Ring up, a tone in tune with the base.</p></div>
+  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Wet up, a tone in tune with the base.</p></div>
   <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
   <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim">How many steps before the pattern repeats.</p></div>
-  <div><div class="row"><span id="len-l">Length, in kicks</span><output id="len-o"></output></div><div class="chips" id="lens" role="group" aria-labelledby="len-l"></div><p class="dim">How long the stream runs before it repeats. The longer ones are not the same bar played again: they are one long pattern, with a hit added or dropped so that nothing inside it repeats.</p></div>
+  <div><div class="row"><span id="len-l">Length, in kicks</span><output id="len-o"></output></div><div class="chips" id="lens" role="group" aria-labelledby="len-l"></div><p class="dim">How long the stream runs before it repeats: 1, 2, 4 or 8 turns of the pattern.</p></div>
+  <div id="formbox" hidden><span id="form-l">How the turns differ</span><div class="chips" id="forms" role="group" aria-labelledby="form-l"></div><p class="dim" id="form-hint"></p><div class="sp" id="rerollbox" hidden><button type="button" id="reroll">Pick again</button></div></div>
   <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim">Which step the pattern starts on. It turns the ring against the kick.</p></div>
   <div class="ctl"><label for="swing">Swing</label><output id="swing-o" for="swing"></output><input type="range" id="swing" min="50" max="75" step="1"><p class="dim">As on an MPC: every second step plays late. 50% is straight, 66% is a triplet feel, 75% is the limit. It needs an even number of steps a kick.</p></div>
   <div class="ctl"><label for="chance">Chance</label><output id="chance-o" for="chance"></output><input type="range" id="chance" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall at random, as many a second as the pattern would give. In between, some of each. Rain and Sizzle sit at 100%.</p></div>
@@ -200,6 +201,27 @@ class Hits{
       if(k>1){const off=Math.max(1,Math.round(k/(2*kl)));for(let i=0;i<k;i++)if(lo[i]){const j=(i+off)%k;if(kind[j]!==2)kind[j]=1}}}
     let h=0;const flat=e.map(x=>x?kind[h++]:-1),out=new Array(n);
     rot=(((rot|0)%n)+n)%n;for(let j=0;j<n;j++)out[j]=flat[(j+rot)%n];return out}
+  /* a longer pattern: the pattern of n steps taken len times over, with a rule for how those turns differ. The first turn is always the plain pattern.
+     form 0, fuller: the turns are neighbouring Euclidean rhythms. Every second turn has one more hit, every fourth two more, the eighth three more
+       (a pattern with fewer than three rests loses hits instead). Step 0 of every turn stays a large hit.
+     form 1, walk: every later turn is the plain pattern with one small change, a small hit left out or one put into a rest, one place earlier each turn.
+     form 2, drift: every turn copies the one before and changes one small thing, picked by chance from the seed. Then it starts again from the plain pattern.
+     Walk and drift never touch the large and middle hits, so those keep their places against the kick. */
+  static long(k,n,rot,len,form,seed){
+    n=Math.max(1,Math.min(64,n|0));k=Math.max(0,Math.min(n,k|0));len=Math.max(1,Math.min(8,len|0));
+    const base=Hits.pattern(k,n,0),flat=[],free=[];
+    for(let j=0;j<n;j++)if(base[j]<=0)free.push(j);                 /* rests and small hits: where a change may fall */
+    let cur=base,s=(seed|0)||1;const used=new Set();
+    for(let b=0;b<len;b++){
+      let bar=base;
+      if(b>0&&k>0){
+        if(form===0){let d=0;for(let x=b+1;!(x&1);x>>=1)d++;bar=Hits.pattern(k+3<=n?k+d:Math.max(1,k-d),n,0)}
+        else if(free.length){
+          if(form===1){bar=base.slice();const j=free[free.length-1-((b-1)%free.length)];bar[j]=bar[j]<0?0:-1}
+          else{if(used.size>=free.length)used.clear();let i;do{s^=s<<13;s^=s>>>17;s^=s<<5;i=(s>>>0)%free.length}while(used.has(i));used.add(i);
+            const j=free[i];cur=cur.slice();cur[j]=cur[j]<0?0:-1;bar=cur}}}
+      for(let j=0;j<n;j++)flat.push(bar[j])}
+    const N=flat.length,out=new Array(N);rot=(((rot|0)%N)+N)%N;for(let j=0;j<N;j++)out[j]=flat[(j+rot)%N];return out}
   /* swing as on an MPC: every second step plays late. sw is the share of each pair of steps given to the first one: 0.5 is straight, 2/3 a triplet, 0.75 the limit.
      It needs an even number of steps a kick, so that no late step falls on a kick. Where a step is a whole number of 96ths of a kick, the lag is rounded to them,
      as that machine's clock would, which makes 66% an exact triplet on sixteenths. Returns the lag as a share of one step. */
@@ -213,8 +235,8 @@ class Hits{
 
   constructor(sr){
     this.sr=sr;const N=this.NV=96,F=()=>new Float64Array(N);
-    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,loose:0,swing:.5,size:.5,variety:1,wet:0,level:.7,kick:true,kickLvl:.7,kOct:2};
-    this.pat=Hits.pattern(11,16,0);this.pn=16;this.pk=11;this.pr=0;this.dirty=true;this.rs=0x2545f491;
+    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,len:1,form:2,seed:1,loose:0,swing:.5,size:.5,variety:1,wet:0,level:.7,kick:true,kickLvl:.7,kOct:2};
+    this.pat=Hits.pattern(11,16,0);this.pn=16;this.pn0=16;this.pk=11;this.pr=0;this.pl=1;this.pf=2;this.ps=1;this.hits=11;this.dirty=true;this.rs=0x2545f491;
     this.on=new Uint8Array(N);this.wait=new Int32Array(N);this.left=new Int32Array(N);this.age=new Int32Array(N);this.atk=new Int32Array(N);
     this.d=F();this.dec=F();this.gL=F();this.gR=F();this.tA=F();this.nA=F();this.ph=F();this.w=F();this.gl=F();this.gd=F();this.dw=F();
     this.b0=F();this.a1=F();this.a2=F();this.z1=F();this.z2=F();
@@ -230,11 +252,12 @@ class Hits{
   /* work out the pattern and where the grid stands; called whenever a knob has moved */
   plan(t0,on){
     const p=this.p;this.dirty=false;
-    const n=Math.max(1,Math.min(256,p.n|0)),k=Math.max(0,Math.min(n,p.k|0));
-    if(n!==this.pn||k!==this.pk||p.rot!==this.pr){this.pat=Hits.pattern(k,n,p.rot);this.pn=n;this.pk=k;this.pr=p.rot}
+    const n=Math.max(1,Math.min(64,p.n|0)),k=Math.max(0,Math.min(n,p.k|0)),len=Math.max(1,Math.min(8,p.len|0));
+    if(n!==this.pn0||k!==this.pk||p.rot!==this.pr||len!==this.pl||p.form!==this.pf||p.seed!==this.ps){this.pat=Hits.long(k,n,p.rot,len,p.form|0,p.seed|0);
+      this.pn=this.pat.length;this.pn0=n;this.pk=k;this.pr=p.rot;this.pl=len;this.pf=p.form;this.ps=p.seed;this.hits=0;for(const x of this.pat)if(x>=0)this.hits++}   /* pn is the whole length in steps */
     const same=this.was&&this.sdWas===1/(p.fb*p.grid)&&this.trefWas===p.tref;   /* the grid has not moved: carry on from the next step, so turning the swing never drops or doubles a hit */
     this.stepDur=1/(p.fb*p.grid);this.lag=Hits.swingLag(p.swing,p.grid)*this.stepDur;
-    const rate=(k/n)/this.stepDur;
+    const rate=(this.hits/this.pn)/this.stepDur;
     {const wet=Math.min(1,Math.max(0,p.wet)),b=Hits.body(p.size),mean=(1-wet)*(Hits.smack(p.size).tau+b.amt*b.tau)+wet/Hits.damp(Hits.radius(p.size));
       this.comp=1/Math.sqrt(1+2*rate*mean)}                    /* many overlapping hits are each made quieter, so the level knob means the same everywhere */
     this.extra=Math.min(1,20/Math.max(1e-9,rate));               /* the small sounds around a hit (a second contact, a following bubble) thin out as hits crowd together */
@@ -355,10 +378,8 @@ const GR=[[1,4],[1,2],[1,1],[2,1],[3,1],[4,1],[6,1],[8,1],[12,1],[16,1],[24,1],[
 const grTxt=i=>{const[a,b]=GR[i];return b>1?'1 step in '+b+' kicks':a===1?'1 step a kick':a+' steps a kick'};
 const PRE=[['Rain',{g:13,k:8,n:16,rot:0,chance:1,size:.22,variety:.6,wet:1}],['Sizzle',{g:16,k:16,n:16,rot:0,chance:1,size:.04,variety:.25,wet:.7}],['Break',{g:5,k:11,n:16,rot:0,chance:0,size:.5,variety:1,wet:0}],['Drip',{g:3,k:3,n:8,rot:0,chance:0,size:.45,variety:.6,wet:1}]];
 let tOn=true,tG=5,tK=11,tN=16,tRot=0,tSwing=50,tChance=0,tSize=.5,tVar=1,tWet=0,tLvl=.7,tLen=0,tPat=Hits.pattern(11,16,0);
-/* the whole pattern is the bar of tN steps taken 1, 2, 4 or 8 times over, as one long Euclidean rhythm. A plain copy would be the same bar again,
-   so a hit is added or dropped until the count of hits shares no factor with the count of steps: then nothing inside the length repeats */
-const LENS=[1,2,4,8],gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
-function texLong(){const m=LENS[tLen],N=tN*m;let K=tK*m;if(m>1&&K>0&&K<N)for(let d=0;d<N;d++){if(K+d<N&&gcd(K+d,N)===1){K+=d;break}if(K-d>0&&gcd(K-d,N)===1){K-=d;break}}return{K,N}}
+/* a longer pattern is the pattern of tN steps taken 1, 2, 4 or 8 times over, with a rule for how those turns differ (Hits.long) */
+const LENS=[1,2,4,8],FORMS=[[2,'Drift'],[1,'Walk'],[0,'Fuller turns']];let tForm=2,tSeed=20261222;
 let texBus=null,texNode=null,texPost=null,texReady=null,engine='',canThread=null;
 const tGrid=()=>GR[tG][0]/GR[tG][1];
 let space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,headMode='still',headN=8,path=[],rec=null,recT0=0,circR=.3,circA=0,ancX=.5,ancY=.62,roamT=0,headB0=0,headDrag=false;
@@ -379,7 +400,7 @@ const WG=()=>{const w=WAVES.find(x=>x[0]===wave);return w?w[2]:1};
 let ctx=null,Kref=0,Tref=0,fbCur=0,K0=0,nextResetK=0,aBase=0,aDiv=-1,aOct=-1,aHpb=-1,clockBusy=0,wobT=0;
 const beatPos=t=>fbCur?Kref+(t-Tref)*fbCur:0,beatTime=k=>Tref+(k-Kref)/fbCur;
 /* the textures count kicks, not beats: kick position is beat position times hits per beat */
-const texP=()=>({on:playing&&tOn,base,grid:tGrid(),k:texLong().K,n:texLong().N,rot:tRot,loose:tChance,swing:tSwing/100,size:tSize,variety:tVar,wet:tWet,level:tLvl,kick:false});
+const texP=()=>({on:playing&&tOn,base,grid:tGrid(),k:tK,n:tN,rot:tRot,len:LENS[tLen],form:tForm,seed:tSeed,loose:tChance,swing:tSwing/100,size:tSize,variety:tVar,wet:tWet,level:tLvl,kick:false});
 const texSend=()=>{if(texPost)texPost(texP())};
 const texClock=(at,hp)=>{if(texPost&&fbCur)texPost({clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}})};
 
@@ -642,11 +663,17 @@ function paintOut(){
   setT($('hiss-lvl-o'),Math.round(hissLvl*100)+'%'+(hiss?'':' out'));setT($('fm-o'),fmIdx()<.005?'none':fmIdx().toFixed(2));setT($('wob-o'),wob<.005?'none':'\u00b1'+wobCents().toFixed(0)+' cents');paintTex()}
 const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
 function paintTex(){
-  const L=texLong();tPat=Hits.pattern(L.K,L.N,tRot);const txt=tPat.map(x=>x<0?'.':'x').join('');
-  setT($('patline'),'E('+L.K+','+L.N+')  '+(L.N<=64?txt:txt.slice(0,64)+' \u2026'));cv.setAttribute('aria-label','The pattern, drawn as a ring of '+L.N+' steps with '+L.K+' hits.');
-  const sps=fbeat()*hpb()*tGrid();setT($('texline'),f1(sps)+' steps a second   '+f1(sps*L.K/L.N)+' hits a second');
-  {const kk=x=>Number.isInteger(x)?String(x):x>=10?x.toFixed(1):x.toFixed(2);[...$('lens').children].forEach((b,i)=>setT(b,kk(tN*LENS[i]/tGrid())));setT($('len-o'),L.N+' steps')}
-  setT($('grid-o'),grTxt(tG));setT($('hits-o'),tK+' of '+tN+(L.N>tN?', '+L.K+' of '+L.N+' in all':''));setT($('steps-o'),String(tN));setT($('phase-o'),'starts on step '+tRot);
+  const m=LENS[tLen],cnt=a=>a.reduce((t,x)=>t+(x>=0?1:0),0);tPat=Hits.long(tK,tN,tRot,m,tForm,tSeed);const N=tPat.length,H=cnt(tPat),w=String(tN).length;
+  {const lines=[];for(let b=0;b<m;b++){const bar=tPat.slice(b*tN,(b+1)*tN);lines.push((m>1?(b+1)+'  ':'E('+tK+','+tN+')  ')+bar.map(x=>x<0?'.':'oxX'[x]).join('')+(m>1&&tForm===0&&tRot===0&&tN<=24?'  E('+String(cnt(bar)).padStart(w)+','+tN+')':''))}
+    setT($('patline'),lines.join('\n'))}
+  cv.setAttribute('aria-label','The pattern, drawn as a ring of '+N+' steps with '+H+' hits.');
+  const sps=fbeat()*hpb()*tGrid();setT($('texline'),f1(sps)+' steps a second   '+f1(sps*H/N)+' hits a second');
+  {const kk=x=>Number.isInteger(x)?String(x):x>=10?x.toFixed(1):x.toFixed(2);[...$('lens').children].forEach((b,i)=>setT(b,kk(tN*LENS[i]/tGrid())));setT($('len-o'),m>1?m+' turns, '+N+' steps':'1 turn')}
+  $('formbox').hidden=m<2;$('rerollbox').hidden=tForm!==2;
+  setT($('form-hint'),tForm===2?'Turn 1 is the plain pattern. Each turn after copies the one before and changes one small thing, picked by chance: a small hit goes, or one arrives in a rest. At the end it starts over from the plain pattern. Large and middle hits keep their places.'
+    :tForm===1?'Every turn after the first is the plain pattern with one small change: a small hit left out, or one put in a rest. The change falls one place earlier each turn. Large and middle hits keep their places.'
+    :'Every second turn has one more hit, every fourth two more, the eighth three more, each spread as evenly as the steps allow. Those turns still start on a large hit, but their other large and middle hits fall a step or two away.'+(tK+3>tN?' With fewer than three rests, those turns lose hits instead.':''));
+  setT($('grid-o'),grTxt(tG));setT($('hits-o'),tK+' of '+tN+(m>1?', '+H+' of '+N+' in all':''));setT($('steps-o'),String(tN));setT($('phase-o'),'starts on step '+tRot);
   {const G=tGrid(),even=Number.isInteger(G)&&G%2===0;setT($('chance-o'),Math.round(tChance*100)+'%');setT($('swing-o'),tChance>.999?'off while every hit falls by chance':tSwing===50?'50%, straight':even?tSwing+'%':tSwing+'%, needs an even grid')}setT($('size-o'),tWet>.5?'bubble of '+(Hits.radius(tSize)*1000).toFixed(1)+' mm':'smack of '+(Hits.smack(tSize).tau*1000).toFixed(1)+' ms');
   setT($('variety-o'),Math.round(tVar*100)+'%');setT($('wetk-o'),tWet<.005?'dry, all slap':tWet>.995?'all drip':Math.round(tWet*100)+'% wet');setT($('t-lvl-o'),Math.round(tLvl*100)+'%'+(tOn?'':' out'))}
 function texCtl(){$('hits').max=tN;$('phase').max=Math.max(0,tN-1);$('phase').disabled=tN<2;$('grid').value=tG;$('hits').value=tK;$('steps').value=tN;$('phase').value=tRot;
@@ -736,7 +763,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftorigin.v1';
-const snap=()=>({v:3,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tWet,tLvl,tLen,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tWet,tLvl,tLen,tForm,tSeed,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -750,7 +777,7 @@ function boot(data){
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;tOn=s.tOn!==false;tG=int('tG',0,GR.length-1,tG);tN=int('tN',1,32,tN);tK=int('tK',0,tN,Math.min(tK,tN));tRot=int('tRot',0,tN-1,Math.min(tRot,tN-1));
       tSwing=int('tSwing',50,75,tSwing);tChance=typeof s.tChance==='number'?clamp(s.tChance,0,1):s.tChance===true?1:s.tChance===false?0:typeof s.tLoose==='number'?clamp(s.tLoose,0,1):tChance;   /* older saves: a looseness from 0 to 1, then an on-off switch */
-      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tWet=num('tWet',0,1,typeof s.tRing==='number'?clamp(s.tRing,0,1):tWet);tLen=int('tLen',0,LENS.length-1,tLen);
+      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tWet=num('tWet',0,1,typeof s.tRing==='number'?clamp(s.tRing,0,1):tWet);tLen=int('tLen',0,LENS.length-1,tLen);tForm=int('tForm',0,2,tForm);if(Number.isInteger(s.tSeed)&&s.tSeed>0)tSeed=s.tSeed;
       if(HEADS.some(h=>h[0]===s.orgMode))orgMode=s.orgMode;if(HEADNS.includes(s.orgN))orgN=s.orgN;if(Array.isArray(s.orgPath))orgPath=s.orgPath.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);ox=Number.isInteger(s.ox)?clamp(s.ox,0,NC-1):0;oy=Number.isInteger(s.oy)?clamp(s.oy,0,NR-1):0;tLvl=num('tLvl',0,1,tLvl)}
     if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
   orgSet();
@@ -760,9 +787,10 @@ function boot(data){
     chips('waves',WAVES,x=>x[1],()=>WAVES.findIndex(w=>w[0]===wave),i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}),
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
-    chips('lens',LENS,x=>x+'\u00d7',()=>tLen,i=>{tLen=i;texSend()}),
+    chips('lens',LENS,x=>x+'\u00d7',()=>tLen,i=>{tLen=i;texSend()}),chips('forms',FORMS,x=>x[1],()=>FORMS.findIndex(f=>f[0]===tForm),i=>{tForm=FORMS[i][0];texSend()}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
+  $('reroll').addEventListener('click',()=>{tSeed=1+Math.floor(Math.random()*2147483646);paintCtl();touch();texSend()});
   for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{tG=v.g;tK=v.k;tN=v.n;tRot=v.rot;tChance=v.chance;tSize=v.size;tVar=v.variety;tWet=v.wet;paintCtl();touch();texSend()});$('pres').appendChild(b)}
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
   if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
