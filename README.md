@@ -15,6 +15,8 @@ A touch-pad drone instrument for a phone, in `drift-field/`.
 
 It is one self-contained page with no dependencies. `manifest.webmanifest`, `sw.js` and the icons make it installable to a phone's home screen and usable offline, once it is served over https.
 
+On every page the square stays on screen, and a bar of buttons at the bottom opens the controls, one window per aspect. A ? in each window shows the explanations.
+
 ## Drift + drums
 
 A steady kick with tones that swell in ratio with it, in `drift-drums/`.
