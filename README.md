@@ -72,3 +72,16 @@ The page has to be served from a web address. GitHub Pages does that from this r
 
 - `first-field.html`: voices that sample a pool of ratios by themselves, with hold and let go.
 - `sliders.html`: a few tones, each with pitch, fine, volume and wander sliders.
+
+## Drift hands
+
+The square, tones, origin and kick of Drift origin, with the stream of textures replaced by four pads to play by hand, in `drift-hands/`.
+
+- Four pads: Thud, Slap, Tick, Drop. Hold a pad and it plays its rhythm, in time with the kick. Lift the finger and it stops.
+- The number beside a pad is how many hits it spreads over a bar of four kicks, as a Euclidean rhythm hung on that pad's own place in the bar: thud on the one, slap on the two, tick on the off-beat, drop just before the next kick. At 0, each touch is one hit.
+- Where the finger is across the pad picks the sound: five pitches for the thud, clap through snare to rim for the slap, closed to open for the tick, seven pitches for the drop. The higher the finger, the harder the hit.
+- Try, Keep, Erase. With Keep, what is played goes into a loop of 4, 8, 16 or 32 kicks. A longer loop starts as the shorter one repeated. With Erase, holding a pad rubs out what the loop holds as it passes.
+- The loop keeps where the finger was, not the hits, so a pad's number, its turn in the bar, the swing and the steps a kick can all be changed afterwards.
+- The square and the pads stay on screen. A bar of buttons at the bottom opens the controls, one window per aspect.
+
+It installs to a home screen the same way, from `/drift-hands/`.

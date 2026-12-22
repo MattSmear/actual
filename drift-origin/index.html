@@ -774,7 +774,7 @@ function recStart(){
   let r;try{r=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream)}catch(e){try{r=new MediaRecorder(stream)}catch(e2){recMsg='Recording did not start here.';paintRec();return}}
   chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   r.onstop=()=>{clearInterval(recTick);const mt=r.mimeType||type||'audio/webm',blob=new Blob(chunks,{type:mt}),dur=(performance.now()-recT)/1000;chunks=[];mrec=null;if(vt)for(const t of vt)try{t.stop()}catch(e){}
-    if(blob.size){takeN++;{const when=new Date();takes.unshift({id:when.getTime()+'-'+takeN,n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,isV:/^video/.test(mt),when,msg:''});keepTake(takes[0])}recMsg='Take '+takeN+' is in the list at the bottom.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
+    if(blob.size){takeN++;{const when=new Date();takes.unshift({id:when.getTime()+'-'+takeN,n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,isV:/^video/.test(mt),when,msg:''});keepTake(takes[0])}recMsg='Take '+takeN+' is in the Takes window.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
   r.onerror=()=>{recMsg='Recording stopped with an error.';try{r.stop()}catch(e){}};
   mrec=r;recT=performance.now();try{r.start(1000)}catch(e){mrec=null;recMsg='Recording did not start here.';paintRec();return}
   recTick=setInterval(paintRec,500);paintRec();
