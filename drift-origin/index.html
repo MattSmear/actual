@@ -165,7 +165,7 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 <p class="dim" id="tl-none" hidden>No tones. Touch the square.</p>
 <div class="acts"><button id="clear" type="button">Take all tones away</button></div>
 <p class="sub" id="tk-l">Takes</p>
-<p class="dim">Record captures what you hear as you play, changes and all. Takes stay only until this page is closed or reloaded, so save the ones you want.</p>
+<p class="dim">Record captures what you hear as you play, changes and all. Takes stay only until this page is closed or reloaded, so save the ones you want.<span id="ios-note" hidden> On an iPhone or iPad, Save opens the share sheet: choose Save to Files there.</span></p>
 <ul id="takes" aria-labelledby="tk-l"></ul>
 <div class="sp"><button id="recvid" type="button" aria-pressed="false" hidden>Record the square too: off</button></div>
 <p class="dim" id="engine" style="margin-top:22px"></p>
@@ -720,6 +720,8 @@ $('clear').addEventListener('click',()=>{for(const d of dots.slice())removeDot(d
 /* ---------- recording: what you hear, as it happens ---------- */
 const A_TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'],V_TYPES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 const inClaude=!!(window.claude&&window.claude.use);
+const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(iOS&&!inClaude){const n=document.getElementById('ios-note');if(n)n.hidden=false}
 let recDest=null,mrec=null,chunks=[],recT=0,recTick=0,takes=[],takeN=0,recVid=false,dl=null,recMsg='';
 const pick=l=>{for(const t of l){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return''};
 const canVid=()=>!!(window.MediaRecorder&&pad.captureStream);
@@ -746,7 +748,11 @@ function canShare(t){try{return!!(navigator.canShare&&navigator.canShare({files:
 function saveTake(t,say){
   if(inClaude){if(!dl){say('Takes cannot be saved from this view.');return}
     dl.save({filename:takeName(t),data:t.blob}).then(()=>say('Saved.'),e=>{const c=e&&e.code;say(c==='declined'?'Not saved.':c==='rate_limited'?'Too many saves at once. Wait a moment and try again.':c==='host_unavailable'?'This app cannot save files. Open the page in a browser to save.':'Could not save here'+(e&&e.message?': '+e.message:'.'))});return}
-  const a=document.createElement('a');a.href=t.url;a.download=takeName(t);document.body.appendChild(a);a.click();a.remove();say('Sent to your downloads as '+takeName(t)+'.')}
+  const link=()=>{const a=document.createElement('a');a.href=t.url;a.download=takeName(t);document.body.appendChild(a);a.click();a.remove();say('Sent to your downloads as '+takeName(t)+'.')};
+  /* on an iPhone or iPad a download link to a recording opens a dead page, most of all in a home-screen app. The share sheet is the way out there, and it holds Save to Files */
+  if(iOS&&canShare(t)){say('Choose Save to Files in the sheet, or send it anywhere else from there.');
+    try{navigator.share({files:[takeFile(t)]}).then(()=>say('Saved or sent.'),e=>{if(e&&e.name==='AbortError')say('Not saved yet. The take is still here.');else link()})}catch(e){link()}return}
+  link()}
 function shareTake(t,say){try{navigator.share({files:[takeFile(t)],title:'Drift origin take '+t.n}).catch(e=>{if(e&&e.name!=='AbortError')say('Sharing did not work here.')})}catch(e){say('Sharing did not work here.')}}
 function paintTakes(){
   const ul=$('takes');ul.textContent='';
@@ -754,7 +760,7 @@ function paintTakes(){
     h.className='tk-t';h.textContent='Take '+t.n+'  '+mmss(t.dur)+'  '+(t.blob.size/1048576).toFixed(2)+' MB  '+takeName(t).split('.').pop()+(t.isV?'  with picture':'');
     m.controls=true;m.preload='metadata';m.src=t.url;if(t.isV)m.setAttribute('playsinline','');a.className='acts';msg.className='dim';msg.textContent=t.msg;
     const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);a.appendChild(b)};
-    if(!inClaude||dl)btn('Save',()=>saveTake(t,say));if(!inClaude&&canShare(t))btn('Share',()=>shareTake(t,say));
+    if(!inClaude||dl)btn('Save',()=>saveTake(t,say));if(!inClaude&&!iOS&&canShare(t))btn('Share',()=>shareTake(t,say));
     btn('Remove',()=>{URL.revokeObjectURL(t.url);takes.splice(takes.indexOf(t),1);paintTakes()});li.append(h,m,a,msg);ul.appendChild(li)}
   if(inClaude&&!dl&&takes.length){const li=document.createElement('li');li.className='dim';li.textContent='Takes cannot be saved from this view. The standalone page can save them.';ul.appendChild(li)}
 }

@@ -1,5 +1,5 @@
 /* Offline copy of Drift field. The network is tried first, so a new version shows up as soon as the phone is online. */
-const CACHE = 'drift-field-v1';
+const CACHE = 'drift-field-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
