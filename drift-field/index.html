@@ -196,7 +196,7 @@ function start(){
   try{if(!keepAlive){keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute('playsinline','')}const p=keepAlive.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
   try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
   playing=true;const now=ctx.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(vol*vol,now,.4);
-  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}
+  try{if(!inClaude&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}
   paintPower();
 }
 function stop(){
