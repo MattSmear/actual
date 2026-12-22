@@ -52,6 +52,8 @@ Drift textures with two changes, in `drift-origin/`.
 - Tones keep their place on the square when the origin moves, so dragging the origin changes every tone at once. A tap on the origin places or removes a tone there.
 - The stream is made of slaps and drips. A slap is noise shaped by the hand, with second contacts a few milliseconds on and a low thud from what it lands on. A drip is an air bubble sounding in water, after van den Doel's model of liquid sounds: Minnaert pitch for its radius, a damped ring, and a pitch that climbs.
 - Wet runs from a dry slap to a drip, with slaps that splash in between. Size runs from a fingertip or a fine droplet to a flat hand or a fat drop.
+- The origin can travel the way the head does: Still, Circle, Roam, or a path you draw by dragging it, with one trip every 4, 8, 16 or 32 beats. Every tone changes as the origin reaches a new crossing.
+- Length sets how long the stream runs before it repeats: 1, 2, 4 or 8 times the bar, which is 4, 8, 16 or 32 kicks at 16 steps and 4 steps a kick. The longer ones are one long Euclidean rhythm, with a hit added or dropped so that the count of hits shares no factor with the count of steps and nothing inside the length repeats.
 
 It installs to a home screen the same way, from `/drift-origin/`.
 
