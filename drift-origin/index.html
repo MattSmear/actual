@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift origin</title>
+<meta name="description" content="Drift origin: tones on a square whose origin you can drag, over a steady low kick, with a stream of slaps and drips on a Euclidean rhythm.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drift origin">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<style>
+:root{/* plan: the same plain page as Drift field. Times for words, mono for numbers, link blue for anything that sounds. One square to touch, then short groups of controls, nothing hidden. */
+--paper:#fff;--ink:#111;--dim:#595959;--rule:#c4c4c4;--free:#0000ee;
+--serif:"Times New Roman",Times,serif;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#444;--free:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#444;--free:#8fb0ff;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 var(--serif)}
+h1,h2,p,ul{margin:0}
+button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:7px 11px;min-height:40px;touch-action:manipulation;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--free);outline-offset:2px}
+.wrap{max-width:30rem;margin:0 auto;padding:0 16px 48px}
+.dim{color:var(--dim);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+h1{font-size:30px;line-height:1.1;margin-top:18px}
+.lede{margin-top:6px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+#power{font-weight:bold;font-size:19px;white-space:nowrap;border-width:2px;padding:10px 16px}
+.mix{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:2px;align-items:center;margin-top:10px}
+.mix input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--free)}
+.mix output{font:14px var(--mono);font-variant-numeric:tabular-nums;min-width:4.9em;text-align:right}
+.sp{display:flex;gap:8px;margin-top:10px}
+#beatline{font:14px var(--mono);font-variant-numeric:tabular-nums;margin-top:10px;white-space:pre-wrap}
+#pad{display:block;width:100%;aspect-ratio:1;margin-top:6px;border:1px solid var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<h1>Drift origin</h1>
+<p class="lede">A steady thump, tones that swell in ratio with it, and a stream of slaps and drips on a Euclidean rhythm. Touch the square to place a tone. Drag the small square to move the origin.</p>
+<div class="top">
+  <button id="power" type="button" aria-pressed="false">Start sound</button>
+  <button id="rec" type="button" aria-pressed="false">Record</button>
+  <span class="dim" id="rec-s" aria-live="polite"></span>
+</div>
+<div class="mix" role="group" aria-label="Levels">
+  <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
+  <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
+  <label for="k-lvl">Kick</label><input id="k-lvl" type="range" min="0" max="1000" step="1"><output id="k-lvl-o" for="k-lvl"></output>
+  <label for="t-lvl">Textures</label><input id="t-lvl" type="range" min="0" max="1000" step="1"><output id="t-lvl-o" for="t-lvl"></output>
+  <label for="hiss-lvl">Hiss</label><input id="hiss-lvl" type="range" min="0" max="1000" step="1"><output id="hiss-lvl-o" for="hiss-lvl"></output>
+</div>
+<p id="beatline"></p>
+<canvas id="pad" tabindex="0" role="img" aria-label="Touch pad. Columns are pitch ratios of the base, rows are swells per beat."></canvas>
+<p class="dim">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
+
+<style>
+.ctls{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ctl{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.ctl output,.row output{font:14px var(--mono);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--free)}
+.ctl .dim,.ctl .chips{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{min-width:44px}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px}
+.sub{font-weight:bold;margin-top:22px;border-top:1px solid var(--ink);padding-top:10px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-right:22px}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--free)}
+</style>
+<div class="sp"><button id="space" type="button" aria-pressed="false">Space off</button></div>
+<p class="dim" style="margin-top:6px">With space on, the square is also a room four metres across, seen from above. Each tone sounds from where its dot is. The thump stays in the middle.</p>
+<div id="headctl" class="ctls" hidden>
+  <div><span id="head-l">Head</span><div class="chips" id="heads" role="group" aria-labelledby="head-l"></div><p class="dim" id="head-hint"></p></div>
+  <div><span id="headn-l">One trip every</span><div class="chips" id="headns" role="group" aria-labelledby="headn-l"></div><p class="dim">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
+  <div><div class="chips"><button id="face" type="button" aria-pressed="false">Face the way it travels</button></div><p class="dim">Drag the small knob in front of the head to turn it.</p></div>
+</div>
+
+<p class="sub">Beat</p>
+<div class="ctls">
+  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
+  <div><div class="row"><span id="div-l">Beat is the base divided by</span><output id="div-o"></output></div><div class="chips" id="divs" role="group" aria-labelledby="div-l"></div></div>
+</div>
+
+<p class="sub">Drums</p>
+<div class="ctls">
+  <div><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label></div>
+  <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
+  <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
+</div>
+
+<style>
+#ring{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:6px auto 0}
+#patline,#texline{font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere}
+#patline{text-align:center}
+</style>
+<p class="sub">Textures</p>
+<p class="dim">One stream of slaps and drips, locked to the kick: rain, a sizzle, a break slapped out by hand, and what lies between.</p>
+<div><label class="chk"><input type="checkbox" id="t-on" checked> Textures</label></div>
+<div><span id="pre-l">Start from</span><div class="chips" id="pres" role="group" aria-labelledby="pre-l"></div></div>
+<canvas id="ring" role="img" aria-label="The pattern, drawn as a ring of steps."></canvas>
+<p id="patline"></p>
+<p id="texline"></p>
+<p class="dim">The ring is one turn of the pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks.</p>
+<div class="ctls">
+  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Ring up, a tone in tune with the base.</p></div>
+  <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
+  <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim">How many steps before the pattern repeats.</p></div>
+  <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim">Which step the pattern starts on. It turns the ring against the kick.</p></div>
+  <div class="ctl"><label for="swing">Swing</label><output id="swing-o" for="swing"></output><input type="range" id="swing" min="50" max="75" step="1"><p class="dim">As on an MPC: every second step plays late. 50% is straight, 66% is a triplet feel, 75% is the limit. It needs an even number of steps a kick.</p></div>
+  <div class="ctl"><label for="chance">Chance</label><output id="chance-o" for="chance"></output><input type="range" id="chance" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall at random, as many a second as the pattern would give. In between, some of each. Rain and Sizzle sit at 100%.</p></div>
+  <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim">Small is a fingertip or a fine droplet. Large is a flat hand on something hollow, or a fat drop.</p></div>
+  <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim">How unlike each other the hits are. On the pattern it sorts them into large, middle and small. Hits that fall by chance get many small and a few large.</p></div>
+  <div class="ctl"><label for="wetk">Wet</label><output id="wetk-o" for="wetk"></output><input type="range" id="wetk" min="0" max="1000" step="1"><p class="dim">Dry at one end: a slap, the smack of a hand and the thud of what it lands on. Wet at the other: a drip, an air bubble sounding in water, its pitch climbing. In between, slaps that splash. Bubbles and thuds are tuned to the base, its fifth and their octaves.</p></div>
+</div>
+
+<p class="sub">Tones</p>
+<div class="ctls">
+  <div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div></div>
+  <div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>
+  <div class="ctl"><label for="wander">Wander</label><output id="wander-o" for="wander"></output><input type="range" id="wander" min="0" max="1000" step="1"><p class="dim">Lets each tone's swell run a little fast or slow, so it slides against the kick. The kick never drifts.</p></div>
+  <div><span id="reset-l">Put the swells back on the kick every</span><div class="chips" id="resets" role="group" aria-labelledby="reset-l"></div><p class="dim">Beats between phase resets.</p></div>
+</div>
+
+<p class="sub">FM</p>
+<div class="ctls">
+  <div class="ctl"><label for="fm">Colour</label><output id="fm-o" for="fm"></output><input type="range" id="fm" min="0" max="1000" step="1"><div class="chips" id="fmrs" role="group" aria-label="Colour speed, times the pitch of the tone"></div><p class="dim">A second oscillator shakes each tone's pitch fast enough to change its colour. Speed is a multiple of the tone's pitch.</p></div>
+  <div class="ctl"><label for="wob">Wobble</label><output id="wob-o" for="wob"></output><input type="range" id="wob" min="0" max="1000" step="1"><div class="chips" id="wobrs" role="group" aria-label="Wobble speed, per beat"></div><p class="dim">A slow pitch wobble locked to the kick. Speed is wobbles per beat.</p></div>
+</div>
+
+<p class="sub">Mix</p>
+<div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk"><input type="checkbox" id="hiss" checked> Hiss</label></div>
+
+<style>
+#tl{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--rule)}
+#tl li{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:6px 0 2px}
+#tl .tl-t{grid-column:1/-1;font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:pre}
+#tl input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--free)}
+#tl .tl-v{font:14px var(--mono);min-width:3em;text-align:right}
+.acts{display:flex;gap:8px;margin-top:12px}
+#takes{list-style:none;padding:0;margin-top:8px}
+#takes li{border-top:1px solid var(--rule);padding:8px 0;display:flex;flex-direction:column;gap:6px}
+#takes audio,#takes video{width:100%}
+#takes video{max-height:220px;background:#000}
+#takes .acts{margin-top:0}
+.tk-t{font:14px var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap}
+</style>
+<p class="sub" id="tl-l">Tone volumes</p>
+<ul id="tl" aria-labelledby="tl-l"></ul>
+<p class="dim" id="tl-none" hidden>No tones. Touch the square.</p>
+<div class="acts"><button id="clear" type="button">Take all tones away</button></div>
+<p class="sub" id="tk-l">Takes</p>
+<p class="dim">Record captures what you hear as you play, changes and all. Takes stay only until this page is closed or reloaded, so save the ones you want.</p>
+<ul id="takes" aria-labelledby="tk-l"></ul>
+<div class="sp"><button id="recvid" type="button" aria-pressed="false" hidden>Record the square too: off</button></div>
+<p class="dim" id="engine" style="margin-top:22px"></p>
+
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const frac=x=>x-Math.floor(x);
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+/*HITS<*/
+/* The textures: one stream of short hits. The same code runs on the audio thread (a worklet) and, where that will not load, on the page thread.
+   When: a Euclidean rhythm on a grid that cuts the kick interval, swung as on an MPC, with a chance amount that slides it toward hits falling at random at the same rate.
+   What: each hit is a slap, a drip, or a slap that splashes. A slap is noise shaped by the hand and a thud from what it lands on.
+   A drip is an air bubble sounding in water. Both are built from one kind of voice: a sine or a band of noise under a fast attack and an exponential decay. */
+class Hits{
+  /* Bjorklund's algorithm as Toussaint describes it: n steps, k of them hits, spread as evenly as possible */
+  static euclid(k,n){
+    n=Math.max(1,n|0);k=Math.max(0,Math.min(n,k|0));
+    if(k===0)return new Array(n).fill(0);
+    if(k===n)return new Array(n).fill(1);
+    let a=[],b=[];for(let i=0;i<k;i++)a.push([1]);for(let i=0;i<n-k;i++)b.push([0]);
+    do{const m=Math.min(a.length,b.length),na=[];for(let i=0;i<m;i++)na.push(a[i].concat(b[i]));const ra=a.slice(m),rb=b.slice(m);a=na;b=ra.length?ra:rb}while(b.length>1);
+    const out=[];for(const s of a)for(const x of s)out.push(x);for(const s of b)for(const x of s)out.push(x);return out}
+  /* -1 is a rest; 2, 1 and 0 are a low, a middle and a high hit. The kinds are Euclidean rhythms over the hits themselves:
+     a quarter of them low, a quarter middle and set between the lows, the rest high. They turn with the pattern. */
+  static pattern(k,n,rot){
+    const e=Hits.euclid(k,n);n=e.length;k=0;for(const x of e)k+=x;
+    const kind=new Array(k).fill(0);
+    if(k>0){const kl=Math.max(1,Math.round(k/4)),lo=Hits.euclid(kl,k);for(let i=0;i<k;i++)if(lo[i])kind[i]=2;
+      if(k>1){const off=Math.max(1,Math.round(k/(2*kl)));for(let i=0;i<k;i++)if(lo[i]){const j=(i+off)%k;if(kind[j]!==2)kind[j]=1}}}
+    let h=0;const flat=e.map(x=>x?kind[h++]:-1),out=new Array(n);
+    rot=(((rot|0)%n)+n)%n;for(let j=0;j<n;j++)out[j]=flat[(j+rot)%n];return out}
+  /* swing as on an MPC: every second step plays late. sw is the share of each pair of steps given to the first one: 0.5 is straight, 2/3 a triplet, 0.75 the limit.
+     It needs an even number of steps a kick, so that no late step falls on a kick. Where a step is a whole number of 96ths of a kick, the lag is rounded to them,
+     as that machine's clock would, which makes 66% an exact triplet on sixteenths. Returns the lag as a share of one step. */
+  static swingLag(sw,grid){if(!(sw>.5)||!Number.isInteger(grid)||grid%2)return 0;const x=2*Math.min(.75,sw)-1,tp=96/grid;return Number.isInteger(tp)&&tp>=12?Math.round(x*tp)/tp:x}
+  /* a bubble of air in water, after van den Doel's model of liquid sounds: its radius in metres sets the pitch (3.26/r, Minnaert) and how fast it dies away */
+  static radius(s){return .0005*Math.pow(24,s)}                 /* size 0 to 1: half a millimetre to 12 mm */
+  static damp(r){return .13/r+.0072*Math.pow(r,-1.5)}           /* per second */
+  /* a slap: how long the smack lasts and where its noise is centred. Small is a fingertip, large a flat hand */
+  static smack(s){return{tau:.0015*Math.pow(6,s),fc:3800*Math.pow(.24,s)}}
+  static body(s){const u=Math.min(1,Math.max(0,(s-.35)/.5));return{amt:u*u*(3-2*u),tau:.012*Math.pow(4,s),f:300*Math.pow(.22,s)}}   /* the thud of what the hand lands on */
+
+  constructor(sr){
+    this.sr=sr;const N=this.NV=96,F=()=>new Float64Array(N);
+    this.p={on:false,tref:0,fb:1.72,base:220,grid:4,k:11,n:16,rot:0,loose:0,swing:.5,size:.5,variety:1,wet:0,level:.7,kick:true,kickLvl:.7,kOct:2};
+    this.pat=Hits.pattern(11,16,0);this.pn=16;this.pk=11;this.pr=0;this.dirty=true;this.rs=0x2545f491;
+    this.on=new Uint8Array(N);this.wait=new Int32Array(N);this.left=new Int32Array(N);this.age=new Int32Array(N);this.atk=new Int32Array(N);
+    this.d=F();this.dec=F();this.gL=F();this.gR=F();this.tA=F();this.nA=F();this.ph=F();this.w=F();this.gl=F();this.gd=F();this.dw=F();
+    this.b0=F();this.a1=F();this.a2=F();this.z1=F();this.z2=F();
+    this.pT=[];this.pK=[];this.pU=[];                 /* hits waiting for their moment */
+    this.m=0;this.q=0;this.tp=Infinity;this.lastStepT=-1e9;this.lastKickT=-1e9;this.kv=0;
+    this.stepDur=.145;this.comp=1;this.lam=0;this.was=false;this.fired=0;this.stolen=0;this.pend=null;this.clocked=false;this.lag=0;this.sdWas=0;this.trefWas=0;this.extra=1}
+  /* a clock change comes with the moment it takes hold, so the stream and the oscillators change together */
+  set(o){for(const k in o){if(k==='clock')this.pend=o.clock;else{this.p[k]=o[k];if(k==='tref')this.clocked=true}}this.dirty=true}
+  rnd(){let s=this.rs;s^=s<<13;s^=s>>>17;s^=s<<5;this.rs=s;return(s>>>0)/4294967296}
+  stepT(m){return this.p.tref+m*this.stepDur+((m&1)?this.lag:0)}   /* when step m sounds: odd steps are the late ones */
+  gauss(){let u=this.rnd();if(u<1e-9)u=1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*this.rnd())}
+
+  /* work out the pattern and where the grid stands; called whenever a knob has moved */
+  plan(t0,on){
+    const p=this.p;this.dirty=false;
+    const n=Math.max(1,Math.min(64,p.n|0)),k=Math.max(0,Math.min(n,p.k|0));
+    if(n!==this.pn||k!==this.pk||p.rot!==this.pr){this.pat=Hits.pattern(k,n,p.rot);this.pn=n;this.pk=k;this.pr=p.rot}
+    const same=this.was&&this.sdWas===1/(p.fb*p.grid)&&this.trefWas===p.tref;   /* the grid has not moved: carry on from the next step, so turning the swing never drops or doubles a hit */
+    this.stepDur=1/(p.fb*p.grid);this.lag=Hits.swingLag(p.swing,p.grid)*this.stepDur;
+    const rate=(k/n)/this.stepDur;
+    {const wet=Math.min(1,Math.max(0,p.wet)),b=Hits.body(p.size),mean=(1-wet)*(Hits.smack(p.size).tau+b.amt*b.tau)+wet/Hits.damp(Hits.radius(p.size));
+      this.comp=1/Math.sqrt(1+2*rate*mean)}                    /* many overlapping hits are each made quieter, so the level knob means the same everywhere */
+    this.extra=Math.min(1,20/Math.max(1e-9,rate));               /* the small sounds around a hit (a second contact, a following bubble) thin out as hits crowd together */
+    this.lam=p.loose*rate;
+    if(!on){this.pT.length=this.pK.length=this.pU.length=0;this.was=false;return}
+    if(!same){this.m=Math.ceil((t0-p.tref)*p.fb*p.grid-1e-9)-1;      /* one step back, because a late step may still be to come */
+      while(this.stepT(this.m)<t0-1e-6||this.stepT(this.m)<=this.lastStepT+.25*this.stepDur)this.m++}
+    this.sdWas=this.stepDur;this.trefWas=p.tref;
+    this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);
+    while(p.tref+this.q/p.fb<=this.lastKickT+.25/p.fb)this.q++;
+    this.tp=this.lam>0?Math.max(t0,p.tref)-Math.log(1-this.rnd())/this.lam:Infinity;this.was=true}
+
+  /* one voice: a sine at f Hz, or noise in a band round fc Hz, under a fast attack and a decay of time constant tau seconds.
+     rise makes the pitch climb (per second), g makes it start high and fall. wait is in frames */
+  start(wait,o){
+    const sr=this.sr;let v;
+    if(o.kick){v=this.kv;this.kv^=1}
+    else{v=2;let best=9;for(let i=2;i<this.NV;i++){if(!this.on[i]){v=i;best=-1;break}if(this.d[i]<best){best=this.d[i];v=i}}if(best>=0)this.stolen++}
+    if(o.fc){const fc=Math.min(.45*sr,o.fc),Q=o.Q||1,w0=6.283185307179586*fc/sr,al=Math.sin(w0)/(2*Q),a0=1+al;
+      this.b0[v]=al/a0;this.a1[v]=-2*Math.cos(w0)/a0;this.a2[v]=(1-al)/a0;this.z1[v]=0;this.z2[v]=0;
+      this.nA[v]=1.25/Math.sqrt(Math.max(.02,Math.min(1,(1.5708*fc/Q)/(sr/2))));this.tA[v]=0}
+    else{const w=6.283185307179586*Math.min(.2*sr,o.f)/sr;this.nA[v]=0;this.tA[v]=1;this.ph[v]=0;this.w[v]=w;this.dw[v]=w*(o.rise||0)/sr;this.gl[v]=o.g||0;this.gd[v]=Math.exp(-1/((o.tg||.01)*sr))}
+    const th=(Math.min(1,Math.max(-1,o.pan||0))+1)*.7853981633974483;this.gL[v]=o.amp*Math.cos(th);this.gR[v]=o.amp*Math.sin(th);
+    this.d[v]=1;this.dec[v]=Math.exp(-1/(o.tau*sr));this.left[v]=Math.ceil(6.2*o.tau*sr)+1;this.age[v]=0;
+    this.atk[v]=Math.max(2,Math.round(Math.min(o.atk||.0015,.4*o.tau)*sr));this.wait[v]=wait;this.on[v]=1}
+  tune(f){const x=Math.log2(f/this.p.base),a=Math.round(x),b=Math.round(x-.585)+.585;return this.p.base*Math.pow(2,Math.abs(x-a)<=Math.abs(x-b)?a:b)}   /* to the base, its fifth, or their octaves */
+
+  /* one hit. kind 3 is the kick, 2 1 0 are large, middle and small hits on the pattern, -1 is a hit that fell by chance.
+     wet 0 is a dry slap, wet 1 a drip, and between them a slap that splashes */
+  hit(wait,kind,r){
+    const p=this.p,sr=this.sr;this.fired++;
+    if(kind===3){const f=p.base/Math.pow(2,p.kOct);this.start(wait,{kick:1,f,g:.6,tg:1/(.6*f),tau:.16,atk:.006,amp:1.3*p.kickLvl*p.kickLvl,pan:0});return}
+    let off=kind===2?.45:kind===1?0:kind===0?-.2:-.25+.7*Math.pow(r,3.5);off*=p.variety;   /* hits by chance: many small, few large */
+    const s=Math.min(1,Math.max(0,p.size+off)),rel=off>0?off/.45:off/.25;                   /* rel, -1 to 1: how far this hit sits from the centre size */
+    const amp=p.level*p.level*this.comp*Math.pow(10,(rel>0?3*rel:9*rel)/20);
+    const pan=kind===2?0:kind===1?-.12:kind===0?.22:.9*(2*this.rnd()-1);
+    const wet=Math.min(1,Math.max(0,p.wet)),x=this.extra;
+    if(wet<.995)this.slap(wait,s,.62*amp*Math.pow(1-wet,.75),pan,x);
+    if(wet>.005)this.drip(wait,s,amp*Math.pow(wet,.75),pan,x,p.variety);
+    /* a slap on something wet throws up a few small bubbles */
+    for(let i=Math.round(12*wet*(1-wet));i>0;i--)if(this.rnd()<x){const rr=.0006+.0012*this.rnd(),d=Hits.damp(rr);
+      this.start(wait+Math.round((.012+.07*this.rnd())*sr),{f:this.tune(3.26/rr),rise:.2*d,tau:1/d,atk:.0004,amp:amp*.3,pan:pan+.5*(this.rnd()-.5)})}}
+  slap(wait,s,amp,pan,x){
+    const sr=this.sr,k=Hits.smack(s),b=Hits.body(s);
+    this.start(wait,{fc:k.fc,Q:1.1,tau:k.tau,atk:.0002,amp,pan});
+    /* a hand does not land all at once: one or two more contacts a few milliseconds on */
+    if(s>.25){const n=s>.7?1:2;let t=0;for(let i=0;i<n;i++){t+=(.005+.006*this.rnd())*(.7+.6*s);
+      if(this.rnd()<x)this.start(wait+Math.round(t*sr),{fc:k.fc*(.85+.3*this.rnd()),Q:1.1,tau:k.tau*(i===n-1?1.7:.8),atk:.0002,amp:amp*(i?.5:.7),pan})}}
+    /* what it lands on: a low thud, heavily damped, that starts high and falls to its pitch */
+    if(b.amt>.02)this.start(wait,{f:this.tune(b.f),g:.8,tg:.008,tau:b.tau,atk:.0015,amp:amp*.9*b.amt,pan})}
+  drip(wait,s,amp,pan,x,variety){
+    const sr=this.sr,r=Hits.radius(s),d=Hits.damp(r);
+    this.start(wait,{f:this.tune(3.26/r),rise:.2*d,tau:1/d,atk:.0005,amp,pan});                   /* the pitch climbs as the bubble nears the surface */
+    if(s>.12&&this.rnd()<x)this.start(wait,{fc:6500,Q:.8,tau:.0004,atk:.0001,amp:amp*.16,pan});      /* the drop's own impact: a faint tick */
+    if(this.rnd()<.45*variety*x){const r2=r*(.45+.3*this.rnd()),d2=Hits.damp(r2);                    /* a smaller bubble often follows */
+      this.start(wait+Math.round((.012+.035*this.rnd())*sr),{f:this.tune(3.26/r2),rise:.2*d2,tau:1/d2,atk:.0004,amp:amp*.5,pan})}}
+
+  /* fill n frames that begin at time t0, in seconds on the audio clock */
+  render(L,R,n,t0){
+    const p=this.p,sr=this.sr,t1=t0+n/sr;
+    for(let i=0;i<n;i++){L[i]=0;R[i]=0}
+    if(this.pend&&t1>this.pend.at){p.tref=this.pend.tref;p.fb=this.pend.fb;this.pend=null;this.clocked=true;this.dirty=true}
+    const on=p.on&&this.clocked;
+    if(this.dirty||on!==this.was)this.plan(t0,on);
+    if(on){
+      const sd=this.stepDur,look=p.loose>0?Math.min(.5*sd,.25):0;
+      let tm=this.stepT(this.m);
+      if(tm<t0-sd){this.m=Math.ceil((t0-p.tref)/sd-1e-9);tm=this.stepT(this.m)}
+      for(let c=0;tm<t1+look&&c<8192;c++){
+        const kind=this.pat[((this.m%this.pn)+this.pn)%this.pn];
+        if(kind>=0&&tm>=t0-sd&&(p.loose<=0||this.rnd()>=p.loose)){
+          let t=tm<t0?t0:tm;if(look>0){const j=this.gauss()*.25*p.loose*sd;t+=Math.max(-look,Math.min(look,j))}
+          this.pT.push(t);this.pK.push(kind);this.pU.push(0)}
+        this.lastStepT=tm;this.m++;tm=this.stepT(this.m)}
+      for(let c=0;this.tp<t1&&c<8192;c++){this.pT.push(this.tp);this.pK.push(-1);this.pU.push(this.rnd());this.tp-=Math.log(1-this.rnd())/this.lam}
+      let tk=p.tref+this.q/p.fb;
+      if(tk<t0-1/p.fb){this.q=Math.ceil((t0-p.tref)*p.fb-1e-9);tk=p.tref+this.q/p.fb}
+      while(tk<t1){if(p.kick&&tk>=t0-1e-4){this.pT.push(tk);this.pK.push(3);this.pU.push(0)}this.lastKickT=tk;this.q++;tk=p.tref+this.q/p.fb}
+    }
+    for(let i=this.pT.length-1;i>=0;i--){const t=this.pT[i];if(t<t1){
+      const w=Math.max(0,Math.min(n-1,Math.round((t-t0)*sr)));this.hit(w,this.pK[i],this.pU[i]);
+      const z=this.pT.length-1;this.pT[i]=this.pT[z];this.pK[i]=this.pK[z];this.pU[i]=this.pU[z];this.pT.pop();this.pK.pop();this.pU.pop()}}
+    let rs=this.rs;
+    for(let v=0;v<this.NV;v++){
+      if(!this.on[v])continue;
+      let i=this.wait[v];if(i>=n){this.wait[v]=i-n;continue}this.wait[v]=0;
+      let d=this.d[v],ph=this.ph[v],gl=this.gl[v],w=this.w[v],z1=this.z1[v],z2=this.z2[v],age=this.age[v],left=this.left[v];
+      const dec=this.dec[v],gL=this.gL[v],gR=this.gR[v],tA=this.tA[v],nA=this.nA[v],dw=this.dw[v],gd=this.gd[v],b0=this.b0[v],a1=this.a1[v],a2=this.a2[v],atk=this.atk[v];
+      for(;i<n&&left>0;i++,left--,age++){
+        let x=0;
+        if(tA>0){x=Math.sin(ph);ph+=w*(1+gl);gl*=gd;w+=dw}
+        if(nA>0){rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;const u=(rs|0)*4.656612875245797e-10,y=b0*u+z1;z1=z2-a1*y;z2=-b0*u-a2*y;x+=nA*y}
+        x*=age<atk?d*(age+1)/atk:d;d*=dec;
+        L[i]+=gL*x;R[i]+=gR*x}
+      if(left<=0)this.on[v]=0;
+      this.d[v]=d;this.ph[v]=ph;this.gl[v]=gl;this.w[v]=w;this.z1[v]=z1;this.z2[v]=z2;this.age[v]=age;this.left[v]=left}
+    this.rs=rs}
+}
+/*>HITS*/
+/* the same class, handed to the audio thread as text */
+const WORKLET=Hits.toString()+"\nregisterProcessor('hits',class extends AudioWorkletProcessor{constructor(){super();this.h=new Hits(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});";
+/* pitch columns, and swell rows as swells per beat */
+const RAT=[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]],NC=RAT.length;
+const AMR=[[0,1,'steady'],[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[3,2,'3/2'],[2,1,'2'],[3,1,'3'],[4,1,'4']],NR=AMR.length;
+const AMTXT=['steady','1 swell in 4 beats','1 swell in 2 beats','1 swell a beat','3 swells in 2 beats','2 swells a beat','3 swells a beat','4 swells a beat'];
+const DIVS=[64,128,256],HPB=[[1,2,'1/2'],[1,1,'1'],[2,1,'2']],RESETS=[4,8,16,32,0],HEADNS=[4,8,16,32];
+const FMR=[[.5,'1/2'],[1,'1'],[2,'2'],[3,'3']],WOBR=[[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[2,1,'2'],[3,1,'3'],[4,1,'4']];
+const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6]];
+const HEADS=[['still','Still'],['circle','Circle'],['roam','Roam'],['loop','My path']];
+const MAXD=6,TOP=8,BOTPAD=42,BLO=60,BHI=440,ROOM=4,EAR=.09,CS=343;
+const baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
+
+/* ---------- state ---------- */
+let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=true,hissLvl=.5,tonesLvl=.7;
+let kOn=true,kLvl=.7,kOct=2,kHpb=1;
+/* textures: grid is steps per kick; hits, steps and phase make the Euclidean rhythm */
+const GR=[[1,4],[1,2],[1,1],[2,1],[3,1],[4,1],[6,1],[8,1],[12,1],[16,1],[24,1],[32,1],[64,1],[128,1],[256,1],[512,1],[1024,1],[2048,1]];
+const grTxt=i=>{const[a,b]=GR[i];return b>1?'1 step in '+b+' kicks':a===1?'1 step a kick':a+' steps a kick'};
+const PRE=[['Rain',{g:13,k:8,n:16,rot:0,chance:1,size:.22,variety:.6,wet:1}],['Sizzle',{g:16,k:16,n:16,rot:0,chance:1,size:.04,variety:.25,wet:.7}],['Break',{g:5,k:11,n:16,rot:0,chance:0,size:.5,variety:1,wet:0}],['Drip',{g:3,k:3,n:8,rot:0,chance:0,size:.45,variety:.6,wet:1}]];
+let tOn=true,tG=5,tK=11,tN=16,tRot=0,tSwing=50,tChance=0,tSize=.5,tVar=1,tWet=0,tLvl=.7,tPat=Hits.pattern(11,16,0);
+let texBus=null,texNode=null,texPost=null,texReady=null,engine='',canThread=null;
+const tGrid=()=>GR[tG][0]/GR[tG][1];
+let space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,headMode='still',headN=8,path=[],rec=null,recT0=0,circR=.3,circA=0,ancX=.5,ancY=.62,roamT=0,headB0=0,headDrag=false;
+let PW=358,PH=358,dots=[],did=1,dirty=false,ox=0,oy=0,orgX=0,orgY=0;const touch=()=>{dirty=true};
+function mkDot(c,r,v){return{id:did++,c:clamp(c|0,0,NC-1),r:clamp(r|0,0,NR-1),vol:v==null?.75:clamp(+v||0,0,1),dev:0,devA:0,hl:0,drag:false,env:1,mx:0,px:0,py:0,amp:0,lfoT:0,
+  a:null,ga:null,g:null,lfo:null,lg:null,dl:null,dr:null,gl:null,gr:null,an:null,buf:null,mo:null,mg:null}}
+/* the origin sits on a crossing of the grid, ox columns and oy rows in from the lower left. Right of it the ratios run 1/1, 6/5 ... as before, and left of it
+   they turn upside down: 5/6, 4/5 ... Above it the swells run 1/4 ... 4 a beat with their peak on the kick; below it the same swells run in opposite phase */
+const ratOf=c=>{const i=c-ox,q=RAT[Math.min(NC-1,Math.abs(i))];return i>=0?[q[0],q[1]]:[q[1],q[0]]};
+const rowOf=r=>{const j=r-oy,i=Math.min(NR-1,Math.abs(j));return{a:AMR[i],i,neg:j<0&&i>0}};
+const fOf=d=>{const q=ratOf(d.c);return base*q[0]/q[1]};
+const fbeat=()=>base/DIVS[div],hpb=()=>HPB[kHpb][0]/HPB[kHpb][1],kf=()=>base/Math.pow(2,kOct),fmIdx=()=>3*fm*fm,wobCents=()=>80*wob*wob,wanderPct=()=>.1*wander*wander;
+const toneGain=()=>.8*Math.pow(tonesLvl/.7,2);   /* 70% is the level the tones had before this slider */
+const hissGain=()=>hiss?.064*hissLvl*hissLvl:0;   /* half way is the level it had before the slider; the top is four times that */
+const WG=()=>{const w=WAVES.find(x=>x[0]===wave);return w?w[2]:1};
+
+/* ---------- the clock: beat position as a function of audio time ---------- */
+let ctx=null,Kref=0,Tref=0,fbCur=0,K0=0,nextResetK=0,aBase=0,aDiv=-1,aOct=-1,aHpb=-1,clockBusy=0,wobT=0;
+const beatPos=t=>fbCur?Kref+(t-Tref)*fbCur:0,beatTime=k=>Tref+(k-Kref)/fbCur;
+/* the textures count kicks, not beats: kick position is beat position times hits per beat */
+const texP=()=>({on:playing&&tOn,base,grid:tGrid(),k:tK,n:tN,rot:tRot,loose:tChance,swing:tSwing/100,size:tSize,variety:tVar,wet:tWet,level:tLvl,kick:false});
+const texSend=()=>{if(texPost)texPost(texP())};
+const texClock=(at,hp)=>{if(texPost&&fbCur)texPost({clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}})};
+
+/* ---------- sound ---------- */
+let master=null,lim=null,merger=null,toneBus=null,kickBus=null,conv=null,wet=null,hissG=null,wobSum=null,wobLfo=null,wobG=null,cosW=null,rampW=null,organW=null;
+let kOsc=null,kVca=null,kSaw=null,kSawG=null,shEnv=null,shPit=null,kLvlG=null,kPitG=null,curveTimer=0;
+let playing=false,userStopped=false,keepAlive=null,stopTimer=0,wl=null;
+function silentWav(){const n=2000,b=new ArrayBuffer(44+n),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  new Uint8Array(b,44).fill(128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function setWave(o){if(wave==='organ'){if(!organW)organW=ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.5,.33,.25,0,.12]));o.setPeriodicWave(organW)}else o.type=wave}
+/* a cosine that starts at any point of its cycle: phi=0 starts at the peak */
+function waveAt(phi){const c=Math.cos(phi),s=Math.sin(phi);if(Math.abs(s)<1e-6&&c>0)return cosW;return ctx.createPeriodicWave(new Float32Array([0,c]),new Float32Array([0,-s]))}
+function ears(sx,sy,lx,ly,a){const rx=Math.cos(a),ry=Math.sin(a),dx=sx-lx,dy=sy-ly,d=Math.hypot(dx,dy),dL=Math.hypot(dx+EAR*rx,dy+EAR*ry),dR=Math.hypot(dx-EAR*rx,dy-EAR*ry),s=d>1e-6?(dx*rx+dy*ry)/d:0,gd=.8*clamp(1/Math.max(d,1e-6),.18,2);
+  return{tl:dL/CS,tr:dR/CS,gl:gd*(1-.3*s),gr:gd*(1+.3*s)}}
+
+/* each tone: one oscillator, its loudness swelled by a clock-locked cosine */
+const amRate=d=>{const a=rowOf(d.r).a;return a[0]/a[1]},amFlip=d=>rowOf(d.r).neg?.5:0;
+const lfoF=d=>fbCur*amRate(d)*(1+d.dev);
+function lfoStart(d,T){
+  if(d.lfo){const o=d.lfo,g=d.lg;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}
+  d.lfo=d.lg=null;if(!amRate(d))return;
+  const o=ctx.createOscillator(),g=ctx.createGain();o.setPeriodicWave(waveAt(2*Math.PI*frac(amRate(d)*(beatPos(T)-K0)+amFlip(d))));o.frequency.value=lfoF(d);d.devA=d.dev;
+  g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth/2,T,.012);o.connect(g);g.connect(d.ga.gain);o.start(T);d.lfo=o;d.lg=g;d.lfoT=T}
+function attach(d,T){if(!ctx||d.a)return;const f=fOf(d);
+  d.a=ctx.createOscillator();setWave(d.a);d.a.frequency.value=f;d.ga=ctx.createGain();d.g=ctx.createGain();d.ga.gain.value=0;
+  d.an=ctx.createAnalyser();d.an.fftSize=1024;d.buf=new Float32Array(1024);
+  d.dl=ctx.createDelay(.1);d.dr=ctx.createDelay(.1);d.gl=ctx.createGain();d.gr=ctx.createGain();
+  d.a.connect(d.ga);d.ga.connect(d.g);d.g.connect(d.an);
+  d.g.connect(d.dl);d.dl.connect(d.gl);d.gl.connect(merger,0,0);d.g.connect(d.dr);d.dr.connect(d.gr);d.gr.connect(merger,0,1);
+  d.mo=ctx.createOscillator();d.mg=ctx.createGain();d.mo.frequency.value=f*FMR[fmr][0];d.mg.gain.value=0;d.mo.connect(d.mg);d.mg.connect(d.a.frequency);wobSum.connect(d.a.detune);
+  d.a.start();d.mo.start();lfoStart(d,T)}
+function detach(d){const n=[d.a,d.mo,d.lfo,d.ga,d.g,d.an,d.dl,d.dr,d.gl,d.gr,d.mg,d.lg],a=d.a;d.a=d.mo=d.lfo=d.ga=d.g=d.an=d.dl=d.dr=d.gl=d.gr=d.mg=d.lg=null;if(!n[0])return;
+  try{n[4].gain.setTargetAtTime(0,ctx.currentTime,.05);for(let i=0;i<3;i++)if(n[i])n[i].stop(ctx.currentTime+.4)}catch(e){}
+  setTimeout(()=>{try{wobSum.disconnect(a.detune)}catch(e){}for(const x of n)try{x&&x.disconnect()}catch(e){}},700)}
+
+/* the kick: a sine in ratio with the base, shaped by a ramp that restarts on every hit. No timers are involved, so it stays steady. */
+function kickCurves(){if(!shEnv||!fbCur)return;const N=4096,per=1/(fbCur*hpb()),fk=kf(),tp=1/(.6*fk),env=new Float32Array(N),pit=new Float32Array(N);
+  for(let i=0;i<N;i++){const p=i/(N-1),t=p*per,tail=Math.min(1,(1-p)/.03);env[i]=(t<.008?t/.008:Math.exp(-(t-.008)/.16))*tail;pit[i]=.6*Math.exp(-t/tp)}
+  try{shEnv.curve=null;shEnv.curve=env;shPit.curve=null;shPit.curve=pit}catch(e){}}
+function sawStart(T){
+  if(kSaw){const o=kSaw,g=kSawG;try{g.gain.setValueAtTime(0,T);o.stop(T+.05)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+300)}
+  const o=ctx.createOscillator(),g=ctx.createGain();o.setPeriodicWave(rampW);o.frequency.value=fbCur*hpb();g.gain.value=0;g.gain.setValueAtTime(1,T);o.connect(g);g.connect(shEnv);g.connect(shPit);o.start(T);kSaw=o;kSawG=g}
+function wobStart(T){
+  if(wobLfo){const o=wobLfo,g=wobG;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}
+  const r=WOBR[wobr][0]/WOBR[wobr][1],o=ctx.createOscillator(),g=ctx.createGain();o.setPeriodicWave(waveAt(2*Math.PI*frac(r*(beatPos(T)-K0))));o.frequency.value=fbCur*r;
+  g.gain.value=0;g.gain.setTargetAtTime(wobCents(),T,.012);o.connect(g);g.connect(wobSum);o.start(T);wobLfo=o;wobG=g;wobT=T}
+function makeIR(){const sr=ctx.sampleRate,len=Math.floor(sr*3.6),b=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/sr,k=.25*Math.exp(-t/.9)+.02;lp+=k*((Math.random()*2-1)-lp);d[i]=t<.012?0:lp*Math.exp(-t/.85)*Math.min(1,(len-i)/(sr*.3))}}return b}
+async function engineUp(){
+  if(!/pagethread/.test(location.search)&&ctx.audioWorklet&&window.AudioWorkletNode){
+    try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));
+      texNode=new AudioWorkletNode(ctx,'hits',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});texNode.connect(texBus);texPost=m=>texNode.port.postMessage(m);engine='audio'}catch(e){texNode=null}}
+  if(!texNode){   /* the audio thread would not take the code: run the same class here, counting its own frames so hits keep their spacing */
+    const h=new Hits(ctx.sampleRate);texNode=ctx.createScriptProcessor(1024,0,2);let t0=-1,done=0;
+    texNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate);done+=b.length};
+    texNode.connect(texBus);texPost=m=>h.set(m);engine='page'}
+  texClock(clockBusy-.01,aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb());texSend();paintEngine()}
+function build(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
+  cosW=ctx.createPeriodicWave(new Float32Array([0,1]),new Float32Array([0,0]));
+  {const N=2048,re=new Float32Array(N+1),im=new Float32Array(N+1);for(let n=1;n<=N;n++){const x=Math.PI*n/(N+1);im[n]=-(2/(Math.PI*n))*(Math.sin(x)/x)}rampW=ctx.createPeriodicWave(re,im,{disableNormalization:true})}
+  master=ctx.createGain();master.gain.value=0;lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=3;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.1;
+  master.connect(lim);lim.connect(ctx.destination);
+  merger=ctx.createChannelMerger(2);toneBus=ctx.createGain();toneBus.gain.value=toneGain();merger.connect(toneBus);toneBus.connect(master);
+  wobSum=ctx.createGain();wobSum.gain.value=1;
+  /* reverb and hiss */
+  conv=ctx.createConvolver();conv.buffer=makeIR();wet=ctx.createGain();wet.gain.value=rev?.6:0;conv.connect(wet);wet.connect(master);
+  texBus=ctx.createGain();texBus.gain.value=1;texBus.connect(master);{const xs=ctx.createGain();xs.gain.value=.35;texBus.connect(xs);xs.connect(conv)}
+  const ts=ctx.createGain();ts.gain.value=.7;toneBus.connect(ts);ts.connect(conv);
+  {const sr=ctx.sampleRate,b=ctx.createBuffer(2,sr*2,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();s.buffer=b;s.loop=true;hp.type='highpass';hp.frequency.value=500;lp.type='lowpass';lp.frequency.value=6000;
+    hissG=ctx.createGain();hissG.gain.value=hissGain();s.connect(hp);hp.connect(lp);lp.connect(hissG);hissG.connect(master);s.start()}
+  /* clock */
+  const T0=ctx.currentTime+.12;Kref=0;Tref=T0;fbCur=fbeat();aBase=base;aDiv=div;aOct=kOct;aHpb=kHpb;K0=0;nextResetK=resetN;
+  /* kick */
+  kOsc=ctx.createOscillator();kOsc.type='sine';kOsc.frequency.value=kf();kVca=ctx.createGain();kVca.gain.value=0;
+  const l1=ctx.createBiquadFilter(),l2=ctx.createBiquadFilter();l1.type=l2.type='lowpass';l1.frequency.value=l2.frequency.value=210;l1.Q.value=l2.Q.value=.6;
+  kickBus=ctx.createGain();kickBus.gain.value=1;kOsc.connect(kVca);kVca.connect(l1);l1.connect(l2);l2.connect(kickBus);kickBus.connect(master);
+  const ks=ctx.createGain();ks.gain.value=.4;kickBus.connect(ks);ks.connect(conv);
+  shEnv=ctx.createWaveShaper();shPit=ctx.createWaveShaper();kLvlG=ctx.createGain();kLvlG.gain.value=kOn?1.3*kLvl*kLvl:0;kPitG=ctx.createGain();kPitG.gain.value=kf();
+  shEnv.connect(kLvlG);kLvlG.connect(kVca.gain);shPit.connect(kPitG);kPitG.connect(kOsc.frequency);
+  kickCurves();kOsc.start(T0);sawStart(T0);wobStart(T0);
+  for(const d of dots)attach(d,T0);ctx.onstatechange=paintPower;texReady=engineUp();return true;
+}
+function start(){
+  clearTimeout(stopTimer);userStopped=false;
+  if(!ctx&&!build()){$('power').textContent='No sound in this browser';return}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!keepAlive){keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute('playsinline','')}const p=keepAlive.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  playing=true;const now=ctx.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(vol*vol,now,.4);
+  try{if(!inClaude&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})}catch(e){}
+  texReady.then(texSend);paintPower();
+}
+function stop(){
+  recStop();playing=false;userStopped=true;texSend();if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.12)}
+  stopTimer=setTimeout(()=>{if(!playing&&ctx){try{ctx.suspend()}catch(e){}try{keepAlive&&keepAlive.pause()}catch(e){}}},1000);
+  try{wl&&wl.release();wl=null}catch(e){}
+  paintPower();
+}
+function paintPower(){const b=$('power'),stalled=playing&&ctx&&ctx.state!=='running';b.textContent=!playing?'Start sound':stalled?'Tap to resume':'Stop sound';b.setAttribute('aria-pressed',playing&&!stalled)}
+
+/* tempo, kick pitch and hit rate change together at one instant, so every ratio holds through the change */
+function applyClock(now){
+  const struct=div!==aDiv||kOct!==aOct||kHpb!==aHpb;
+  const tc=struct?beatTime(Math.ceil(beatPos(now+.04)/(hpb()<1?2:1))*(hpb()<1?2:1)):now+.02;
+  Kref=beatPos(tc);Tref=tc;fbCur=fbeat();clockBusy=tc+.01;texClock(tc,hpb());
+  if(kHpb!==aHpb)sawStart(tc);else kSaw.frequency.setValueAtTime(fbCur*hpb(),tc);
+  kOsc.frequency.setValueAtTime(kf(),tc);kPitG.gain.setValueAtTime(kf(),tc);
+  wobLfo.frequency.setValueAtTime(fbCur*WOBR[wobr][0]/WOBR[wobr][1],tc);
+  for(const d of dots)if(d.lfo){d.lfo.frequency.setValueAtTime(lfoF(d),tc);d.devA=d.dev}
+  aBase=base;aDiv=div;aOct=kOct;aHpb=kHpb;clearTimeout(curveTimer);curveTimer=setTimeout(kickCurves,struct?Math.max(0,(tc-ctx.currentTime)*1000):160);
+}
+function resets(now){
+  if(!resetN)return;const ahead=document.hidden?3:.25,k=Math.floor(beatPos(now));
+  if(nextResetK<=k||nextResetK%resetN)nextResetK=(Math.floor(k/resetN)+1)*resetN;
+  const T=beatTime(nextResetK);if(T<now+ahead){K0=nextResetK;for(const d of dots)if(d.a)lfoStart(d,T);wobStart(T);nextResetK+=resetN}
+}
+function tick(dt){
+  const now=ctx?ctx.currentTime:0,run=ctx&&playing&&ctx.state==='running';
+  if(run){if(now>=clockBusy&&(base!==aBase||div!==aDiv||kOct!==aOct||kHpb!==aHpb))applyClock(now);if(now>=clockBusy)resets(now)}
+  headStep(dt);faceStep(dt);
+  const norm=.42/Math.sqrt(Math.max(1,dots.length)),W=wanderPct(),I=fmIdx();
+  for(const d of dots){
+    if(run&&W>0){d.dev+=-d.dev/12*dt+(W/2)*Math.sqrt(2*dt/12)*randn();d.dev=clamp(d.dev,-W,W)}else if(W<=0)d.dev*=Math.exp(-dt/.5);
+    const f=fOf(d),am=amRate(d)?depth:0,fmF=f*FMR[fmr][0];d.amp=norm*WG()*Math.min(1,Math.sqrt(280/f))/(1+.25*I)*Math.pow(d.vol/.75,2);
+    if(d.a){d.a.frequency.setTargetAtTime(f,now,.03);d.ga.gain.setTargetAtTime(d.amp*(1-am/2),now,.05);d.mo.frequency.setTargetAtTime(fmF,now,.03);d.mg.gain.setTargetAtTime(I*fmF,now,.05);
+      if(d.lg&&now>d.lfoT+.08)d.lg.gain.setTargetAtTime(d.amp*am/2,now,.05);
+      if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}
+      let e={tl:0,tr:0,gl:1,gr:1};if(space){const p=dotXY(d);e=ears(p.x/PW*ROOM,p.y/PW*ROOM,hx*ROOM,hy*PH/PW*ROOM,ha)}
+      d.dl.delayTime.setTargetAtTime(e.tl,now,.06);d.dr.delayTime.setTargetAtTime(e.tr,now,.06);d.gl.gain.setTargetAtTime(e.gl,now,.06);d.gr.gain.setTargetAtTime(e.gr,now,.06)}
+  }
+  if(ctx){kLvlG.gain.setTargetAtTime(kOn?1.3*kLvl*kLvl:0,now,.03);if(wobG&&now>wobT+.08)wobG.gain.setTargetAtTime(wobCents(),now,.05)}
+}
+
+/* ---------- the head ---------- */
+function headSet(){circR=Math.max(.04,Math.hypot(hx-.5,hy-.5));circA=Math.atan2(hy-.5,hx-.5);ancX=hx;ancY=hy;roamT=0;headB0=ctx?beatPos(ctx.currentTime):0}
+function headStep(dt){if(!space||headDrag||headMode==='still'||!ctx||!playing)return;const T=2*Math.PI;
+  if(headMode==='roam'){roamT+=dt;hx=clamp(ancX+.16*(Math.sin(T*roamT/19)+Math.sin(T*roamT/31)),0,1);hy=clamp(ancY+.16*(Math.sin(T*roamT/23)+Math.sin(T*roamT/13)),0,1);return}
+  const u=(beatPos(ctx.currentTime)-headB0)/headN;
+  if(headMode==='circle'){const a=circA+T*u;hx=clamp(.5+circR*Math.cos(a),0,1);hy=clamp(.5+circR*Math.sin(a),0,1)}
+  else if(headMode==='loop'&&path.length>1){const D=path[path.length-1].t;let ph=frac(u)*2*D;if(ph>D)ph=2*D-ph;let i=1;while(i<path.length-1&&path[i].t<ph)i++;
+    const a=path[i-1],b=path[i],w=b.t>a.t?clamp((ph-a.t)/(b.t-a.t),0,1):0;hx=a.x+(b.x-a.x)*w;hy=a.y+(b.y-a.y)*w}}
+function faceStep(dt){const dx=hx-phx,dy=hy-phy;phx=hx;phy=hy;if(!face||!space||Math.hypot(dx,dy)/Math.max(dt,1e-3)<.004)return;
+  let df=Math.atan2(dx,-dy)-ha;df=Math.atan2(Math.sin(df),Math.cos(df));ha+=df*Math.min(1,dt/.25);ha=Math.atan2(Math.sin(ha),Math.cos(ha))}
+
+/* ---------- the pad ---------- */
+const pad=$('pad');let C={};
+function colors(){const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();C={paper:g('--paper'),ink:g('--ink'),dim:g('--dim'),rule:g('--rule'),free:g('--free'),mono:g('--mono')}}
+const rowH=()=>(PH-BOTPAD-TOP)/NR;
+function dotXY(d){const W=wanderPct();return{x:(d.c+.5)*PW/NC,y:PH-BOTPAD-(d.r+.5)*rowH()-(W>0?d.dev/W*rowH()*.3:0)}}
+function measure(d){if(!d.an||!playing||!(ctx&&ctx.state==='running')||!d.an.getFloatTimeDomainData){d.env=1;return}
+  d.an.getFloatTimeDomainData(d.buf);let s=0;for(let i=0;i<d.buf.length;i++)s+=d.buf[i]*d.buf[i];const r=Math.sqrt(s/d.buf.length);d.mx=Math.max(r,d.mx*.9985);d.env=d.mx>1e-6?clamp(r/d.mx,0,1):1}
+function draw(){
+  const r=pad.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
+  if(pad.width!==w||pad.height!==h){pad.width=w;pad.height=h}
+  const g=pad.getContext('2d'),W=r.width,H=r.height,bot=H-BOTPAD,cw=W/NC,rh=(bot-TOP)/NR;PW=W;PH=H;g.setTransform(dp,0,0,dp,0,0);g.fillStyle=C.paper||'#fff';g.fillRect(0,0,W,H);
+  const run=ctx&&playing&&ctx.state==='running',bp=run?beatPos(ctx.currentTime):0,onBeat=run&&bp>0&&frac(bp)<.14;
+  g.lineWidth=1;g.textBaseline='middle';
+  for(let i=0;i<NR;i++){const y=Math.round(bot-(i+.5)*rh)+.5;g.strokeStyle=C.rule;g.globalAlpha=.75;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.globalAlpha=1;g.fillStyle=C.dim;g.font='10px '+C.mono;g.textAlign='left';{const q=rowOf(i);g.fillText((q.neg?'\u2212':'')+q.a[2],3,y-8)}}
+  g.strokeStyle=C.rule;
+  for(let i=0;i<NC;i++){const x=Math.round((i+.5)*cw)+.5;g.beginPath();g.moveTo(x,TOP);g.lineTo(x,bot);g.stroke();g.fillStyle=C.ink;g.font='bold 12px '+C.mono;g.textAlign='center';{const q=ratOf(i);g.fillText(q[0]+'/'+q[1],(i+.5)*cw,H-10)}}
+  /* the two axes cross at the origin */
+  orgX=Math.round((ox+.5)*cw)+.5;orgY=Math.round(bot-(oy+.5)*rh)+.5;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(orgX,TOP);g.lineTo(orgX,bot);g.moveTo(0,orgY);g.lineTo(W,orgY);g.stroke();g.lineWidth=1;
+  /* the beat: the floor line thickens on every beat, and turns blue on a reset beat */
+  g.fillStyle=onBeat&&resetN&&Math.floor(bp)%resetN===0?C.free:C.ink;g.fillRect(0,bot+2,W,onBeat?7:1);
+  for(const d of dots){measure(d);const p=dotXY(d),x=p.x,y=p.y,rad=8+10*d.env;d.px=x;d.py=y;
+    g.fillStyle=C.free;g.globalAlpha=.2+.8*d.env;g.beginPath();g.arc(x,y,rad,0,6.2832);g.fill();g.globalAlpha=1;g.strokeStyle=C.free;g.lineWidth=1.5;g.beginPath();g.arc(x,y,18,0,6.2832);g.stroke();
+    if(performance.now()-d.hl<1200){g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.arc(x,y,24,0,6.2832);g.stroke()}g.lineWidth=1}
+  /* the origin's handle, drawn over any tone that sits on it */
+  g.fillStyle=C.paper;g.strokeStyle=C.ink;g.lineWidth=orgDrag?3:2;g.fillRect(orgX-7,orgY-7,14,14);g.strokeRect(orgX-7,orgY-7,14,14);g.lineWidth=1;
+  if(space&&headMode==='circle'){g.strokeStyle=C.dim;g.globalAlpha=.6;g.setLineDash([3,4]);g.beginPath();g.arc(.5*W,.5*H,circR*W,0,6.2832);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+  if(space&&headMode==='loop'){const pp=rec||path;if(pp.length>1){g.strokeStyle=C.dim;g.globalAlpha=.7;g.beginPath();pp.forEach((q,i)=>i?g.lineTo(q.x*W,q.y*H):g.moveTo(q.x*W,q.y*H));g.stroke();g.globalAlpha=1}}
+  if(space){const x=hx*W,y=hy*H,R=11,fx=Math.sin(ha),fy=-Math.cos(ha),rx=Math.cos(ha),ry=Math.sin(ha);
+    g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x+fx*R,y+fy*R);g.lineTo(x+fx*30,y+fy*30);g.stroke();
+    g.fillStyle=C.paper;g.lineWidth=2;g.beginPath();g.arc(x,y,R,0,6.2832);g.fill();g.stroke();g.fillStyle=C.ink;
+    g.beginPath();g.arc(x-rx*R,y-ry*R,3,0,6.2832);g.fill();g.beginPath();g.arc(x+rx*R,y+ry*R,3,0,6.2832);g.fill();
+    g.beginPath();g.moveTo(x+fx*R-rx*4,y+fy*R-ry*4);g.lineTo(x+fx*(R+7),y+fy*(R+7));g.lineTo(x+fx*R+rx*4,y+fy*R+ry*4);g.fill();
+    g.fillStyle=C.paper;g.beginPath();g.arc(x+fx*30,y+fy*30,6,0,6.2832);g.fill();g.stroke();g.lineWidth=1}
+  const fb=fbeat(),k=Math.floor(bp);
+  setT($('beatline'),(fb*60).toFixed(1)+' beats a minute'+(run?'   beat '+(resetN?(k%resetN+1)+' of '+resetN:k+1):''));
+  drawRing(run);requestAnimationFrame(draw);
+}
+/* the ring: one turn of the texture pattern, with the kicks marked outside it */
+const cv=$('ring'),calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function drawRing(run){
+  const r=cv.getBoundingClientRect();if(r.width<2||r.bottom<0||r.top>window.innerHeight)return;
+  const dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const W=r.width,H=r.height,cx=W/2,cy=H/2,R=Math.min(W,H)*.36;c.clearRect(0,0,W,H);
+  const N=tPat.length,ang=j=>-Math.PI/2+2*Math.PI*j/N,G=tGrid(),fp=fbeat()*hpb(),live=!!run&&tOn&&!!texPost;
+  const pulses=live?Math.max(0,beatPos(ctx.currentTime)*hpb()):0,steps=pulses*G,turn=Math.floor(steps/N)*N,pos=steps-turn;
+  const lagS=tChance>.999?0:Hits.swingLag(tSwing/100,G),late=j=>lagS&&((turn+j)&1)?lagS:0,angS=j=>ang(j+late(j));   /* swung steps sit late on the ring too */
+  c.strokeStyle=C.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,R,0,2*Math.PI);c.stroke();
+  if(N/G<=48){c.strokeStyle=C.ink;c.lineWidth=2;for(let p=Math.ceil(turn/G-1e-9);p*G<turn+N-1e-9;p++){const a=-Math.PI/2+2*Math.PI*(p*G-turn)/N;c.beginPath();c.moveTo(cx+(R+13)*Math.cos(a),cy+(R+13)*Math.sin(a));c.lineTo(cx+(R+22)*Math.cos(a),cy+(R+22)*Math.sin(a));c.stroke()}}
+  const on=[];for(let j=0;j<N;j++)if(tPat[j]>=0)on.push(j);
+  if(on.length>1){c.strokeStyle=C.dim;c.lineWidth=1;c.beginPath();on.forEach((j,i)=>{const x=cx+R*Math.cos(angS(j)),y=cy+R*Math.sin(angS(j));i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke()}
+  const sc=Math.min(1,2*Math.PI*R/N/22),slow=fp*G/N<=2.5&&!calm,stepSec=1/(fp*G),cur=Math.floor(pos);
+  for(let j=0;j<N;j++){const x=cx+R*Math.cos(angS(j)),y=cy+R*Math.sin(angS(j)),kd=tPat[j];
+    if(kd<0){c.fillStyle=C.dim;c.beginPath();c.arc(x,y,1.6,0,2*Math.PI);c.fill();continue}
+    const rad=sc*(6.5+tVar*((kd===2?10:kd===1?7:4)-6.5)),hot=live&&slow&&j===cur&&pos-cur>=late(j)&&(pos-cur-late(j))*stepSec<.14&&tChance<.999;
+    c.fillStyle=hot?C.free:C.ink;c.globalAlpha=tOn?1:.4;c.beginPath();c.arc(x,y,rad,0,2*Math.PI);c.fill();c.globalAlpha=1}
+  c.fillStyle=C.dim;c.font='11px '+C.mono;c.textAlign='center';c.textBaseline='bottom';c.fillText('0',cx,cy-R-24);
+  if(live&&slow){const a=-Math.PI/2+2*Math.PI*pos/N;c.strokeStyle=C.free;c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+(R-14)*Math.cos(a),cy+(R-14)*Math.sin(a));c.stroke()}
+  const age=live&&kOn?(pulses-Math.floor(pulses))/fp:9;c.beginPath();c.arc(cx,cy,5,0,2*Math.PI);
+  if(age<.15&&!calm){c.globalAlpha=1-age/.15;c.fillStyle=C.free;c.fill();c.globalAlpha=1}c.strokeStyle=C.ink;c.lineWidth=1;c.stroke()}
+function at(ev){const r=pad.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,bot=r.height-BOTPAD;return{x,y,c:clamp(Math.floor(x/(r.width/NC)),0,NC-1),r:clamp(Math.floor((bot-y)/((bot-TOP)/NR)),0,NR-1)}}
+function near(x,y,lim){let best=null,bd=lim*lim;for(const d of dots){const q=(d.px-x)*(d.px-x)+(d.py-y)*(d.py-y);if(q<bd){bd=q;best=d}}return best}
+function removeDot(d){const i=dots.indexOf(d);if(i<0)return;dots.splice(i,1);detach(d);for(const x of dots)x.mx=0}
+function place(d,c,r){d.c=c;if(d.r!==r){d.r=r;d.mx=0;if(d.a)lfoStart(d,ctx.currentTime+.03)}}
+const drags=new Map();let orgDrag=false;
+function setOrigin(c,r){c=clamp(c|0,0,NC-1);r=clamp(r|0,0,NR-1);if(c===ox&&r===oy)return;const rows=r!==oy;ox=c;oy=r;
+  if(rows)for(const d of dots){d.mx=0;if(d.a)lfoStart(d,ctx.currentTime+.03)}touch();paintList()}
+pad.addEventListener('pointerdown',ev=>{ev.preventDefault();try{pad.setPointerCapture(ev.pointerId)}catch(e){}
+  const p=at(ev);if(space&&Math.hypot(p.x-(hx*PW+Math.sin(ha)*30),p.y-(hy*PH-Math.cos(ha)*30))<18){if(face){face=false;paintCtl()}drags.set(ev.pointerId,{turn:true});return}
+  if(space&&Math.hypot(p.x-hx*PW,p.y-hy*PH)<24){headDrag=true;if(headMode==='loop'){rec=[{t:0,x:hx,y:hy}];recT0=performance.now()}drags.set(ev.pointerId,{head:true});return}
+  let d=near(p.x,p.y,26),fresh=false;
+  /* the origin's handle: a drag from it moves the origin, a tap on it is a tap on that crossing. A tone on a neighbouring crossing keeps its own touch */
+  {const dO=Math.hypot(p.x-orgX,p.y-orgY);if(dO<22&&(!d||(d.c===ox&&d.r===oy)||dO<=Math.hypot(p.x-d.px,p.y-d.py))){drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});return}}
+  if(!d){if(dots.length<MAXD){d=mkDot(p.c,p.r);dots.push(d);if(ctx)attach(d,ctx.currentTime+.03);for(const x of dots)x.mx=0}else{d=near(p.x,p.y,1e4);place(d,p.c,p.r)}fresh=true}
+  d.drag=true;drags.set(ev.pointerId,{d,x:p.x,y:p.y,t:performance.now(),fresh,moved:false});touch();paintList()});
+pad.addEventListener('pointermove',ev=>{const s=drags.get(ev.pointerId);if(!s)return;const p=at(ev);if(s.turn){ha=Math.atan2(p.x-hx*PW,-(p.y-hy*PH));touch();return}
+  if(s.head){hx=clamp(p.x/PW,0,1);hy=clamp(p.y/PH,0,1);if(rec&&rec.length<800)rec.push({t:(performance.now()-recT0)/1000,x:hx,y:hy});touch();return}
+  if(s.org){if(Math.hypot(p.x-s.x,p.y-s.y)>8){s.moved=true;orgDrag=true}if(s.moved)setOrigin(p.c,p.r);return}
+  if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved||s.fresh){place(s.d,p.c,p.r);touch()}});
+function endDrag(ev,cancel){const s=drags.get(ev.pointerId);if(!s)return;drags.delete(ev.pointerId);const go=()=>{if(!cancel&&!playing&&!userStopped)start()};
+  if(s.turn){touch();go();return}
+  if(s.org){orgDrag=false;if(!cancel&&!s.moved){const d=near(s.x,s.y,26);if(d)removeDot(d);else if(dots.length<MAXD){const n=mkDot(ox,oy);dots.push(n);if(ctx)attach(n,ctx.currentTime+.03);for(const x of dots)x.mx=0}}go();touch();paintList();return}
+  if(s.head){headDrag=false;if(rec){if(!cancel&&rec.length>=3&&rec[rec.length-1].t>.25)path=rec;rec=null}headSet();paintCtl();touch();go();return}
+  s.d.drag=false;if(!cancel&&!s.fresh&&!s.moved&&performance.now()-s.t<450)removeDot(s.d);go();touch();paintList()}
+pad.addEventListener('pointerup',ev=>endDrag(ev,false));pad.addEventListener('pointercancel',ev=>endDrag(ev,true));
+
+/* ---------- controls ---------- */
+function chips(id,items,label,get,set){const box=$(id);items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=label(it);b.addEventListener('click',()=>{set(i);paintCtl();touch()});box.appendChild(b)});
+  return()=>{for(const b of box.children)b.setAttribute('aria-pressed',+b.dataset.i===get())}}
+const paints=[];
+function paintOut(){
+  setT($('base-o'),base.toFixed(1)+' Hz');const fb=fbeat();setT($('div-o'),fb.toFixed(2)+' a second');
+  setT($('vol-o'),Math.round(vol*100)+'%');setT($('tones-lvl-o'),Math.round(tonesLvl*100)+'%');setT($('k-lvl-o'),Math.round(kLvl*100)+'%'+(kOn?'':' out'));setT($('koct-o'),kf().toFixed(1)+' Hz');
+  setT($('depth-o'),Math.round(depth*100)+'%');setT($('wander-o'),wander<.005?'none':'up to \u00b1'+(wanderPct()*100).toFixed(1)+'%');
+  setT($('hiss-lvl-o'),Math.round(hissLvl*100)+'%'+(hiss?'':' out'));setT($('fm-o'),fmIdx()<.005?'none':fmIdx().toFixed(2));setT($('wob-o'),wob<.005?'none':'\u00b1'+wobCents().toFixed(0)+' cents');paintTex()}
+const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
+function paintTex(){
+  tPat=Hits.pattern(tK,tN,tRot);const txt=tPat.map(x=>x<0?'.':'x').join('');
+  setT($('patline'),'E('+tK+','+tN+')  '+txt);cv.setAttribute('aria-label','The pattern, drawn as a ring of '+tN+' steps with '+tK+' hits: '+txt);
+  const sps=fbeat()*hpb()*tGrid();setT($('texline'),f1(sps)+' steps a second   '+f1(sps*tK/tN)+' hits a second');
+  setT($('grid-o'),grTxt(tG));setT($('hits-o'),tK+' of '+tN);setT($('steps-o'),String(tN));setT($('phase-o'),'starts on step '+tRot);
+  {const G=tGrid(),even=Number.isInteger(G)&&G%2===0;setT($('chance-o'),Math.round(tChance*100)+'%');setT($('swing-o'),tChance>.999?'off while every hit falls by chance':tSwing===50?'50%, straight':even?tSwing+'%':tSwing+'%, needs an even grid')}setT($('size-o'),tWet>.5?'bubble of '+(Hits.radius(tSize)*1000).toFixed(1)+' mm':'smack of '+(Hits.smack(tSize).tau*1000).toFixed(1)+' ms');
+  setT($('variety-o'),Math.round(tVar*100)+'%');setT($('wetk-o'),tWet<.005?'dry, all slap':tWet>.995?'all drip':Math.round(tWet*100)+'% wet');setT($('t-lvl-o'),Math.round(tLvl*100)+'%'+(tOn?'':' out'))}
+function texCtl(){$('hits').max=tN;$('phase').max=Math.max(0,tN-1);$('phase').disabled=tN<2;$('grid').value=tG;$('hits').value=tK;$('steps').value=tN;$('phase').value=tRot;
+  $('swing').value=tSwing;$('swing').disabled=tChance>.999;$('chance').value=Math.round(tChance*1000);$('size').value=Math.round(tSize*1000);$('variety').value=Math.round(tVar*1000);$('wetk').value=Math.round(tWet*1000);$('t-lvl').value=Math.round(tLvl*1000);$('t-on').checked=tOn}
+function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. They may stutter while the screen is off.';
+  setT($('engine'),engine==='audio'?'Textures run on the audio thread.':engine==='page'?'Textures run '+pg:canThread===true?'Textures are ready to run on the audio thread.':canThread===false?'Textures will run '+pg:'')}
+/* ask, before any sound, whether the audio thread will take the code */
+(async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
+  await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
+function paintCtl(){
+  texCtl();  $('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('k-lvl').value=Math.round(kLvl*1000);$('depth').value=Math.round(depth*1000);$('wander').value=Math.round(wander*1000);$('fm').value=Math.round(fm*1000);$('wob').value=Math.round(wob*1000);$('hiss-lvl').value=Math.round(hissLvl*1000);$('vol').value=Math.round(vol*1000);$('tones-lvl').value=Math.round(tonesLvl*1000);
+  $('k-on').checked=kOn;$('rev').checked=rev;$('hiss').checked=hiss;for(const p of paints)p();paintOut();
+  $('space').setAttribute('aria-pressed',space);setT($('space'),space?'Space on':'Space off');$('headctl').hidden=!space;$('face').setAttribute('aria-pressed',face);
+  setT($('head-hint'),headMode==='still'?'The head stays where you put it.':headMode==='circle'?'The head circles the middle of the square, from wherever you put it.':headMode==='roam'?'The head drifts around the spot where you put it.':path.length>1?'The head travels the path you drew, back and forth. Drag it again to draw a new one.':'Drag the head along a path. It will keep travelling it, back and forth.');
+  const rv=$('recvid');rv.hidden=!canVid();rv.setAttribute('aria-pressed',recVid);setT(rv,'Record the square too: '+(recVid?'on':'off'))}
+const rowEls=new Map();
+function paintList(){
+  const ul=$('tl');
+  for(const[id,li]of rowEls)if(!dots.some(d=>d.id===id)){li.remove();rowEls.delete(id)}
+  for(const d of dots){let li=rowEls.get(d.id);
+    if(!li){li=document.createElement('li');li.dataset.id=d.id;const t=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');t.className='tl-t';
+      i.type='range';i.min=0;i.max=1000;i.step=1;i.id='tv'+d.id;i.value=Math.round(d.vol*1000);i.setAttribute('aria-label','Volume of this tone');o.className='tl-v';o.setAttribute('for','tv'+d.id);li.append(t,i,o);ul.appendChild(li);rowEls.set(d.id,li)}
+    {const q=ratOf(d.c),w=rowOf(d.r);setT(li.children[0],(q[0]+'/'+q[1]).padEnd(5)+fOf(d).toFixed(2).padStart(8)+' Hz  '+AMTXT[w.i]+(w.neg?', opposite phase':''))}setT(li.children[2],Math.round(d.vol*100)+'%')}
+  $('tl-none').hidden=dots.length>0;
+}
+$('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dots.find(x=>x.id===+li.dataset.id);if(!d)return;d.vol=ev.target.value/1000;d.mx=0;d.hl=performance.now();setT(li.children[2],Math.round(d.vol*100)+'%');touch()});
+const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
+slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('tones-lvl',x=>{tonesLvl=x;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05)});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
+$('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);paintOut();touch()});
+$('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;paintOut();touch()});
+$('rev').addEventListener('change',ev=>{rev=ev.target.checked;if(ctx)wet.gain.setTargetAtTime(rev?.6:0,ctx.currentTime,.15);touch()});
+$('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.15);paintOut();touch()});
+const tslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
+const twhole=(id,fn)=>$(id).addEventListener('input',ev=>{fn(Math.round(+ev.target.value));paintCtl();touch();texSend()});
+twhole('grid',x=>{tG=clamp(x,0,GR.length-1)});twhole('hits',x=>{tK=clamp(x,0,tN)});twhole('steps',x=>{tN=clamp(x,1,32);tK=Math.min(tK,tN);tRot=Math.min(tRot,tN-1)});twhole('phase',x=>{tRot=clamp(x,0,tN-1)});
+twhole('swing',x=>{tSwing=clamp(x,50,75)});$('chance').addEventListener('input',ev=>{tChance=ev.target.value/1000;paintCtl();touch();texSend()});tslide('size',x=>{tSize=x});tslide('variety',x=>{tVar=x});tslide('wetk',x=>{tWet=x});tslide('t-lvl',x=>{tLvl=x});
+$('t-on').addEventListener('change',ev=>{tOn=ev.target.checked;paintOut();touch();texSend()});
+$('power').addEventListener('click',()=>{if(playing&&ctx&&ctx.state!=='running'){start();return}playing?stop():start()});
+$('space').addEventListener('click',()=>{space=!space;headSet();paintCtl();touch()});
+$('face').addEventListener('click',()=>{face=!face;paintCtl();touch()});
+$('clear').addEventListener('click',()=>{for(const d of dots.slice())removeDot(d);touch();paintList()});
+
+/* ---------- recording: what you hear, as it happens ---------- */
+const A_TYPES=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'],V_TYPES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+const inClaude=!!(window.claude&&window.claude.use);
+let recDest=null,mrec=null,chunks=[],recT=0,recTick=0,takes=[],takeN=0,recVid=false,dl=null,recMsg='';
+const pick=l=>{for(const t of l){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return''};
+const canVid=()=>!!(window.MediaRecorder&&pad.captureStream);
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),p2=n=>String(n).padStart(2,'0');
+function paintRec(){const on=!!mrec,b=$('rec');setT(b,on?'End take':'Record');b.setAttribute('aria-pressed',on);setT($('rec-s'),on?'Recording '+mmss((performance.now()-recT)/1000):recMsg)}
+function recStart(){
+  if(!window.MediaRecorder){recMsg='This browser cannot record.';paintRec();return}
+  if(!playing)start();if(!ctx)return;
+  if(!recDest){recDest=ctx.createMediaStreamDestination();lim.connect(recDest)}
+  let stream=recDest.stream,type=pick(A_TYPES),vt=null;
+  if(recVid&&canVid()){try{vt=pad.captureStream(30).getVideoTracks();stream=new MediaStream([...vt,...recDest.stream.getAudioTracks()]);type=pick(V_TYPES)}catch(e){vt=null;stream=recDest.stream;type=pick(A_TYPES)}}
+  let r;try{r=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream)}catch(e){try{r=new MediaRecorder(stream)}catch(e2){recMsg='Recording did not start here.';paintRec();return}}
+  chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{clearInterval(recTick);const mt=r.mimeType||type||'audio/webm',blob=new Blob(chunks,{type:mt}),dur=(performance.now()-recT)/1000;chunks=[];mrec=null;if(vt)for(const t of vt)try{t.stop()}catch(e){}
+    if(blob.size){takeN++;takes.unshift({n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,isV:/^video/.test(mt),when:new Date(),msg:''});recMsg='Take '+takeN+' is in the list at the bottom.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
+  r.onerror=()=>{recMsg='Recording stopped with an error.';try{r.stop()}catch(e){}};
+  mrec=r;recT=performance.now();try{r.start(1000)}catch(e){mrec=null;recMsg='Recording did not start here.';paintRec();return}
+  recTick=setInterval(paintRec,500);paintRec();
+}
+function recStop(){if(mrec&&mrec.state!=='inactive')try{mrec.stop()}catch(e){}}
+function takeName(t){const d=t.when,mp4=/mp4/.test(t.mt),ext=t.isV?(mp4?'mp4':'webm'):(mp4?(inClaude?'mp4':'m4a'):'webm');return'drift-origin-take-'+t.n+'-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.'+ext}
+const takeFile=t=>new File([t.blob],takeName(t),{type:t.mt.split(';')[0]});
+function canShare(t){try{return!!(navigator.canShare&&navigator.canShare({files:[takeFile(t)]}))}catch(e){return false}}
+function saveTake(t,say){
+  if(inClaude){if(!dl){say('Takes cannot be saved from this view.');return}
+    dl.save({filename:takeName(t),data:t.blob}).then(()=>say('Saved.'),e=>{const c=e&&e.code;say(c==='declined'?'Not saved.':c==='rate_limited'?'Too many saves at once. Wait a moment and try again.':c==='host_unavailable'?'This app cannot save files. Open the page in a browser to save.':'Could not save here'+(e&&e.message?': '+e.message:'.'))});return}
+  const a=document.createElement('a');a.href=t.url;a.download=takeName(t);document.body.appendChild(a);a.click();a.remove();say('Sent to your downloads as '+takeName(t)+'.')}
+function shareTake(t,say){try{navigator.share({files:[takeFile(t)],title:'Drift origin take '+t.n}).catch(e=>{if(e&&e.name!=='AbortError')say('Sharing did not work here.')})}catch(e){say('Sharing did not work here.')}}
+function paintTakes(){
+  const ul=$('takes');ul.textContent='';
+  for(const t of takes){const li=document.createElement('li'),h=document.createElement('div'),m=document.createElement(t.isV?'video':'audio'),a=document.createElement('div'),msg=document.createElement('p'),say=x=>{t.msg=x;msg.textContent=x};
+    h.className='tk-t';h.textContent='Take '+t.n+'  '+mmss(t.dur)+'  '+(t.blob.size/1048576).toFixed(2)+' MB  '+takeName(t).split('.').pop()+(t.isV?'  with picture':'');
+    m.controls=true;m.preload='metadata';m.src=t.url;if(t.isV)m.setAttribute('playsinline','');a.className='acts';msg.className='dim';msg.textContent=t.msg;
+    const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);a.appendChild(b)};
+    if(!inClaude||dl)btn('Save',()=>saveTake(t,say));if(!inClaude&&canShare(t))btn('Share',()=>shareTake(t,say));
+    btn('Remove',()=>{URL.revokeObjectURL(t.url);takes.splice(takes.indexOf(t),1);paintTakes()});li.append(h,m,a,msg);ul.appendChild(li)}
+  if(inClaude&&!dl&&takes.length){const li=document.createElement('li');li.className='dim';li.textContent='Takes cannot be saved from this view. The standalone page can save them.';ul.appendChild(li)}
+}
+$('rec').addEventListener('click',()=>{mrec?recStop():recStart()});
+$('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
+
+/* ---------- saving and reloads ---------- */
+const KEY='driftorigin.v1';
+const snap=()=>({v:3,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tWet,tLvl,ox,oy,hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
+let booted=false;
+function boot(data){
+  if(booted)return;booted=true;let s=data&&data.v===3?data:null;
+  if(!s){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===3)s=x}catch(e){}}
+  if(!s){try{const x=JSON.parse(localStorage.getItem('drifttextures.v2')||'null');if(x&&x.v===2)s=x}catch(e){}}   /* a first visit starts from where Drift textures was left, where that page shares this site */
+  if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
+    vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
+    if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss!==false;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
+    kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
+    space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
+    {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;tOn=s.tOn!==false;tG=int('tG',0,GR.length-1,tG);tN=int('tN',1,32,tN);tK=int('tK',0,tN,Math.min(tK,tN));tRot=int('tRot',0,tN-1,Math.min(tRot,tN-1));
+      tSwing=int('tSwing',50,75,tSwing);tChance=typeof s.tChance==='number'?clamp(s.tChance,0,1):s.tChance===true?1:s.tChance===false?0:typeof s.tLoose==='number'?clamp(s.tLoose,0,1):tChance;   /* older saves: a looseness from 0 to 1, then an on-off switch */
+      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tWet=num('tWet',0,1,typeof s.tRing==='number'?clamp(s.tRing,0,1):tWet);ox=Number.isInteger(s.ox)?clamp(s.ox,0,NC-1):0;oy=Number.isInteger(s.oy)?clamp(s.oy,0,NR-1):0;tLvl=num('tLvl',0,1,tLvl)}
+    if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
+  const src=s&&Array.isArray(s.dots)?s.dots.slice(0,MAXD):[{c:0,r:3},{c:4,r:2},{c:2,r:5}];
+  for(const o of src)dots.push(mkDot(o.c,o.r,o.vol));
+  paints.push(chips('divs',DIVS,x=>String(x),()=>div,i=>{div=i}),chips('kocts',[1,2,3,4],x=>String(x),()=>kOct-1,i=>{kOct=i+1}),chips('khpbs',HPB,x=>x[2],()=>kHpb,i=>{kHpb=i}),
+    chips('waves',WAVES,x=>x[1],()=>WAVES.findIndex(w=>w[0]===wave),i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}),
+    chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
+    chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
+    chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
+  for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{tG=v.g;tK=v.k;tN=v.n;tRot=v.rot;tChance=v.chance;tSize=v.size;tVar=v.variety;tWet=v.wet;paintCtl();touch();texSend()});$('pres').appendChild(b)}
+  colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
+  if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
+  let last=performance.now();
+  setInterval(()=>{const now=performance.now(),dt=Math.min(1.5,(now-last)/1000);last=now;tick(dt)},30);
+  setInterval(paintList,250);setInterval(()=>{colors();save()},2500);requestAnimationFrame(draw);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(playing&&ctx&&ctx.state!=='running'){try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}paintPower()}});
+window.addEventListener('pagehide',()=>{dirty=true;save()});
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>snap())}catch(e){}
+if(hot&&hot.ready){try{hot.ready(d=>boot(d||{}))}catch(e){boot({})}setTimeout(()=>boot({}),1500)}
+else boot((hot&&hot.data)||{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

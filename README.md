@@ -44,6 +44,17 @@ Everything in Drift + drums, plus one stream of short hits locked to the kick, i
 
 It installs to a home screen the same way, from `/drift-textures/`.
 
+## Drift origin
+
+Drift textures with two changes, in `drift-origin/`.
+
+- The origin of the square can be dragged to any crossing of its grid. Right of it the pitch ratios run 1/1, 6/5 ... as before. Left of it they turn upside down: 5/6, 4/5 ... down to 1/3. Above it the swells peak on the kick. Below it the same swells run in opposite phase.
+- Tones keep their place on the square when the origin moves, so dragging the origin changes every tone at once. A tap on the origin places or removes a tone there.
+- The stream is made of slaps and drips. A slap is noise shaped by the hand, with second contacts a few milliseconds on and a low thud from what it lands on. A drip is an air bubble sounding in water, after van den Doel's model of liquid sounds: Minnaert pitch for its radius, a damped ring, and a pitch that climbs.
+- Wet runs from a dry slap to a drip, with slaps that splash in between. Size runs from a fingertip or a fine droplet to a flat hand or a fat drop.
+
+It installs to a home screen the same way, from `/drift-origin/`.
+
 ### Putting it on a phone
 
 The page has to be served from a web address. GitHub Pages does that from this repository if the repository is public, or if the account has GitHub Pro. A Pages site is public on the internet even when its repository is private.
