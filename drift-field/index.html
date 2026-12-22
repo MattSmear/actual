@@ -96,7 +96,7 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 <p class="dim" id="tl-none" hidden>No tones. Touch the square.</p>
 <div class="acts"><button id="clear" type="button">Take all tones away</button></div>
 <p class="sub" id="tk-l">Takes</p>
-<p class="dim">Record captures what you hear as you play, changes and all. Takes stay only until this page is closed or reloaded, so save the ones you want.<span id="ios-note" hidden> On an iPhone or iPad, Save opens the share sheet: choose Save to Files there.</span></p>
+<p class="dim">Record captures what you hear as you play, changes and all. <span id="keep-note">Takes stay only until this page is closed or reloaded, so save the ones you want.</span><span id="ios-note" hidden> On an iPhone or iPad, Save opens the share sheet: choose Save to Files there.</span></p>
 <ul id="takes" aria-labelledby="tk-l"></ul>
 <div class="sp"><button id="recvid" type="button" aria-pressed="false" hidden>Record the square too: off</button></div>
 
@@ -280,7 +280,7 @@ function recStart(){
   let r;try{r=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream)}catch(e){try{r=new MediaRecorder(stream)}catch(e2){recMsg='Recording did not start here.';paintRec();return}}
   chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   r.onstop=()=>{clearInterval(recTick);const mt=r.mimeType||type||'audio/webm',blob=new Blob(chunks,{type:mt}),dur=(performance.now()-recT)/1000;chunks=[];mrec=null;if(vt)for(const t of vt)try{t.stop()}catch(e){}
-    if(blob.size){takeN++;takes.unshift({n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,isV:/^video/.test(mt),when:new Date(),msg:''});recMsg='Take '+takeN+' is in the list at the bottom.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
+    if(blob.size){takeN++;{const when=new Date();takes.unshift({id:when.getTime()+'-'+takeN,n:takeN,blob,url:URL.createObjectURL(blob),dur,mt,isV:/^video/.test(mt),when,msg:''});keepTake(takes[0])}recMsg='Take '+takeN+' is in the list at the bottom.'}else recMsg='Nothing was captured.';paintRec();paintTakes()};
   r.onerror=()=>{recMsg='Recording stopped with an error.';try{r.stop()}catch(e){}};
   mrec=r;recT=performance.now();try{r.start(1000)}catch(e){mrec=null;recMsg='Recording did not start here.';paintRec();return}
   recTick=setInterval(paintRec,500);paintRec();
@@ -298,6 +298,22 @@ function saveTake(t,say){
     try{navigator.share({files:[takeFile(t)]}).then(()=>say('Saved or sent.'),e=>{if(e&&e.name==='AbortError')say('Not saved yet. The take is still here.');else link()})}catch(e){link()}return}
   link()}
 function shareTake(t,say){try{navigator.share({files:[takeFile(t)],title:'Drift field take '+t.n}).catch(e=>{if(e&&e.name!=='AbortError')say('Sharing did not work here.')})}catch(e){say('Sharing did not work here.')}}
+/* takes are kept in this browser's own storage, as plain bytes, so a reload or a closed page does not lose them. Not inside Claude, where storage is not made for files */
+let takeDb=null;
+function openTakes(){return new Promise(res=>{if(inClaude||!window.indexedDB){res(false);return}
+  try{const q=indexedDB.open('drift-field-takes',1);q.onupgradeneeded=()=>{q.result.createObjectStore('takes',{keyPath:'id'})};q.onsuccess=()=>{takeDb=q.result;res(true)};q.onerror=q.onblocked=()=>res(false)}catch(e){res(false)}})}
+async function keepTake(t){if(!takeDb)return;
+  try{const buf=await new Response(t.blob).arrayBuffer();
+    await new Promise((ok,no)=>{const x=takeDb.transaction('takes','readwrite');x.objectStore('takes').put({id:t.id,n:t.n,buf,mt:t.mt,dur:t.dur,isV:t.isV,when:t.when.getTime()});x.oncomplete=()=>ok();x.onerror=x.onabort=()=>no(x.error)});
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}}
+  catch(e){t.msg='This take could not be kept across a reload. Save it now.';paintTakes()}}
+function dropTake(t){if(!takeDb||!t.id)return;try{takeDb.transaction('takes','readwrite').objectStore('takes').delete(t.id)}catch(e){}}
+async function loadTakes(){if(!(await openTakes()))return;
+  {const n=document.getElementById('keep-note');if(n)n.textContent='Takes are kept on this device, in this browser, until you remove them, so a reload does not lose them. Save the ones you want for good: a browser can clear what it keeps.'}
+  try{const rows=await new Promise((ok,no)=>{const q=takeDb.transaction('takes','readonly').objectStore('takes').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)});
+    for(const r of rows){if(!r||!r.buf||takes.some(t=>t.id===r.id))continue;const blob=new Blob([r.buf],{type:r.mt});
+      takes.push({id:r.id,n:r.n,blob,url:URL.createObjectURL(blob),dur:r.dur,mt:r.mt,isV:!!r.isV,when:new Date(r.when),msg:''});takeN=Math.max(takeN,r.n|0)}
+    takes.sort((a,b)=>b.when-a.when);paintTakes()}catch(e){}}
 function paintTakes(){
   const ul=$('takes');ul.textContent='';
   for(const t of takes){const li=document.createElement('li'),h=document.createElement('div'),m=document.createElement(t.isV?'video':'audio'),a=document.createElement('div'),msg=document.createElement('p'),say=x=>{t.msg=x;msg.textContent=x};
@@ -305,7 +321,8 @@ function paintTakes(){
     m.controls=true;m.preload='metadata';m.src=t.url;if(t.isV)m.setAttribute('playsinline','');a.className='acts';msg.className='dim';msg.textContent=t.msg;
     const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);a.appendChild(b)};
     if(!inClaude||dl)btn('Save',()=>saveTake(t,say));if(!inClaude&&!iOS&&canShare(t))btn('Share',()=>shareTake(t,say));
-    btn('Remove',()=>{URL.revokeObjectURL(t.url);takes.splice(takes.indexOf(t),1);paintTakes()});li.append(h,m,a,msg);ul.appendChild(li)}
+    {const b=document.createElement('button');b.type='button';b.textContent='Remove';let armed=0;b.addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected)b.textContent='Remove'},4000);return}
+      URL.revokeObjectURL(t.url);dropTake(t);takes.splice(takes.indexOf(t),1);paintTakes()});a.appendChild(b)}li.append(h,m,a,msg);ul.appendChild(li)}
   if(inClaude&&!dl&&takes.length){const li=document.createElement('li');li.className='dim';li.textContent='Takes cannot be saved from this view. The standalone app can save them.';ul.appendChild(li)}
 }
 $('rec').addEventListener('click',()=>{mrec?recStop():recStart()});
@@ -328,6 +345,7 @@ function boot(data){
   FMR.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=r[1];b.addEventListener('click',()=>{fmr=i;paintCtl();touch()});$('fmrs').appendChild(b)});
   for(const w of WAVES){const b=document.createElement('button');b.type='button';b.dataset.w=w[0];b.textContent=w[1];b.addEventListener('click',()=>{wave=w[0];for(const d of dots){d.mx=0;if(d.a){setWave(d.a);setWave(d.b)}}paintCtl();touch()});$('waves').appendChild(b)}
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();
+  loadTakes();
   if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
   let last=performance.now();
   setInterval(()=>{const now=performance.now(),dt=Math.min(1.5,(now-last)/1000);last=now;tick(dt)},30);
