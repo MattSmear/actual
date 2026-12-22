@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <style>
-:root{/* plan: the same plain page as Drift field. Times for words, mono for numbers, link blue for anything that sounds. One square to touch, then short groups of controls, nothing hidden. */
+:root{/* plan: the same plain page as Drift field. Times for words, mono for numbers, link blue for anything that sounds. One square to touch that stays on screen, and a bar of buttons that open the controls, one window at a time. */
 --paper:#fff;--ink:#111;--dim:#595959;--rule:#c4c4c4;--free:#0000ee;
 --serif:"Times New Roman",Times,serif;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121212;--ink:#ececec;--dim:#a6a6a6;--rule:#444;--free:#8fb0ff;color-scheme:dark}}
@@ -25,7 +25,7 @@ h1,h2,p,ul{margin:0}
 button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:7px 11px;min-height:40px;touch-action:manipulation;cursor:pointer}
 button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--free);outline-offset:2px}
-.wrap{max-width:30rem;margin:0 auto;padding:0 16px 48px}
+.wrap{max-width:30rem;margin:0 auto;padding:0 16px 10px}
 .dim{color:var(--dim);font-size:15px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 <main class="wrap">
 
 <style>
-h1{font-size:30px;line-height:1.1;margin-top:18px}
+h1{font-size:26px;line-height:1.1;margin-top:12px}
 .lede{margin-top:6px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 #power{font-weight:bold;font-size:19px;white-space:nowrap;border-width:2px;padding:10px 16px}
@@ -47,27 +47,14 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 #pad{display:block;width:100%;aspect-ratio:1;margin-top:6px;border:1px solid var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <h1>Drift origin</h1>
-<p class="lede">A steady thump, tones that swell in ratio with it, and a stream of slaps and drips on a Euclidean rhythm. Touch the square to place a tone. Drag the small square to move the origin.</p>
+<p class="lede">Touch the square to place a tone. Drag the small square to move the origin.</p>
 <div class="top">
   <button id="power" type="button" aria-pressed="false">Start sound</button>
   <button id="rec" type="button" aria-pressed="false">Record</button>
   <span class="dim" id="rec-s" aria-live="polite"></span>
 </div>
-<div class="mix" role="group" aria-label="Levels">
-  <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
-  <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
-  <label for="k-lvl">Kick</label><input id="k-lvl" type="range" min="0" max="1000" step="1"><output id="k-lvl-o" for="k-lvl"></output>
-  <label for="t-lvl">Textures</label><input id="t-lvl" type="range" min="0" max="1000" step="1"><output id="t-lvl-o" for="t-lvl"></output>
-  <label for="hiss-lvl">Hiss</label><input id="hiss-lvl" type="range" min="0" max="1000" step="1"><output id="hiss-lvl-o" for="hiss-lvl"></output>
-</div>
 <p id="beatline"></p>
 <canvas id="pad" tabindex="0" role="img" aria-label="Touch pad. Columns are pitch ratios of the base, rows are swells per beat."></canvas>
-<p class="dim">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
-<div class="ctls">
-  <div><span id="org-l">Origin</span><div class="chips" id="orgs" role="group" aria-labelledby="org-l"></div><p class="dim" id="org-hint"></p></div>
-  <div><span id="orgn-l">One trip of the origin every</span><div class="chips" id="orgns" role="group" aria-labelledby="orgn-l"></div><p class="dim">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
-</div>
-
 <style>
 .ctls{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .ctl{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
@@ -81,71 +68,11 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-right:22px}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--free)}
 </style>
-<div class="sp"><button id="space" type="button" aria-pressed="false">Space off</button></div>
-<p class="dim" style="margin-top:6px">With space on, the square is also a room four metres across, seen from above. Each tone sounds from where its dot is. The thump stays in the middle.</p>
-<div id="headctl" class="ctls" hidden>
-  <div><span id="head-l">Head</span><div class="chips" id="heads" role="group" aria-labelledby="head-l"></div><p class="dim" id="head-hint"></p></div>
-  <div><span id="headn-l">One trip every</span><div class="chips" id="headns" role="group" aria-labelledby="headn-l"></div><p class="dim">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
-  <div><div class="chips"><button id="face" type="button" aria-pressed="false">Face the way it travels</button></div><p class="dim">Drag the small knob in front of the head to turn it.</p></div>
-</div>
-
-<p class="sub">Beat</p>
-<div class="ctls">
-  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
-  <div><div class="row"><span id="div-l">Beat is the base divided by</span><output id="div-o"></output></div><div class="chips" id="divs" role="group" aria-labelledby="div-l"></div></div>
-</div>
-
-<p class="sub">Drums</p>
-<div class="ctls">
-  <div><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label></div>
-  <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
-  <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
-</div>
-
 <style>
 #ring{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:6px auto 0}
 #patline,#texline{font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere}
 #patline{text-align:center}
 </style>
-<p class="sub">Textures</p>
-<p class="dim">One stream of slaps and drips, locked to the kick: rain, a sizzle, a break slapped out by hand, and what lies between.</p>
-<div><label class="chk"><input type="checkbox" id="t-on" checked> Textures</label></div>
-<div><span id="pre-l">Start from</span><div class="chips" id="pres" role="group" aria-labelledby="pre-l"></div></div>
-<canvas id="ring" role="img" aria-label="The pattern, drawn as a ring of steps."></canvas>
-<p id="patline"></p>
-<p id="texline"></p>
-<p class="dim">The ring is the whole pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks. In the lines above it, X is a large hit, x a middle one, o a small one, and a point is a rest.</p>
-<div class="ctls">
-  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Wet up, a tone in tune with the base.</p></div>
-  <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
-  <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim">How many steps before the pattern repeats.</p></div>
-  <div><div class="row"><span id="len-l">Length, in kicks</span><output id="len-o"></output></div><div class="chips" id="lens" role="group" aria-labelledby="len-l"></div><p class="dim">How long the stream runs before it repeats: 1, 2, 4 or 8 turns of the pattern.</p></div>
-  <div id="formbox" hidden><span id="form-l">How the turns differ</span><div class="chips" id="forms" role="group" aria-labelledby="form-l"></div><p class="dim" id="form-hint"></p><div class="sp" id="rerollbox" hidden><button type="button" id="reroll">Pick again</button></div></div>
-  <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim">Which step the pattern starts on. It turns the ring against the kick.</p></div>
-  <div class="ctl"><label for="swing">Swing</label><output id="swing-o" for="swing"></output><input type="range" id="swing" min="50" max="75" step="1"><p class="dim">As on an MPC: every second step plays late. 50% is straight, 66% is a triplet feel, 75% is the limit. It needs an even number of steps a kick.</p></div>
-  <div class="ctl"><label for="chance">Chance</label><output id="chance-o" for="chance"></output><input type="range" id="chance" min="0" max="1000" step="1"><p class="dim">At 0% every hit sits on its step. At 100% hits fall at random, as many a second as the pattern would give. In between, some of each. Rain and Sizzle sit at 100%.</p></div>
-  <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim">Small is a fingertip or a fine droplet. Large is a flat hand on something hollow, or a fat drop.</p></div>
-  <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim">How unlike each other the hits are. On the pattern it sorts them into large, middle and small. Hits that fall by chance get many small and a few large.</p></div>
-  <div class="ctl"><label for="wetk">Wet</label><output id="wetk-o" for="wetk"></output><input type="range" id="wetk" min="0" max="1000" step="1"><p class="dim">Dry at one end: a slap, the smack of a hand and the thud of what it lands on. Wet at the other: a drip, an air bubble sounding in water, its pitch climbing. In between, slaps that splash. Bubbles and thuds are tuned to the base, its fifth and their octaves.</p></div>
-</div>
-
-<p class="sub">Tones</p>
-<div class="ctls">
-  <div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div></div>
-  <div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>
-  <div class="ctl"><label for="wander">Wander</label><output id="wander-o" for="wander"></output><input type="range" id="wander" min="0" max="1000" step="1"><p class="dim">Lets each tone's swell run a little fast or slow, so it slides against the kick. The kick never drifts.</p></div>
-  <div><span id="reset-l">Put the swells back on the kick every</span><div class="chips" id="resets" role="group" aria-labelledby="reset-l"></div><p class="dim">Beats between phase resets.</p></div>
-</div>
-
-<p class="sub">FM</p>
-<div class="ctls">
-  <div class="ctl"><label for="fm">Colour</label><output id="fm-o" for="fm"></output><input type="range" id="fm" min="0" max="1000" step="1"><div class="chips" id="fmrs" role="group" aria-label="Colour speed, times the pitch of the tone"></div><p class="dim">A second oscillator shakes each tone's pitch fast enough to change its colour. Speed is a multiple of the tone's pitch.</p></div>
-  <div class="ctl"><label for="wob">Wobble</label><output id="wob-o" for="wob"></output><input type="range" id="wob" min="0" max="1000" step="1"><div class="chips" id="wobrs" role="group" aria-label="Wobble speed, per beat"></div><p class="dim">A slow pitch wobble locked to the kick. Speed is wobbles per beat.</p></div>
-</div>
-
-<p class="sub">Mix</p>
-<div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk"><input type="checkbox" id="hiss" checked> Hiss</label></div>
-
 <style>
 #tl{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--rule)}
 #tl li{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:6px 0 2px}
@@ -160,17 +87,124 @@ h1{font-size:30px;line-height:1.1;margin-top:18px}
 #takes .acts{margin-top:0}
 .tk-t{font:14px var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap}
 </style>
+<style>
+/* the controls: one window per aspect, opened and closed from a bar that stays at the bottom of the screen, so the square never has to scroll away */
+body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--ink)}
+#bar button{flex:1 1 auto;font-size:14px;padding:6px 5px;min-height:40px;max-width:6.5rem}
+#wins{position:fixed;left:0;right:0;bottom:calc(var(--barh,52px));z-index:19;pointer-events:none}
+.win{pointer-events:auto;box-sizing:border-box;max-width:30rem;margin:0 auto;background:var(--paper);border-top:2px solid var(--ink);max-height:46vh;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 18px}
+.win-h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);font-weight:bold;padding:6px 0;border-bottom:1px solid var(--rule)}
+.win-h span{flex:1}.win-x,.win-q{font-weight:normal;font-size:15px;min-height:36px;padding:4px 10px}.win-q{min-width:36px}
+#wins:not(.hints) .hint{display:none}
+@media (max-width:379px){#bar button{font-size:13px;padding:6px 3px}}
+.win>.sub:first-of-type{margin-top:14px}
+</style>
+
+</main>
+<div id="wins">
+<section class="win" id="w-levels" hidden aria-label="Levels">
+<div class="win-h"><span>Levels</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="levels">Close</button></div>
+<div class="mix" role="group" aria-label="Levels">
+  <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
+  <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
+  <label for="k-lvl">Kick</label><input id="k-lvl" type="range" min="0" max="1000" step="1"><output id="k-lvl-o" for="k-lvl"></output>
+  <label for="t-lvl">Textures</label><input id="t-lvl" type="range" min="0" max="1000" step="1"><output id="t-lvl-o" for="t-lvl"></output>
+  <label for="hiss-lvl">Hiss</label><input id="hiss-lvl" type="range" min="0" max="1000" step="1"><output id="hiss-lvl-o" for="hiss-lvl"></output>
+</div>
+<div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk"><input type="checkbox" id="hiss" checked> Hiss</label></div>
+
+</section>
+<section class="win" id="w-beat" hidden aria-label="Beat">
+<div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
+<div class="ctls">
+  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim hint">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
+  <div><div class="row"><span id="div-l">Beat is the base divided by</span><output id="div-o"></output></div><div class="chips" id="divs" role="group" aria-labelledby="div-l"></div></div>
+</div>
+
+<p class="sub">Kick</p>
+<div class="ctls">
+  <div><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label></div>
+  <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
+  <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
+</div>
+
+</section>
+<section class="win" id="w-tones" hidden aria-label="Tones">
+<div class="win-h"><span>Tones</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>
+<p class="dim hint">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
+<div class="ctls">
+  <div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div></div>
+  <div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>
+  <div class="ctl"><label for="wander">Wander</label><output id="wander-o" for="wander"></output><input type="range" id="wander" min="0" max="1000" step="1"><p class="dim hint">Lets each tone's swell run a little fast or slow, so it slides against the kick. The kick never drifts.</p></div>
+  <div><span id="reset-l">Put the swells back on the kick every</span><div class="chips" id="resets" role="group" aria-labelledby="reset-l"></div><p class="dim hint">Beats between phase resets.</p></div>
+</div>
+
+<p class="sub">FM</p>
+<div class="ctls">
+  <div class="ctl"><label for="fm">Colour</label><output id="fm-o" for="fm"></output><input type="range" id="fm" min="0" max="1000" step="1"><div class="chips" id="fmrs" role="group" aria-label="Colour speed, times the pitch of the tone"></div><p class="dim hint">A second oscillator shakes each tone's pitch fast enough to change its colour. Speed is a multiple of the tone's pitch.</p></div>
+  <div class="ctl"><label for="wob">Wobble</label><output id="wob-o" for="wob"></output><input type="range" id="wob" min="0" max="1000" step="1"><div class="chips" id="wobrs" role="group" aria-label="Wobble speed, per beat"></div><p class="dim hint">A slow pitch wobble locked to the kick. Speed is wobbles per beat.</p></div>
+</div>
+
 <p class="sub" id="tl-l">Tone volumes</p>
 <ul id="tl" aria-labelledby="tl-l"></ul>
 <p class="dim" id="tl-none" hidden>No tones. Touch the square.</p>
 <div class="acts"><button id="clear" type="button">Take all tones away</button></div>
-<p class="sub" id="tk-l">Takes</p>
+</section>
+<section class="win" id="w-origin" hidden aria-label="Origin">
+<div class="win-h"><span>Origin</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="origin">Close</button></div>
+<div class="ctls">
+  <div><span id="org-l">Origin</span><div class="chips" id="orgs" role="group" aria-labelledby="org-l"></div><p class="dim hint" id="org-hint"></p></div>
+  <div><span id="orgn-l">One trip of the origin every</span><div class="chips" id="orgns" role="group" aria-labelledby="orgn-l"></div><p class="dim hint">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
+</div>
+
+</section>
+<section class="win" id="w-space" hidden aria-label="Space">
+<div class="win-h"><span>Space</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="space">Close</button></div>
+<div class="sp"><button id="space" type="button" aria-pressed="false">Space off</button></div>
+<p class="dim hint" style="margin-top:6px">With space on, the square is also a room four metres across, seen from above. Each tone sounds from where its dot is. The thump stays in the middle.</p>
+<div id="headctl" class="ctls" hidden>
+  <div><span id="head-l">Head</span><div class="chips" id="heads" role="group" aria-labelledby="head-l"></div><p class="dim hint" id="head-hint"></p></div>
+  <div><span id="headn-l">One trip every</span><div class="chips" id="headns" role="group" aria-labelledby="headn-l"></div><p class="dim hint">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
+  <div><div class="chips"><button id="face" type="button" aria-pressed="false">Face the way it travels</button></div><p class="dim hint">Drag the small knob in front of the head to turn it.</p></div>
+</div>
+
+</section>
+<section class="win" id="w-tex" hidden aria-label="Textures">
+<div class="win-h"><span>Textures</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tex">Close</button></div>
+<p class="dim hint">One stream of slaps and drips, locked to the kick: rain, a sizzle, a break slapped out by hand, and what lies between.</p>
+<div><label class="chk"><input type="checkbox" id="t-on" checked> Textures</label></div>
+<div><span id="pre-l">Start from</span><div class="chips" id="pres" role="group" aria-labelledby="pre-l"></div></div>
+<canvas id="ring" role="img" aria-label="The pattern, drawn as a ring of steps."></canvas>
+<p id="patline"></p>
+<p id="texline"></p>
+<p class="dim hint">The ring is the whole pattern, starting at the top. Filled dots are hits: large is low, small is high. The marks outside the ring are the kicks. In the lines above it, X is a large hit, x a middle one, o a small one, and a point is a rest.</p>
+<div class="ctls">
+  <div class="ctl"><label for="grid">Grid</label><output id="grid-o" for="grid"></output><input type="range" id="grid" min="0" max="17" step="1"><p class="dim hint">How finely one kick interval is cut into steps. Past about 32 steps a kick, a strict pattern stops being a rhythm and becomes a buzz, or with Wet up, a tone in tune with the base.</p></div>
+  <div class="ctl"><label for="hits">Hits</label><output id="hits-o" for="hits"></output><input type="range" id="hits" min="0" max="16" step="1"><p class="dim hint">How many steps of the pattern sound. They are spread as evenly as the steps allow.</p></div>
+  <div class="ctl"><label for="steps">Steps</label><output id="steps-o" for="steps"></output><input type="range" id="steps" min="1" max="32" step="1"><p class="dim hint">How many steps before the pattern repeats.</p></div>
+  <div><div class="row"><span id="len-l">Length, in kicks</span><output id="len-o"></output></div><div class="chips" id="lens" role="group" aria-labelledby="len-l"></div><p class="dim hint">How long the stream runs before it repeats: 1, 2, 4 or 8 turns of the pattern.</p></div>
+  <div id="formbox" hidden><span id="form-l">How the turns differ</span><div class="chips" id="forms" role="group" aria-labelledby="form-l"></div><p class="dim hint" id="form-hint"></p><div class="sp" id="rerollbox" hidden><button type="button" id="reroll">Pick again</button></div></div>
+  <div class="ctl"><label for="phase">Phase</label><output id="phase-o" for="phase"></output><input type="range" id="phase" min="0" max="15" step="1"><p class="dim hint">Which step the pattern starts on. It turns the ring against the kick.</p></div>
+  <div class="ctl"><label for="swing">Swing</label><output id="swing-o" for="swing"></output><input type="range" id="swing" min="50" max="75" step="1"><p class="dim hint">As on an MPC: every second step plays late. 50% is straight, 66% is a triplet feel, 75% is the limit. It needs an even number of steps a kick.</p></div>
+  <div class="ctl"><label for="chance">Chance</label><output id="chance-o" for="chance"></output><input type="range" id="chance" min="0" max="1000" step="1"><p class="dim hint">At 0% every hit sits on its step. At 100% hits fall at random, as many a second as the pattern would give. In between, some of each. Rain and Sizzle sit at 100%.</p></div>
+  <div class="ctl"><label for="size">Size</label><output id="size-o" for="size"></output><input type="range" id="size" min="0" max="1000" step="1"><p class="dim hint">Small is a fingertip or a fine droplet. Large is a flat hand on something hollow, or a fat drop.</p></div>
+  <div class="ctl"><label for="variety">Variety</label><output id="variety-o" for="variety"></output><input type="range" id="variety" min="0" max="1000" step="1"><p class="dim hint">How unlike each other the hits are. On the pattern it sorts them into large, middle and small. Hits that fall by chance get many small and a few large.</p></div>
+  <div class="ctl"><label for="wetk">Wet</label><output id="wetk-o" for="wetk"></output><input type="range" id="wetk" min="0" max="1000" step="1"><p class="dim hint">Dry at one end: a slap, the smack of a hand and the thud of what it lands on. Wet at the other: a drip, an air bubble sounding in water, its pitch climbing. In between, slaps that splash. Bubbles and thuds are tuned to the base, its fifth and their octaves.</p></div>
+</div>
+
+</section>
+<section class="win" id="w-takes" hidden aria-label="Takes">
+<div class="win-h"><span id="tk-l">Takes</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="takes">Close</button></div>
 <p class="dim">Record captures what you hear as you play, changes and all. <span id="keep-note">Takes stay only until this page is closed or reloaded, so save the ones you want.</span><span id="ios-note" hidden> On an iPhone or iPad, Save opens the share sheet: choose Save to Files there.</span></p>
 <ul id="takes" aria-labelledby="tk-l"></ul>
 <div class="sp"><button id="recvid" type="button" aria-pressed="false" hidden>Record the square too: off</button></div>
 <p class="dim" id="engine" style="margin-top:22px"></p>
 
-</main>
+</section>
+</div>
+<nav id="bar" aria-label="Controls"><button type="button" id="b-levels" data-win="levels" aria-pressed="false" aria-controls="w-levels">Levels</button><button type="button" id="b-beat" data-win="beat" aria-pressed="false" aria-controls="w-beat">Beat</button><button type="button" id="b-tones" data-win="tones" aria-pressed="false" aria-controls="w-tones">Tones</button><button type="button" id="b-origin" data-win="origin" aria-pressed="false" aria-controls="w-origin">Origin</button><button type="button" id="b-space" data-win="space" aria-pressed="false" aria-controls="w-space">Space</button><button type="button" id="b-tex" data-win="tex" aria-pressed="false" aria-controls="w-tex">Textures</button><button type="button" id="b-takes" data-win="takes" aria-pressed="false" aria-controls="w-takes">Takes</button></nav>
+
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -683,6 +717,10 @@ function paintEngine(){const pg='on the page thread, because the audio thread wi
 /* ask, before any sound, whether the audio thread will take the code */
 (async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
   await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
+/* each aspect's controls live in a window; a button in the bottom bar opens and closes it, one at a time */
+const WINS=['levels','beat','tones','origin','space','tex','takes'];let winOpen='',hints=false;
+function paintWins(){for(const id of WINS){const on=winOpen===id;$('w-'+id).hidden=!on;$('b-'+id).setAttribute('aria-pressed',on)}$('wins').classList.toggle('hints',hints);for(const q of document.querySelectorAll('.win-q'))q.setAttribute('aria-pressed',hints);document.documentElement.style.setProperty('--barh',$('bar').offsetHeight+'px')}
+function setWin(id){winOpen=id;paintWins();if(id)$('w-'+id).scrollTop=0;touch()}
 function paintCtl(){
   texCtl();  $('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('k-lvl').value=Math.round(kLvl*1000);$('depth').value=Math.round(depth*1000);$('wander').value=Math.round(wander*1000);$('fm').value=Math.round(fm*1000);$('wob').value=Math.round(wob*1000);$('hiss-lvl').value=Math.round(hissLvl*1000);$('vol').value=Math.round(vol*1000);$('tones-lvl').value=Math.round(tonesLvl*1000);
   $('k-on').checked=kOn;$('rev').checked=rev;$('hiss').checked=hiss;for(const p of paints)p();paintOut();
@@ -786,7 +824,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftorigin.v1';
-const snap=()=>({v:3,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tWet,tLvl,tLen,tForm,tSeed,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,tOn,tG,tK,tN,tRot,tSwing,tChance,tSize,tVar,tWet,tLvl,tLen,tForm,tSeed,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -800,7 +838,7 @@ function boot(data){
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;tOn=s.tOn!==false;tG=int('tG',0,GR.length-1,tG);tN=int('tN',1,32,tN);tK=int('tK',0,tN,Math.min(tK,tN));tRot=int('tRot',0,tN-1,Math.min(tRot,tN-1));
       tSwing=int('tSwing',50,75,tSwing);tChance=typeof s.tChance==='number'?clamp(s.tChance,0,1):s.tChance===true?1:s.tChance===false?0:typeof s.tLoose==='number'?clamp(s.tLoose,0,1):tChance;   /* older saves: a looseness from 0 to 1, then an on-off switch */
-      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tWet=num('tWet',0,1,typeof s.tRing==='number'?clamp(s.tRing,0,1):tWet);tLen=int('tLen',0,LENS.length-1,tLen);tForm=int('tForm',0,2,tForm);if(Number.isInteger(s.tSeed)&&s.tSeed>0)tSeed=s.tSeed;
+      tSize=num('tSize',0,1,tSize);tVar=num('tVar',0,1,tVar);tWet=num('tWet',0,1,typeof s.tRing==='number'?clamp(s.tRing,0,1):tWet);tLen=int('tLen',0,LENS.length-1,tLen);if(WINS.includes(s.win))winOpen=s.win;hints=s.hints===true;tForm=int('tForm',0,2,tForm);if(Number.isInteger(s.tSeed)&&s.tSeed>0)tSeed=s.tSeed;
       if(HEADS.some(h=>h[0]===s.orgMode))orgMode=s.orgMode;if(HEADNS.includes(s.orgN))orgN=s.orgN;if(Array.isArray(s.orgPath))orgPath=s.orgPath.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);ox=Number.isInteger(s.ox)?clamp(s.ox,0,NC-1):0;oy=Number.isInteger(s.oy)?clamp(s.oy,0,NR-1):0;tLvl=num('tLvl',0,1,tLvl)}
     if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
   orgSet();
@@ -817,6 +855,9 @@ function boot(data){
   for(const[name,v]of PRE){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{tG=v.g;tK=v.k;tN=v.n;tRot=v.rot;tChance=v.chance;tSize=v.size;tVar=v.variety;tWet=v.wet;paintCtl();touch();texSend()});$('pres').appendChild(b)}
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
   loadTakes();
+  for(const b of document.querySelectorAll('[data-win]'))b.addEventListener('click',()=>setWin(b.classList.contains('win-x')?'':(winOpen===b.dataset.win?'':b.dataset.win)));
+  for(const q of document.querySelectorAll('.win-q'))q.addEventListener('click',()=>{hints=!hints;paintWins();touch()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&winOpen)setWin('')});addEventListener('resize',paintWins);paintWins();
   if(inClaude)try{window.claude.use('downloads').then(x=>{dl=x||null;paintTakes()},()=>{})}catch(e){}
   let last=performance.now();
   setInterval(()=>{const now=performance.now(),dt=Math.min(1.5,(now-last)/1000);last=now;tick(dt)},30);
