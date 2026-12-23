@@ -111,7 +111,7 @@ The square, tones, origin and kick of Drift origin, with a drum beat that is gro
 - The energy of a band is fixed, so only some rhythms can be had whole: one hit, or hits spaced evenly. Any other rhythm leaks onto other steps as quieter hits that were not asked for. The picture shows them as small grey squares.
 - Condense is the share of each band that keeps to its steps. Spread is how long a hit takes to arrive: a click in the middle, falling like a struck skin to the right, rising like a drip to the left. Tuned is how much of the sound sits on the tones' pitches.
 - Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
-- The kept loop can be 1, 2, 4 or 8 bars long. A longer loop starts as the shorter one played again, and each offer changes one bar of it, so the bars grow apart as offers are kept. The small boxes over the picture are the bars of the loop.
+- The loop can be 1, 2, 4 or 8 bars long. The kept bar plays in every bar of it, so an offer that is kept is heard in the next bar and every bar after. The last bar is the turn: the kept bar with a few changes of its own, which follows the kept bar when that changes. A loop of eight has a lesser turn at bar four. A turn gets an offer every other time it comes round. The small boxes over the picture are the bars of the loop, with the turns standing taller.
 - Drone sets how loud the part of the bar that is not hits is, for hits in a quieter bed.
 - Start over goes back to drone with one hit. Start from a plain beat puts a low hit on steps 1 and 9, a mid hit on 5 and 13 and a high hit on the four off-beats, so the three sliders have a kit to work on at once.
 

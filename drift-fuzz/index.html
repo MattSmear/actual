@@ -216,7 +216,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div class="ctl"><label for="cspread">Spread</label><output id="cspread-o" for="cspread"></output><input type="range" id="cspread" min="0" max="1000" step="1"><p class="dim hint">How long a hit takes to arrive. In the middle it is a click. To the right the low bands fall in pitch, as a struck skin does, and the higher bands burst. To the left every band rises, as a drip does.</p></div>
   <div class="ctl"><label for="ctune">Tuned</label><output id="ctune-o" for="ctune"></output><input type="range" id="ctune" min="0" max="1000" step="1"><p class="dim hint">How much of each band sits on the pitches of the tones. At none the bar is plain pink noise. At full, each hit rings the chord on the square.</p></div>
   <div class="ctl"><label for="cdrone">Drone</label><output id="cdrone-o" for="cdrone"></output><input type="range" id="cdrone" min="0" max="1000" step="1"><p class="dim hint">How loud the part of the bar that is not hits is. At full the bar keeps all it has, as drone or as hits. Lower, the hits stand in a quieter bed.</p></div>
-  <div><span id="clen-l">The loop, in bars</span><div class="chips" id="clenc" role="group" aria-labelledby="clen-l"></div><p class="dim hint">A longer loop starts as the shorter one played again. Each offer then changes one bar of it, so the bars grow apart as offers are kept. A shorter loop is the first bars of the longer one. The small boxes over the picture are the bars of the loop.</p></div>
+  <div><span id="clen-l">The loop, in bars</span><div class="chips" id="clenc" role="group" aria-labelledby="clen-l"></div><p class="dim hint">The kept bar plays in every bar of the loop, so an offer you keep is heard in the next bar and every bar after. The last bar of the loop is the turn: the kept bar with a few changes of its own. A loop of eight has a lesser turn at bar four as well. Now and then an offer is for a turn, and the line above the picture says so. The small boxes over the picture are the bars of the loop, with the turns standing taller, and in a turn the changed places are ringed.</p></div>
   <div><span id="cevery-l">An offer every, in bars</span><div class="chips" id="cevery" role="group" aria-labelledby="cevery-l"></div><p class="dim hint">At 2 the kept bar and an offer take turns. At 8 the kept bar plays seven times between offers.</p></div>
   <div><span id="creach-l">Changes in an offer</span><div class="chips" id="creach" role="group" aria-labelledby="creach-l"></div><p class="dim hint">How far an offer is from the kept bar. One change is a small step; four is a leap.</p></div>
 </div>
@@ -351,12 +351,13 @@ let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,w
 let kOn=true,kLvl=.7,kOct=2,kHpb=1;
 /* the bar: for each of eight bands, the steps of sixteen on which it arrives. One bar is kept, and the page offers bars one change away from it */
 const EVERY=[2,4,8],REACH=[1,2,4],LENB=[1,2,4,8],NB=Lib.NB,NS=Lib.NS;
-const freshPat=()=>{const q=[0,0,0,0,0,0,0,0];q[1+Math.floor(Math.random()*7)]=1<<(2*Math.floor(Math.random()*8));return q},rep8=q=>Array.from({length:8},()=>q.slice());
-/* the kept loop: up to eight bars, each with its own pattern. A loop of one bar is that bar played round. The patterns past the loop's length are spare */
-let pOn=true,pLvl=.7,cLoop=rep8(freshPat()),cLen=0,cHist=[],cCond=.85,cSpread=.5,cTune=.6,cDrone=.45,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
+const freshPat=()=>{const q=[0,0,0,0,0,0,0,0];q[1+Math.floor(Math.random()*7)]=1<<(2*Math.floor(Math.random()*8));return q},zeroPat=()=>[0,0,0,0,0,0,0,0],xorPat=(a,b)=>a.map((m,i)=>m^b[i]);
+/* what is kept: one bar, cA, and two turns. A turn is a list of the cells in which a turn bar differs from the kept bar, so a turn follows the kept bar when that changes.
+   The loop is the kept bar played 1, 2, 4 or 8 times, with its last bar the turn, and in a loop of eight a lesser turn at bar four */
+let pOn=true,pLvl=.7,cA=freshPat(),cD=[zeroPat(),zeroPat()],cLen=0,cHist=[],cCond=.85,cSpread=.5,cTune=.6,cDrone=.45,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
 /* what is sounding and what comes next: cur is what the engine is playing; cNext is what it has been sent, or will go on with, for the bar that has not begun;
    cLast is the offer that can still be kept. A table is a bar of sound, stored under the pattern and settings it was made from */
-const tabs=new Map();let cBar=-1,cur={kind:'kept',id:''},cNext=null,cSince=0,cBusy=false,cLast=null,cGen=0,cKeptAt=-1e9;
+const tabs=new Map(),tv=[0,0];let cBar=-1,cur={kind:'kept',id:''},cNext=null,cSince=0,cBusy=false,cLast=null,cGen=0,cKeptAt=-1e9;   /* tv counts the times each turn has come round */
 let texBus=null,texNode=null,texPost=null,texReady=null,engine='',canThread=null;
 let space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,headMode='still',headN=8,path=[],rec=null,recT0=0,circR=.3,circA=0,ancX=.5,ancY=.62,roamT=0,headB0=0,headDrag=false;
 let PW=358,PH=358,dots=[],did=1,dirty=false,ox=0,oy=0,orgX=0,orgY=0;const touch=()=>{dirty=true};
@@ -394,46 +395,49 @@ const mkTab=o=>new Promise(res=>{const here=()=>setTimeout(()=>res(Lib.makeTable
 const specKey=()=>[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cCond.toFixed(3),cSpread.toFixed(3),cTune.toFixed(3),cDrone.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
 const spec=pat=>({pat:pat.slice(),T:4/((fbCur||fbeat())*hpNow()),base,tones:dots.map(d=>[valOf(d.c),d.vol]),cond:cCond,spread:cSpread,tune:cTune,drone:cDrone});
 const loopLen=()=>LENB[cLen],posOf=B=>((B%loopLen())+loopLen())%loopLen(),idOf=pat=>specKey()+'#'+pat.join(',');
+const slotT=n=>{const L=loopLen();return L>1&&n===L-1?0:L===8&&n===3?1:-1},patAt=n=>{const t=slotT(n);return t<0?cA:xorPat(cA,cD[t])};   /* which turn a bar of the loop is, if any, and so what its pattern is */
 /* hand a table to the engine, to take over on bar line `at`, or at once. The audio thread is given its own copy outright, so it has nothing to unpack */
 function tabPost(t,at){if(!texPost||!t)return;if(engine==='audio'&&texNode&&texNode.port){const L=t.L.slice(),R=t.R.slice();texNode.port.postMessage({buf:{L,R,at}},[L.buffer,R.buffer])}else texPost({buf:{L:t.L,R:t.R,at}})}
 /* the bar of sound for a pattern at the present settings: from the store, or made and stored. A dozen are kept */
 function tabFor(pat){const id=idOf(pat),t=tabs.get(id);if(t)return Promise.resolve(t);return mkTab(spec(pat)).then(r=>{const n={L:r.L,R:r.R,pat:pat.slice(),id};tabs.set(id,n);while(tabs.size>12)tabs.delete(tabs.keys().next().value);return n})}
-function pile(){cHist.push({len:cLen,loop:cLoop.map(q=>q.slice())});if(cHist.length>40)cHist.shift()}
+function pile(){cHist.push({a:cA.slice(),d:cD.map(q=>q.slice())});if(cHist.length>40)cHist.shift()}
 /* whatever was sent ahead is void: the engine is told to go on with what it is playing, and the next bar is planned afresh */
 function replan(){cGen++;cNext=null;tabPost(tabs.get(cur.id))}
-/* the one gesture. The offer becomes its bar of the kept loop, and the loop as it was goes on the pile that Back takes from */
-function keep(){if(!cLast)return false;pile();cLoop[cLast.pos]=cLast.pat.slice();if(cur.kind==='offer')cur.kind='kept';cLast=null;cKeeps++;cKeptAt=performance.now();cSince=0;replan();touch();paintCatch();return true}
-/* the kept loop set by any other means: whatever was on offer is void */
-function setKept(len,loop){cLen=len;cLoop=loop;cLast=null;if(cur.kind==='offer')cur={kind:'kept',id:''};replan();touch();paintCatch()}
-function back(){if(!cHist.length)return;const h=cHist.pop();setKept(h.len,h.loop)}
-function startFrom(q){pile();setKept(cLen,rep8(q))}
-/* a longer loop starts as the shorter one played again; a shorter one is the first bars of the longer */
-function setLen(i){if(i===cLen)return;pile();const L=loopLen(),loop=cLoop.map(q=>q.slice());if(LENB[i]>L)for(let j=L;j<8;j++)loop[j]=loop[j%L].slice();setKept(i,loop)}
+/* the one gesture. An offer for the bar becomes the kept bar, in every bar of the loop at once. An offer for a turn becomes that turn. What was kept before goes on the pile that Back takes from */
+function keep(){if(!cLast)return false;pile();if(cLast.t<0)cA=cLast.pat.slice();else cD[cLast.t]=xorPat(cLast.pat,cA);if(cur.kind==='offer')cur.kind='kept';cLast=null;cKeeps++;cKeptAt=performance.now();cSince=0;replan();touch();paintCatch();return true}
+/* the kept bar and turns set by any other means: whatever was on offer is void */
+function setKept(a,d){cA=a;cD=d;cLast=null;if(cur.kind==='offer')cur={kind:'kept',id:''};replan();touch();paintCatch()}
+function back(){if(!cHist.length)return;const h=cHist.pop();setKept(h.a,h.d)}
+function startFrom(q){pile();setKept(q.slice(),[zeroPat(),zeroPat()])}
+/* the length of the loop changes only where the turns fall: nothing kept is lost */
+function setLen(i){if(i===cLen)return;cLen=i;cLast=null;if(cur.kind==='offer')cur={kind:'kept',id:''};replan();touch();paintCatch()}
 /* a plain beat, made only of rhythms a band can have whole: the low band on steps 1 and 9, a mid band on 5 and 13, the top band on the four off-beats */
 const PLAIN=[0,257,0,0,0,4112,0,17476];
-/* called many times a second. It follows the bar lines, sees that what sounds is the bar of the kept loop that should, and sends the engine what the next bar is to be:
+/* called many times a second. It follows the bar lines, sees that what sounds is the bar of the loop that should, and sends the engine what the next bar is to be:
    the next bar of the loop, or, when enough kept bars have gone by, that bar with a change, as an offer. One table is made at a time */
 function conduct(now,run){
   let bp=0,B=0;const live=run&&!!texPost;
   if(live){bp=barPos(now);B=Math.floor(bp);
     if(cBar<0||B<cBar||B>cBar+1){cBar=B;cur={kind:'kept',id:''};cNext=null;cSince=0;cGen++;cLast=null}   /* the first bar, or the clock jumped */
     else if(B!==cBar){cBar=B;
-      if(cNext&&cNext.bar<=B){if(cNext.kind==='offer'){cur={kind:'offer',id:cNext.tab.id};cLast={pat:cNext.tab.pat,pos:cNext.pos,bar:B};cSince=0;cOffers++;paintCatch()}else{cur={kind:'kept',id:cNext.id};cSince++}cNext=null}
+      if(cNext&&cNext.bar<=B){if(cNext.kind==='offer'){cur={kind:'offer',id:cNext.tab.id};cLast={pat:cNext.tab.pat,pos:cNext.pos,t:cNext.t,bar:B};cSince=0;cOffers++;paintCatch()}else{cur={kind:'kept',id:cNext.id};cSince++}cNext=null}
       else{if(cur.kind==='offer')cur={kind:'kept',id:''};cSince++}   /* nothing was sent in time, so the engine went on with what it had */
-      if(cLast&&B>cLast.bar+1)cLast=null}}
+      if(cLast&&B>cLast.bar+1)cLast=null;{const t=slotT(posOf(B));if(t>=0)tv[t]++}}}
   if(cBusy)return;
   /* what should be sounding now */
-  {const pat=cLoop[live?posOf(B):0],id=idOf(pat);
+  {const pat=patAt(live?posOf(B):0),id=idOf(pat);
     if(cur.kind!=='offer'&&cur.id!==id){const t=tabs.get(id);if(t){tabPost(t);cur={kind:'kept',id};cNext=null}else{cBusy=true;tabFor(pat).then(()=>{cBusy=false},()=>{cBusy=false})}return}}
   if(!live)return;
-  const P1=posOf(B+1),nid=idOf(cLoop[P1]);
+  const P1=posOf(B+1),nid=idOf(patAt(P1));
   if(cNext&&cNext.kind==='kept'&&cNext.id!==nid)cNext=null;   /* the settings or the loop changed after the next bar was planned */
   if(cNext||bp-B>.8)return;
-  if(!tabs.has(nid)){cBusy=true;tabFor(cLoop[P1]).then(()=>{cBusy=false},()=>{cBusy=false});return}
-  /* an offer, if it is time for one. In a loop of several bars the wait between offers is uneven on purpose, so that every bar of the loop gets its turn */
-  if(cur.kind==='kept'&&!cHold&&pOn&&cSince>=EVERY[cEvery]-1+(loopLen()>1?cOffers%2:0)&&bp-B<.6){const gen=cGen,bar=B+1;let q=cLoop[P1];
-    for(let i=0;i<REACH[cReach];i++)q=Lib.vary(q,Math.random);for(let i=0;i<6&&q.join()===cLoop[P1].join();i++)q=Lib.vary(q,Math.random);
-    cBusy=true;tabFor(q).then(t=>{cBusy=false;if(gen!==cGen||cHold||!ctx||!playing||cNext||Math.floor(barPos(ctx.currentTime))+1!==bar)return;tabPost(t,bar);cNext={bar,kind:'offer',tab:t,pos:P1}},()=>{cBusy=false});return}
+  if(!tabs.has(nid)){cBusy=true;tabFor(patAt(P1)).then(()=>{cBusy=false},()=>{cBusy=false});return}
+  /* an offer, if it is time for one. A turn gets an offer every other time it comes round, with one change more than the kept bar gets, since a turn is heard less often.
+     The kept bar gets one once enough kept bars have gone by, but not in the bar before a turn that is about to get its own, so that the two never run together */
+  const T1=slotT(P1),T2=slotT(posOf(B+2)),due=T1>=0?tv[T1]%2===1:cSince>=EVERY[cEvery]-1&&!(T2>=0&&tv[T2]%2===1);
+  if(cur.kind==='kept'&&!cHold&&pOn&&due&&bp-B<.6){const gen=cGen,bar=B+1,from=patAt(P1);let q=from;
+    for(let i=0;i<REACH[cReach]+(T1<0?0:1);i++)q=Lib.vary(q,Math.random);for(let i=0;i<6&&q.join()===from.join();i++)q=Lib.vary(q,Math.random);
+    cBusy=true;tabFor(q).then(t=>{cBusy=false;if(gen!==cGen||cHold||!ctx||!playing||cNext||Math.floor(barPos(ctx.currentTime))+1!==bar)return;tabPost(t,bar);cNext={bar,kind:'offer',tab:t,pos:P1,t:T1}},()=>{cBusy=false});return}
   /* else the next bar of the kept loop. If that is the bar already sounding there is nothing to send */
   if(!(cur.kind==='kept'&&cur.id===nid))tabPost(tabs.get(nid),B+1);cNext={bar:B+1,kind:'kept',id:nid}
 }
@@ -652,9 +656,9 @@ function drawCatch(run){
   c.setTransform(dp,0,0,dp,0,0);c.globalAlpha=1;c.fillStyle=C.paper||'#fff';c.fillRect(0,0,W,H);
   const LL=loopLen(),P=live?posOf(cBar):0,LM=31,RM=4,TM=LL>1?14:4,BM=12,gw=(W-LM-RM)/NS,gh=(H-TM-BM)/NB,S=Math.min(gw,gh)-3,offer=live&&cur.kind==='offer'&&cLast?cLast:null,grace=live&&cur.kind==='kept'&&cLast?cLast:null;
   const fl=now-cKeptAt;if(fl<300&&!calm){c.globalAlpha=(1-fl/300)*.3;c.fillStyle=C.free;c.fillRect(0,0,W,H)}
-  const shown=offer?offer.pat:cLoop[P],other=offer?cLoop[offer.pos]:grace&&LL===1?grace.pat:null;
-  /* the bars of the loop along the top: the one sounding is filled, and the one an offer is for is blue */
-  if(LL>1){const bw=Math.min(26,(W-LM-RM)/LL-4),mark=offer?offer.pos:grace?grace.pos:-1;c.globalAlpha=dimA;for(let i=0;i<LL;i++){const x=LM+i*(bw+4);c.fillStyle=i===mark?C.free:C.ink;if(i===P&&live)c.fillRect(x,3,bw,6);else{c.strokeStyle=i===mark?C.free:C.dim;c.lineWidth=1;c.strokeRect(x+.5,3.5,bw-1,5)}}}
+  const TP=slotT(P),shown=offer?offer.pat:patAt(P),other=offer?patAt(offer.pos):grace&&LL===1?grace.pat:null,turn=!offer&&TP>=0?cD[TP]:null;
+  /* the bars of the loop along the top: the one sounding is filled, the turns stand taller, and a bar that is on offer is blue */
+  if(LL>1){const bw=Math.min(26,(W-LM-RM)/LL-4),mark=offer?offer.pos:-1;c.globalAlpha=dimA;for(let i=0;i<LL;i++){const x=LM+i*(bw+4),tall=slotT(i)>=0,y=tall?1:5,hh=tall?9:5;c.fillStyle=i===mark?C.free:C.ink;if(i===P&&live)c.fillRect(x,y,bw,hh);else{c.strokeStyle=i===mark?C.free:C.dim;c.lineWidth=1;c.strokeRect(x+.5,y+.5,bw-1,hh-1)}}}
   c.globalAlpha=dimA;c.strokeStyle=C.rule;c.lineWidth=1;for(let i=4;i<NS;i+=4){const x=Math.round(LM+i*gw)+.5;c.beginPath();c.moveTo(x,TM);c.lineTo(x,H-BM);c.stroke()}
   c.font='9px '+C.mono;c.textBaseline='middle';c.textAlign='right';
   for(let b=0;b<NB;b++){const ym=TM+(NB-1-b+.5)*gh,m=shown[b]&65535,sh=m?Lib.classes(m).share:null,dr=m?1-cCond:1;
@@ -663,14 +667,16 @@ function drawCatch(run){
     for(let i=0;i<NS;i++){const x=LM+(i+.5)*gw,on=m>>i&1,was=other?other[b]>>i&1:on;
       if(on){const q=S*Math.min(1,.22+.78*Math.sqrt(sh[i]));c.globalAlpha=dimA*(.3+.7*cCond);c.fillStyle=offer&&!was?C.free:C.ink;c.fillRect(x-q/2,ym-q/2,q,q)}
       else if(sh&&sh[i]>.012){const q=S*Math.sqrt(sh[i]);c.globalAlpha=dimA*(.3+.7*cCond)*.7;c.fillStyle=C.dim;c.fillRect(x-q/2,ym-q/2,q,q)}
-      if(other&&on!==was){c.globalAlpha=dimA*(offer?1:.7);c.strokeStyle=C.free;c.lineWidth=1.5;const q=S*.8;c.strokeRect(x-q/2,ym-q/2,q,q);c.lineWidth=1}}}
+      if(other&&on!==was){c.globalAlpha=dimA*(offer?1:.7);c.strokeStyle=C.free;c.lineWidth=1.5;const q=S*.8;c.strokeRect(x-q/2,ym-q/2,q,q);c.lineWidth=1}
+      else if(turn&&turn[b]>>i&1){c.globalAlpha=dimA;c.strokeStyle=C.ink;c.lineWidth=1;const q=S*.92;c.strokeRect(x-q/2,ym-q/2,q,q)}}}   /* where a turn differs from the kept bar */
   /* the kicks along the bottom, and where the bar has got to */
   c.globalAlpha=dimA;c.fillStyle=C.ink;for(let i=0;i<NS;i+=4)c.fillRect(LM+i*gw,H-BM+4,Math.max(3,gw*.5),4);
   if(live){const x=LM+frac(barPos(ctx.currentTime))*(W-LM-RM);c.fillStyle=offer?C.free:C.ink;c.fillRect(x-.75,TM,1.5,H-TM-2)}
   if(offer){c.globalAlpha=1;c.strokeStyle=C.free;c.lineWidth=3;c.strokeRect(1.5,1.5,W-3,H-3);c.lineWidth=1}
   c.globalAlpha=1;
   const st=$('cstat');st.classList.toggle('on',!!offer);
-  setT(st,!run?'Start sound, then touch the picture to keep an offer.':!pOn?'The bar is switched out.':fl<1500?'Kept.':offer?(LL>1?'An offer for bar '+(offer.pos+1)+'. Touch to keep it.':'An offer. Touch to keep it.'):grace?(LL>1?'That was an offer for bar '+(grace.pos+1)+'. Touch to keep it.':'That was an offer. Touch to keep it.'):LL>1?'Bar '+(P+1)+' of '+LL+'.'+(cHold?' Hold is on.':''):cHold?'The kept bar. Hold is on.':'The kept bar.')}
+  const tn=o=>o.t===0?'the turn':'the half-way turn';
+  setT(st,!run?'Start sound, then touch the picture to keep an offer.':!pOn?'The bar is switched out.':fl<1500?'Kept.':offer?(offer.t>=0?'An offer for '+tn(offer)+'. Touch to keep it.':'An offer. Touch to keep it.'):grace?(grace.t>=0?'That was an offer for '+tn(grace)+'. Touch to keep it.':'That was an offer. Touch to keep it.'):LL>1?'Bar '+(P+1)+' of '+LL+(TP===0?', the turn.':TP===1?', the half-way turn.':'.')+(cHold?' Hold is on.':''):cHold?'The kept bar. Hold is on.':'The kept bar.')}
 function at(ev){const r=pad.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,bot=r.height-BOTPAD;return{x,y,c:clamp(Math.floor(x/(r.width/NC)),0,NC-1),r:clamp(Math.floor((bot-y)/((bot-TOP)/NR)),0,NR-1)}}
 function near(x,y,lim){let best=null,bd=lim*lim;for(const d of dots){const q=(d.px-x)*(d.px-x)+(d.py-y)*(d.py-y);if(q<bd){bd=q;best=d}}return best}
 function removeDot(d){const i=dots.indexOf(d);if(i<0)return;dots.splice(i,1);detach(d);for(const x of dots)x.mx=0}
@@ -728,7 +734,7 @@ function paintPads(){
   setT($('p-lvl-o'),Math.round(pLvl*100)+'%'+(pOn?'':' out'));setT($('ccond-o'),Math.round(cCond*100)+'%');
   setT($('cspread-o'),Math.abs(cSpread)<.02?'clicks':(cSpread>0?'falling, ':'rising, ')+(.25*Math.pow(16,Math.abs(cSpread))).toFixed(1)+'\u00d7');
   setT($('ctune-o'),cTune<.005?'none':Math.round(cTune*100)+'%');setT($('cdrone-o'),Math.round(cDrone*100)+'%');paintCatch()}
-function paintCatch(){const LL=loopLen();let n=0;for(let b=0;b<LL;b++)for(const m of cLoop[b])for(let i=0;i<NS;i++)n+=m>>i&1;setT($('ccount'),n+(n===1?' hit':' hits')+' in the kept '+(LL>1?'loop of '+LL+' bars':'bar')+'. '+cKeeps+' kept of '+cOffers+' offered.');$('cback').disabled=!cHist.length;$('chold').setAttribute('aria-pressed',cHold)}
+function paintCatch(){const LL=loopLen(),cnt=q=>{let n=0;for(const m of q)for(let i=0;i<NS;i++)n+=m>>i&1;return n},n=cnt(cA),k=cnt(cD[0]),k2=cnt(cD[1]);setT($('ccount'),n+(n===1?' hit':' hits')+' in the kept bar. '+(LL>1?'The turn differs in '+k+(k===1?' place':' places')+(LL===8?', the half-way turn in '+k2:'')+'. ':'')+cKeeps+' kept of '+cOffers+' offered.');$('cback').disabled=!cHist.length;$('chold').setAttribute('aria-pressed',cHold)}
 function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ccond').value=Math.round(cCond*1000);$('cspread').value=Math.round((cSpread+1)*500);$('ctune').value=Math.round(cTune*1000);$('cdrone').value=Math.round(cDrone*1000)}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. It may stutter while the screen is off.';
   setT($('engine'),(engine==='audio'?'The bar plays on the audio thread.':engine==='page'?'The bar plays '+pg:canThread===true?'The bar is ready to play on the audio thread.':canThread===false?'The bar will play '+pg:'')+(wk?' Bars are made on a thread of their own.':' Bars are made on the page thread.'))}
@@ -851,7 +857,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftfuzz.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cLoop[0],cLoop,cLen,cHist:cHist.slice(-20),cCond,cSpread,cTune,cDrone,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -866,8 +872,9 @@ function boot(data){
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;pOn=s.pOn!==false;pLvl=num('pLvl',0,1,pLvl);const okPat=q=>Array.isArray(q)&&q.length===NB&&q.every(m=>Number.isInteger(m)&&m>=0&&m<65536),okLoop=l=>Array.isArray(l)&&l.length===8&&l.every(okPat);
-      if(okLoop(s.cLoop))cLoop=s.cLoop.map(q=>q.slice());else if(okPat(s.cPat))cLoop=rep8(s.cPat);cLen=int('cLen',0,LENB.length-1,0);cDrone=num('cDrone',0,1,cDrone);
-      if(Array.isArray(s.cHist))cHist=s.cHist.map(h=>okPat(h)?{len:0,loop:rep8(h)}:h&&okLoop(h.loop)&&Number.isInteger(h.len)?{len:clamp(h.len,0,LENB.length-1),loop:h.loop.map(q=>q.slice())}:null).filter(Boolean).slice(-40);cCond=num('cCond',0,1,cCond);cSpread=num('cSpread',-1,1,cSpread);cTune=num('cTune',0,1,cTune);
+      cLen=int('cLen',0,LENB.length-1,0);cDrone=num('cDrone',0,1,cDrone);if(okPat(s.cPat))cA=s.cPat.slice();
+      if(Array.isArray(s.cD)&&s.cD.length===2&&s.cD.every(okPat))cD=s.cD.map(q=>q.slice());else if(okLoop(s.cLoop)){const L=LENB[cLen];cA=s.cLoop[0].slice();cD=[L>1?xorPat(s.cLoop[L-1],cA):zeroPat(),L===8?xorPat(s.cLoop[3],cA):zeroPat()]}   /* a loop from the day each bar had its own pattern: its first bar is kept, and its last becomes the turn */
+      if(Array.isArray(s.cHist))cHist=s.cHist.map(h=>okPat(h)?{a:h.slice(),d:[zeroPat(),zeroPat()]}:h&&okLoop(h.loop)?{a:h.loop[0].slice(),d:[zeroPat(),zeroPat()]}:h&&okPat(h.a)&&Array.isArray(h.d)&&h.d.length===2&&h.d.every(okPat)?{a:h.a.slice(),d:h.d.map(q=>q.slice())}:null).filter(Boolean).slice(-40);cCond=num('cCond',0,1,cCond);cSpread=num('cSpread',-1,1,cSpread);cTune=num('cTune',0,1,cTune);
       cEvery=int('cEvery',0,EVERY.length-1,cEvery);cReach=int('cReach',0,REACH.length-1,cReach);cHold=s.cHold===true;cKeeps=int('cKeeps',0,1e9,0);cOffers=int('cOffers',0,1e9,0);if(WINS.includes(s.win))winOpen=s.win;hints=s.hints===true;
       if(HEADS.some(h=>h[0]===s.orgMode))orgMode=s.orgMode;if(HEADNS.includes(s.orgN))orgN=s.orgN;if(Array.isArray(s.orgPath))orgPath=s.orgPath.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);ox=Number.isInteger(s.ox)?clamp(s.ox,0,NC-1):0;oy=Number.isInteger(s.oy)?clamp(s.oy,0,NR-1):0}
     if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
