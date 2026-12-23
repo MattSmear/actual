@@ -190,7 +190,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <div class="ctls">
   <div><span id="fzk-l">Kind</span><div class="chips" id="fzkc" role="group" aria-labelledby="fzk-l"></div><p class="dim hint">Fuzz clips the top and bottom of the wave unevenly, the way an old two-transistor pedal does. Square clips them evenly and sounds hollower. Octave folds the wave over before clipping it: one tone comes out an octave up, and with two or more the tones between them come out loudest.</p></div>
   <div class="ctl"><label for="fz-drive">Drive</label><output id="fz-drive-o" for="fz-drive"></output><input type="range" id="fz-drive" min="0" max="1000" step="1"><p class="dim hint">How hard the tones are pushed into the clipper.</p></div>
-  <div class="ctl"><label for="fz-tone">Tone</label><output id="fz-tone-o" for="fz-tone"></output><input type="range" id="fz-tone" min="0" max="1000" step="1"><p class="dim hint">A low-pass after the fuzz, standing in for a guitar speaker.</p></div>
+  <div class="ctl"><label for="fz-tone">Tone</label><output id="fz-tone-o" for="fz-tone"></output><input type="range" id="fz-tone" min="0" max="1000" step="1"><p class="dim hint">A steep low-pass after the fuzz, standing in for a guitar speaker. Down for a darker, smoother fuzz; up for more fizz.</p></div>
 </div>
 <p class="dim hint">The swells still rise and fall, but a fuzz evens out loudness, so they are heard more as a change of grain. Reverb comes after the fuzz. For the bent-string wobble, use Wobble in the Tones window. The caught bar does not go through the fuzz.</p>
 </section>
@@ -215,6 +215,8 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div class="ctl"><label for="ccond">Condense</label><output id="ccond-o" for="ccond"></output><input type="range" id="ccond" min="0" max="1000" step="1"><p class="dim hint">The share of each band that keeps to its steps. The rest stays drone. At 0 the whole bar is drone, whatever is kept.</p></div>
   <div class="ctl"><label for="cspread">Spread</label><output id="cspread-o" for="cspread"></output><input type="range" id="cspread" min="0" max="1000" step="1"><p class="dim hint">How long a hit takes to arrive. In the middle it is a click. To the right the low bands fall in pitch, as a struck skin does, and the higher bands burst. To the left every band rises, as a drip does.</p></div>
   <div class="ctl"><label for="ctune">Tuned</label><output id="ctune-o" for="ctune"></output><input type="range" id="ctune" min="0" max="1000" step="1"><p class="dim hint">How much of each band sits on the pitches of the tones. At none the bar is plain pink noise. At full, each hit rings the chord on the square.</p></div>
+  <div class="ctl"><label for="cdrone">Drone</label><output id="cdrone-o" for="cdrone"></output><input type="range" id="cdrone" min="0" max="1000" step="1"><p class="dim hint">How loud the part of the bar that is not hits is. At full the bar keeps all it has, as drone or as hits. Lower, the hits stand in a quieter bed.</p></div>
+  <div><span id="clen-l">The loop, in bars</span><div class="chips" id="clenc" role="group" aria-labelledby="clen-l"></div><p class="dim hint">A longer loop starts as the shorter one played again. Each offer then changes one bar of it, so the bars grow apart as offers are kept. A shorter loop is the first bars of the longer one. The small boxes over the picture are the bars of the loop.</p></div>
   <div><span id="cevery-l">An offer every, in bars</span><div class="chips" id="cevery" role="group" aria-labelledby="cevery-l"></div><p class="dim hint">At 2 the kept bar and an offer take turns. At 8 the kept bar plays seven times between offers.</p></div>
   <div><span id="creach-l">Changes in an offer</span><div class="chips" id="creach" role="group" aria-labelledby="creach-l"></div><p class="dim hint">How far an offer is from the kept bar. One change is a small step; four is a leap.</p></div>
 </div>
@@ -292,13 +294,13 @@ function classes(mask){mask&=65535;let got=seen.get(mask);if(got)return got;
 const hsh=(k,s)=>{let x=(Math.imul(k,2654435761)^Math.imul(s,40503))>>>0;x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;x=Math.imul(x,3266489917);x^=x>>>16;return(x>>>0)/4294967296};
 const work=new Map();
 /* o: pat (for each band, a 16-bit mask of the steps where it arrives), T (the bar in seconds), base (Hz), tones (pairs: ratio of the base, level),
-   cond (the share of partials that keep their appointment), spread (-1 to 1: how long a hit is; above 0 the low bands fall in pitch and the rest
+   cond (the share of partials that keep their appointment), drone (how loud the partials that keep none are, 0 to 1), spread (-1 to 1: how long a hit is; above 0 the low bands fall in pitch and the rest
    burst, below 0 every band rises), tune (how much of each band sits on the tones) */
 function makeTable(o){
   const T=o.T,f0=1/T,base=o.base;let TN=16384;while(TN<36000*T&&TN<262144)TN*=2;
   let w=work.get(TN);if(!w){work.clear();w={reL:new Float64Array(TN),imL:new Float64Array(TN),reR:new Float64Array(TN),imR:new Float64Array(TN)};work.set(TN,w)}
   const{reL,imL,reR,imR}=w;reL.fill(0);imL.fill(0);reR.fill(0);imR.fill(0);
-  const kmax=Math.min(TN/2-1,Math.floor(Math.min(12000,.43*TN*f0)/f0)),s=o.spread,len=.25*Math.pow(16,Math.abs(s)),g=o.tune,flo=1-.8*g,G=5*g,Q=90;
+  const dn=o.drone==null?1:o.drone,kmax=Math.min(TN/2-1,Math.floor(Math.min(12000,.43*TN*f0)/f0)),s=o.spread,len=.25*Math.pow(16,Math.abs(s)),g=o.tune,flo=1-.8*g,G=5*g,Q=90;
   /* the resonances: the first six harmonics of each tone, and the two octaves under the base where the kick lives */
   const pk=[];for(const t of o.tones||[])for(let h=1;h<=6;h++){const F=t[0]*base*h;if(F<12000)pk.push(F,F/(2*Q),t[1]/Math.pow(h,.8))}pk.push(base/2,base/(4*Q),.7,base/4,base/(8*Q),.7);
   let tot=0;
@@ -310,7 +312,7 @@ function makeTable(o){
       /* where in the hit this partial lands, 0 to 1 */
       const shape=s<0?Math.log(f/fl)/lg:b<3?Math.log(fh/f)/lg:.5+.28*Math.sin(w1*f+b)+.22*Math.sin(w2*f+2.2*b);S+=shape;
       if(m&&hsh(k,2)<o.cond){const p=cl[k%NS]-TAU*L*S,c=Math.cos(p),d=Math.sin(p),xr=hr*c-hi*d,xi=hr*d+hi*c;reL[k]=reR[k]=xr;imL[k]=imR[k]=xi}
-      else{const a=Math.hypot(hr,hi),pl=TAU*hsh(k,4),pr=TAU*hsh(k,5);reL[k]=a*Math.cos(pl);imL[k]=a*Math.sin(pl);reR[k]=a*Math.cos(pr);imR[k]=a*Math.sin(pr)}}
+      else{const a=Math.hypot(hr,hi)*dn,pl=TAU*hsh(k,4),pr=TAU*hsh(k,5);reL[k]=a*Math.cos(pl);imL[k]=a*Math.sin(pl);reR[k]=a*Math.cos(pr);imR[k]=a*Math.sin(pr)}}
     /* each band keeps its own share of the whole, wherever the tones sit */
     const sc=Math.sqrt(BW[b]/(E+1e-30));tot+=BW[b];for(let k=k0;k<=k1;k++){reL[k]*=sc;imL[k]*=sc;reR[k]*=sc;imR[k]*=sc;reL[TN-k]=reL[k];imL[TN-k]=-imL[k];reR[TN-k]=reR[k];imR[TN-k]=-imR[k]}}
   fft(reL,imL);fft(reR,imR);
@@ -333,8 +335,8 @@ const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,
   ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]]];
 let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length;
 /* the fuzz */
-let fz=true,fzKind=0,fzDrive=.55,fzTone=.55,fzDry=null,fzWet=null,fzPre=null,fzIn=null,fzSh=null,fzHp=null,fzLp=null,fzLp2=null,fzDir=null,fzBias=null,fzOct=null;
-const FZK=['Fuzz','Square','Octave'],FZMAKE=[.36,.3,.34],fzHz=()=>800*Math.pow(10,fzTone),dotK=()=>Math.min(1,(PW/NC/2-1)/18);
+let fz=true,fzKind=0,fzDrive=.55,fzTone=.55,fzDry=null,fzWet=null,fzPre=null,fzIn=null,fzSh=null,fzHp=null,fzLp=null,fzLp2=null,fzLp3=null,fzDir=null,fzBias=null,fzOct=null;
+const FZK=['Fuzz','Square','Octave'],FZMAKE=[.36,.3,.34],fzHz=()=>400*Math.pow(15,fzTone),dotK=()=>Math.min(1,(PW/NC/2-1)/18);
 const AMR=[[0,1,'steady'],[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[3,2,'3/2'],[2,1,'2'],[3,1,'3'],[4,1,'4']],NR=AMR.length;
 const AMTXT=['steady','1 swell in 4 beats','1 swell in 2 beats','1 swell a beat','3 swells in 2 beats','2 swells a beat','3 swells a beat','4 swells a beat'];
 const DIVS=[64,128,256],HPB=[[1,2,'1/2'],[1,1,'1'],[2,1,'2']],RESETS=[4,8,16,32,0],HEADNS=[4,8,16,32];
@@ -348,12 +350,13 @@ const baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI
 let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=false,hissLvl=.5,tonesLvl=.7;
 let kOn=true,kLvl=.7,kOct=2,kHpb=1;
 /* the bar: for each of eight bands, the steps of sixteen on which it arrives. One bar is kept, and the page offers bars one change away from it */
-const EVERY=[2,4,8],REACH=[1,2,4],NB=Lib.NB,NS=Lib.NS;
-const freshPat=()=>{const q=[0,0,0,0,0,0,0,0];q[1+Math.floor(Math.random()*7)]=1<<(2*Math.floor(Math.random()*8));return q};
-let pOn=true,pLvl=.7,cPat=freshPat(),cHist=[],cCond=.85,cSpread=.5,cTune=.6,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
-/* what is sounding and what comes next: cNow is what the engine is playing, cNext is what it has been sent for a bar that has not begun,
-   and cLast is the offer that can still be kept. A table is a bar of sound with the pattern and settings it was made from */
-let tabKept=null,cBar=-1,cNow='kept',cNext=null,cSince=0,cBusy=false,cLast=null,cLastBar=-9,cGen=0,cKeptAt=-1e9;
+const EVERY=[2,4,8],REACH=[1,2,4],LENB=[1,2,4,8],NB=Lib.NB,NS=Lib.NS;
+const freshPat=()=>{const q=[0,0,0,0,0,0,0,0];q[1+Math.floor(Math.random()*7)]=1<<(2*Math.floor(Math.random()*8));return q},rep8=q=>Array.from({length:8},()=>q.slice());
+/* the kept loop: up to eight bars, each with its own pattern. A loop of one bar is that bar played round. The patterns past the loop's length are spare */
+let pOn=true,pLvl=.7,cLoop=rep8(freshPat()),cLen=0,cHist=[],cCond=.85,cSpread=.5,cTune=.6,cDrone=.45,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
+/* what is sounding and what comes next: cur is what the engine is playing; cNext is what it has been sent, or will go on with, for the bar that has not begun;
+   cLast is the offer that can still be kept. A table is a bar of sound, stored under the pattern and settings it was made from */
+const tabs=new Map();let cBar=-1,cur={kind:'kept',id:''},cNext=null,cSince=0,cBusy=false,cLast=null,cGen=0,cKeptAt=-1e9;
 let texBus=null,texNode=null,texPost=null,texReady=null,engine='',canThread=null;
 let space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,headMode='still',headN=8,path=[],rec=null,recT0=0,circR=.3,circA=0,ancX=.5,ancY=.62,roamT=0,headB0=0,headDrag=false;
 let PW=358,PH=358,dots=[],did=1,dirty=false,ox=0,oy=0,orgX=0,orgY=0;const touch=()=>{dirty=true};
@@ -388,38 +391,51 @@ try{wk=new Worker(URL.createObjectURL(new Blob([LIBSRC],{type:'text/javascript'}
 const mkTab=o=>new Promise(res=>{const here=()=>setTimeout(()=>res(Lib.makeTable(o)),0);if(!wk){here();return}
   const id=++wkSeq;wkWait.set(id,d=>d?res({L:d.L,R:d.R}):here());try{wk.postMessage({id,o})}catch(e){wkWait.delete(id);here();return}setTimeout(()=>{if(wkWait.has(id))wkDown()},5000)});
 /* everything but the pattern that a table depends on. The base is counted in steps of a whole tone: between them the table is simply read faster or slower, and stays in tune */
-const specKey=()=>[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cCond.toFixed(3),cSpread.toFixed(3),cTune.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
-const spec=pat=>({pat:pat.slice(),T:4/((fbCur||fbeat())*hpNow()),base,tones:dots.map(d=>[valOf(d.c),d.vol]),cond:cCond,spread:cSpread,tune:cTune});
-const want=()=>specKey()+'#'+cPat.join(',');
+const specKey=()=>[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cCond.toFixed(3),cSpread.toFixed(3),cTune.toFixed(3),cDrone.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
+const spec=pat=>({pat:pat.slice(),T:4/((fbCur||fbeat())*hpNow()),base,tones:dots.map(d=>[valOf(d.c),d.vol]),cond:cCond,spread:cSpread,tune:cTune,drone:cDrone});
+const loopLen=()=>LENB[cLen],posOf=B=>((B%loopLen())+loopLen())%loopLen(),idOf=pat=>specKey()+'#'+pat.join(',');
 /* hand a table to the engine, to take over on bar line `at`, or at once. The audio thread is given its own copy outright, so it has nothing to unpack */
-function tabPost(t,at){if(!texPost)return;if(engine==='audio'&&texNode&&texNode.port){const L=t.L.slice(),R=t.R.slice();texNode.port.postMessage({buf:{L,R,at}},[L.buffer,R.buffer])}else texPost({buf:{L:t.L,R:t.R,at}})}
-/* the one gesture. The offer becomes the kept bar, and the bar before it goes on the pile that Back takes from */
-function keep(){if(!cLast)return false;cHist.push(cPat.slice());if(cHist.length>60)cHist.shift();cPat=cLast.pat.slice();tabKept=cLast;cLast=null;cGen++;cKeeps++;cKeptAt=performance.now();
-  tabPost(tabKept);cNext=null;cNow='kept';cSince=0;touch();paintCatch();return true}
-/* the kept bar set by any other means: whatever was on offer is void */
-function setKept(q){cPat=q;cGen++;cLast=null;touch();paintCatch()}
-function back(){if(cHist.length)setKept(cHist.pop())}
-function startFrom(q){cHist.push(cPat.slice());if(cHist.length>60)cHist.shift();setKept(q)}
+function tabPost(t,at){if(!texPost||!t)return;if(engine==='audio'&&texNode&&texNode.port){const L=t.L.slice(),R=t.R.slice();texNode.port.postMessage({buf:{L,R,at}},[L.buffer,R.buffer])}else texPost({buf:{L:t.L,R:t.R,at}})}
+/* the bar of sound for a pattern at the present settings: from the store, or made and stored. A dozen are kept */
+function tabFor(pat){const id=idOf(pat),t=tabs.get(id);if(t)return Promise.resolve(t);return mkTab(spec(pat)).then(r=>{const n={L:r.L,R:r.R,pat:pat.slice(),id};tabs.set(id,n);while(tabs.size>12)tabs.delete(tabs.keys().next().value);return n})}
+function pile(){cHist.push({len:cLen,loop:cLoop.map(q=>q.slice())});if(cHist.length>40)cHist.shift()}
+/* whatever was sent ahead is void: the engine is told to go on with what it is playing, and the next bar is planned afresh */
+function replan(){cGen++;cNext=null;tabPost(tabs.get(cur.id))}
+/* the one gesture. The offer becomes its bar of the kept loop, and the loop as it was goes on the pile that Back takes from */
+function keep(){if(!cLast)return false;pile();cLoop[cLast.pos]=cLast.pat.slice();if(cur.kind==='offer')cur.kind='kept';cLast=null;cKeeps++;cKeptAt=performance.now();cSince=0;replan();touch();paintCatch();return true}
+/* the kept loop set by any other means: whatever was on offer is void */
+function setKept(len,loop){cLen=len;cLoop=loop;cLast=null;if(cur.kind==='offer')cur={kind:'kept',id:''};replan();touch();paintCatch()}
+function back(){if(!cHist.length)return;const h=cHist.pop();setKept(h.len,h.loop)}
+function startFrom(q){pile();setKept(cLen,rep8(q))}
+/* a longer loop starts as the shorter one played again; a shorter one is the first bars of the longer */
+function setLen(i){if(i===cLen)return;pile();const L=loopLen(),loop=cLoop.map(q=>q.slice());if(LENB[i]>L)for(let j=L;j<8;j++)loop[j]=loop[j%L].slice();setKept(i,loop)}
 /* a plain beat, made only of rhythms a band can have whole: the low band on steps 1 and 9, a mid band on 5 and 13, the top band on the four off-beats */
 const PLAIN=[0,257,0,0,0,4112,0,17476];
-/* called many times a second. It follows the bar lines, keeps the kept bar's table true to the settings, and sends the engine what the next bar should be:
-   after an offer, the kept bar again; after enough kept bars, an offer */
+/* called many times a second. It follows the bar lines, sees that what sounds is the bar of the kept loop that should, and sends the engine what the next bar is to be:
+   the next bar of the loop, or, when enough kept bars have gone by, that bar with a change, as an offer. One table is made at a time */
 function conduct(now,run){
-  const id=want();let bp=0,B=0;
-  if(run&&texPost){bp=barPos(now);B=Math.floor(bp);
-    if(cBar<0||B<cBar||B>cBar+1){cBar=B;cNow='kept';cNext=null;cSince=0;cGen++;cLast=null;if(tabKept)tabPost(tabKept)}   /* the first bar, or the clock jumped */
+  let bp=0,B=0;const live=run&&!!texPost;
+  if(live){bp=barPos(now);B=Math.floor(bp);
+    if(cBar<0||B<cBar||B>cBar+1){cBar=B;cur={kind:'kept',id:''};cNext=null;cSince=0;cGen++;cLast=null}   /* the first bar, or the clock jumped */
     else if(B!==cBar){cBar=B;
-      if(cNext&&cNext.bar<=B){cNow=cNext.kind;if(cNow==='offer'){cLast=cNext.tab;cLastBar=B;cSince=0;cOffers++;paintCatch()}else cSince++;cNext=null}else if(cNow==='kept')cSince++;
-      if(cLast&&B>cLastBar+1){cLast=null}}}
+      if(cNext&&cNext.bar<=B){if(cNext.kind==='offer'){cur={kind:'offer',id:cNext.tab.id};cLast={pat:cNext.tab.pat,pos:cNext.pos,bar:B};cSince=0;cOffers++;paintCatch()}else{cur={kind:'kept',id:cNext.id};cSince++}cNext=null}
+      else{if(cur.kind==='offer')cur={kind:'kept',id:''};cSince++}   /* nothing was sent in time, so the engine went on with what it had */
+      if(cLast&&B>cLast.bar+1)cLast=null}}
   if(cBusy)return;
-  if(!tabKept||tabKept.id!==id){const gen=cGen,pat=cPat.slice();cBusy=true;
-    mkTab(spec(pat)).then(t=>{cBusy=false;tabKept={L:t.L,R:t.R,pat,id};
-      if(cNow==='offer'&&gen===cGen&&cLast){tabPost(tabKept,cBar+1);cNext={bar:cBar+1,kind:'kept'}}else{tabPost(tabKept);cNext=null;cNow='kept'}});return}
-  if(!run||!texPost||cNext)return;
-  if(cNow==='offer'){tabPost(tabKept,B+1);cNext={bar:B+1,kind:'kept'};return}
-  if(!cHold&&pOn&&cSince>=EVERY[cEvery]-1&&bp-B<.6){const gen=cGen;let pat=cPat;for(let i=0;i<REACH[cReach];i++)pat=Lib.vary(pat,Math.random);for(let i=0;i<6&&pat.join()===cPat.join();i++)pat=Lib.vary(pat,Math.random);
-    const oid=specKey()+'#'+pat.join(',');cBusy=true;
-    mkTab(spec(pat)).then(t=>{cBusy=false;if(gen!==cGen||cHold||!ctx||!playing)return;const bar=Math.floor(barPos(ctx.currentTime))+1;tabPost(t,bar);cNext={bar,kind:'offer',tab:{L:t.L,R:t.R,pat,id:oid}}})}
+  /* what should be sounding now */
+  {const pat=cLoop[live?posOf(B):0],id=idOf(pat);
+    if(cur.kind!=='offer'&&cur.id!==id){const t=tabs.get(id);if(t){tabPost(t);cur={kind:'kept',id};cNext=null}else{cBusy=true;tabFor(pat).then(()=>{cBusy=false},()=>{cBusy=false})}return}}
+  if(!live)return;
+  const P1=posOf(B+1),nid=idOf(cLoop[P1]);
+  if(cNext&&cNext.kind==='kept'&&cNext.id!==nid)cNext=null;   /* the settings or the loop changed after the next bar was planned */
+  if(cNext||bp-B>.8)return;
+  if(!tabs.has(nid)){cBusy=true;tabFor(cLoop[P1]).then(()=>{cBusy=false},()=>{cBusy=false});return}
+  /* an offer, if it is time for one. In a loop of several bars the wait between offers is uneven on purpose, so that every bar of the loop gets its turn */
+  if(cur.kind==='kept'&&!cHold&&pOn&&cSince>=EVERY[cEvery]-1+(loopLen()>1?cOffers%2:0)&&bp-B<.6){const gen=cGen,bar=B+1;let q=cLoop[P1];
+    for(let i=0;i<REACH[cReach];i++)q=Lib.vary(q,Math.random);for(let i=0;i<6&&q.join()===cLoop[P1].join();i++)q=Lib.vary(q,Math.random);
+    cBusy=true;tabFor(q).then(t=>{cBusy=false;if(gen!==cGen||cHold||!ctx||!playing||cNext||Math.floor(barPos(ctx.currentTime))+1!==bar)return;tabPost(t,bar);cNext={bar,kind:'offer',tab:t,pos:P1}},()=>{cBusy=false});return}
+  /* else the next bar of the kept loop. If that is the bar already sounding there is nothing to send */
+  if(!(cur.kind==='kept'&&cur.id===nid))tabPost(tabs.get(nid),B+1);cNext={bar:B+1,kind:'kept',id:nid}
 }
 const texSend=()=>{if(texPost)texPost(texP())};
 const texClock=(at,hp)=>{if(texPost&&fbCur)texPost({clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}})};
@@ -478,9 +494,9 @@ async function engineUp(){
     const h=new Pads(ctx.sampleRate);texNode=ctx.createScriptProcessor(512,0,2);let t0=-1,done=0;
     texNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate);done+=b.length};
     texNode.connect(texBus);texPost=m=>h.set(m);engine='page'}
-  texClock(clockBusy-.01,aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb());texSend();if(tabKept)tabPost(tabKept);paintEngine()}
+  texClock(clockBusy-.01,aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb());texSend();tabPost(tabs.get(cur.id));paintEngine()}
 function fuzzSet(){if(!ctx||!fzIn)return;const t=ctx.currentTime,hz=Math.min(fzHz(),.45*ctx.sampleRate);fzDry.gain.setTargetAtTime(fz?0:1,t,.02);fzWet.gain.setTargetAtTime(fz?FZMAKE[fzKind]:0,t,.02);
-  fzIn.gain.setTargetAtTime(1.5*Math.pow(60,fzDrive),t,.03);fzLp.frequency.setTargetAtTime(hz,t,.03);fzLp2.frequency.setTargetAtTime(Math.min(hz*1.3,.45*ctx.sampleRate),t,.03)}
+  fzIn.gain.setTargetAtTime(1.5*Math.pow(60,fzDrive),t,.03);fzLp.frequency.setTargetAtTime(hz,t,.03);fzLp2.frequency.setTargetAtTime(hz,t,.03);fzLp3.frequency.setTargetAtTime(Math.min(hz*1.5,.45*ctx.sampleRate),t,.03)}
 function fuzzKind(){if(!ctx||!fzIn)return;const t=ctx.currentTime;fzDir.gain.setTargetAtTime(fzKind===2?0:1,t,.02);fzBias.gain.setTargetAtTime(fzKind===0?-.45:0,t,.02);fzOct.gain.setTargetAtTime(fzKind===2?2:0,t,.02);fuzzSet()}
 function paintFuzz(){setT($('fz-drive-o'),Math.round(fzDrive*100)+'%'+(fz?'':' out'));setT($('fz-tone-o'),Math.round(fzHz())+' Hz')}
 function fuzzCtl(){$('fz-on').checked=fz;$('fz-drive').value=Math.round(fzDrive*1000);$('fz-tone').value=Math.round(fzTone*1000)}
@@ -495,15 +511,15 @@ function build(){
   /* the fuzz sits between the tones and their level: every tone through one clipper together, so the tones make new tones between them. The dry way round it is for when it is switched out.
      The three kinds share the clipper and differ in what reaches it. Square: the tones as they are, so both halves of the wave clip alike. Fuzz: the tones pushed off centre by an amount that
      follows their loudness, as the bias of a two-transistor pedal shifts when it is driven, so the halves clip unevenly at any drive. Octave: the tones folded over first, which doubles a single tone's pitch.
-     A low-pass after the clipper stands in for a guitar speaker, and a high-pass takes off the steady push the uneven kinds leave */
+     A steep low-pass after the clipper stands in for a guitar speaker, which passes very little above a few thousand Hz, and a high-pass takes off the steady push the uneven kinds leave */
   fzDry=ctx.createGain();fzWet=ctx.createGain();fzIn=ctx.createGain();fzDir=ctx.createGain();fzBias=ctx.createGain();fzOct=ctx.createGain();
   fzPre=ctx.createBiquadFilter();fzPre.type='highpass';fzPre.frequency.value=50;fzPre.Q.value=.7;
   const fold=ctx.createWaveShaper();{const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.abs(2*i/(n-1)-1);fold.curve=c;fold.oversample='4x'}
   const slow=ctx.createBiquadFilter();slow.type='lowpass';slow.frequency.value=12;slow.Q.value=.5;const offc=ctx.createBiquadFilter();offc.type='highpass';offc.frequency.value=60;offc.Q.value=.7;
   fzSh=ctx.createWaveShaper();{const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.tanh(4*(2*i/(n-1)-1));fzSh.curve=c;fzSh.oversample='4x'}
-  fzHp=ctx.createBiquadFilter();fzHp.type='highpass';fzHp.frequency.value=70;fzHp.Q.value=.7;fzLp=ctx.createBiquadFilter();fzLp.type='lowpass';fzLp.Q.value=.8;fzLp2=ctx.createBiquadFilter();fzLp2.type='lowpass';fzLp2.Q.value=.6;
+  fzHp=ctx.createBiquadFilter();fzHp.type='highpass';fzHp.frequency.value=70;fzHp.Q.value=.7;fzLp=ctx.createBiquadFilter();fzLp.type='lowpass';fzLp.Q.value=.7;fzLp2=ctx.createBiquadFilter();fzLp2.type='lowpass';fzLp2.Q.value=1;fzLp3=ctx.createBiquadFilter();fzLp3.type='lowpass';fzLp3.Q.value=.6;
   merger.connect(fzDry);fzDry.connect(toneBus);merger.connect(fzPre);fzPre.connect(fzDir);fzDir.connect(fzIn);fzPre.connect(fold);fold.connect(slow);slow.connect(fzBias);fzBias.connect(fzIn);fold.connect(offc);offc.connect(fzOct);fzOct.connect(fzIn);
-  fzIn.connect(fzSh);fzSh.connect(fzHp);fzHp.connect(fzLp);fzLp.connect(fzLp2);fzLp2.connect(fzWet);fzWet.connect(toneBus);fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fzDir.gain.value=fzKind===2?0:1;fzBias.gain.value=fzKind===0?-.45:0;fzOct.gain.value=fzKind===2?2:0;fuzzSet();fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fuzzKind();
+  fzIn.connect(fzSh);fzSh.connect(fzHp);fzHp.connect(fzLp);fzLp.connect(fzLp2);fzLp2.connect(fzLp3);fzLp3.connect(fzWet);fzWet.connect(toneBus);fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fzDir.gain.value=fzKind===2?0:1;fzBias.gain.value=fzKind===0?-.45:0;fzOct.gain.value=fzKind===2?2:0;fuzzSet();fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fuzzKind();
   wobSum=ctx.createGain();wobSum.gain.value=1;
   /* reverb and hiss */
   conv=ctx.createConvolver();conv.buffer=makeIR();wet=ctx.createGain();wet.gain.value=rev?.6:0;conv.connect(wet);wet.connect(master);
@@ -634,9 +650,11 @@ function drawCatch(run){
   const cv=ccv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const c=cv.getContext('2d'),W=r.width,H=r.height,now=performance.now(),live=!!run&&pOn&&!!texPost,dimA=pOn?1:.4;
   c.setTransform(dp,0,0,dp,0,0);c.globalAlpha=1;c.fillStyle=C.paper||'#fff';c.fillRect(0,0,W,H);
-  const LM=31,RM=4,TM=4,BM=12,gw=(W-LM-RM)/NS,gh=(H-TM-BM)/NB,S=Math.min(gw,gh)-3,offer=live&&cNow==='offer'&&cLast?cLast:null,grace=live&&cNow==='kept'&&cLast?cLast:null;
+  const LL=loopLen(),P=live?posOf(cBar):0,LM=31,RM=4,TM=LL>1?14:4,BM=12,gw=(W-LM-RM)/NS,gh=(H-TM-BM)/NB,S=Math.min(gw,gh)-3,offer=live&&cur.kind==='offer'&&cLast?cLast:null,grace=live&&cur.kind==='kept'&&cLast?cLast:null;
   const fl=now-cKeptAt;if(fl<300&&!calm){c.globalAlpha=(1-fl/300)*.3;c.fillStyle=C.free;c.fillRect(0,0,W,H)}
-  const shown=offer?offer.pat:cPat,other=offer?cPat:grace?grace.pat:null;
+  const shown=offer?offer.pat:cLoop[P],other=offer?cLoop[offer.pos]:grace&&LL===1?grace.pat:null;
+  /* the bars of the loop along the top: the one sounding is filled, and the one an offer is for is blue */
+  if(LL>1){const bw=Math.min(26,(W-LM-RM)/LL-4),mark=offer?offer.pos:grace?grace.pos:-1;c.globalAlpha=dimA;for(let i=0;i<LL;i++){const x=LM+i*(bw+4);c.fillStyle=i===mark?C.free:C.ink;if(i===P&&live)c.fillRect(x,3,bw,6);else{c.strokeStyle=i===mark?C.free:C.dim;c.lineWidth=1;c.strokeRect(x+.5,3.5,bw-1,5)}}}
   c.globalAlpha=dimA;c.strokeStyle=C.rule;c.lineWidth=1;for(let i=4;i<NS;i+=4){const x=Math.round(LM+i*gw)+.5;c.beginPath();c.moveTo(x,TM);c.lineTo(x,H-BM);c.stroke()}
   c.font='9px '+C.mono;c.textBaseline='middle';c.textAlign='right';
   for(let b=0;b<NB;b++){const ym=TM+(NB-1-b+.5)*gh,m=shown[b]&65535,sh=m?Lib.classes(m).share:null,dr=m?1-cCond:1;
@@ -652,7 +670,7 @@ function drawCatch(run){
   if(offer){c.globalAlpha=1;c.strokeStyle=C.free;c.lineWidth=3;c.strokeRect(1.5,1.5,W-3,H-3);c.lineWidth=1}
   c.globalAlpha=1;
   const st=$('cstat');st.classList.toggle('on',!!offer);
-  setT(st,!run?'Start sound, then touch the picture to keep an offer.':!pOn?'The bar is switched out.':fl<1500?'Kept.':offer?'An offer. Touch to keep it.':grace?'That was an offer. Touch to keep it.':cHold?'The kept bar. Hold is on.':'The kept bar.')}
+  setT(st,!run?'Start sound, then touch the picture to keep an offer.':!pOn?'The bar is switched out.':fl<1500?'Kept.':offer?(LL>1?'An offer for bar '+(offer.pos+1)+'. Touch to keep it.':'An offer. Touch to keep it.'):grace?(LL>1?'That was an offer for bar '+(grace.pos+1)+'. Touch to keep it.':'That was an offer. Touch to keep it.'):LL>1?'Bar '+(P+1)+' of '+LL+'.'+(cHold?' Hold is on.':''):cHold?'The kept bar. Hold is on.':'The kept bar.')}
 function at(ev){const r=pad.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,bot=r.height-BOTPAD;return{x,y,c:clamp(Math.floor(x/(r.width/NC)),0,NC-1),r:clamp(Math.floor((bot-y)/((bot-TOP)/NR)),0,NR-1)}}
 function near(x,y,lim){let best=null,bd=lim*lim;for(const d of dots){const q=(d.px-x)*(d.px-x)+(d.py-y)*(d.py-y);if(q<bd){bd=q;best=d}}return best}
 function removeDot(d){const i=dots.indexOf(d);if(i<0)return;dots.splice(i,1);detach(d);for(const x of dots)x.mx=0}
@@ -709,9 +727,9 @@ const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
 function paintPads(){
   setT($('p-lvl-o'),Math.round(pLvl*100)+'%'+(pOn?'':' out'));setT($('ccond-o'),Math.round(cCond*100)+'%');
   setT($('cspread-o'),Math.abs(cSpread)<.02?'clicks':(cSpread>0?'falling, ':'rising, ')+(.25*Math.pow(16,Math.abs(cSpread))).toFixed(1)+'\u00d7');
-  setT($('ctune-o'),cTune<.005?'none':Math.round(cTune*100)+'%');paintCatch()}
-function paintCatch(){let n=0;for(const m of cPat)for(let i=0;i<NS;i++)n+=m>>i&1;setT($('ccount'),n+(n===1?' hit':' hits')+' in the kept bar. '+cKeeps+' kept of '+cOffers+' offered.');$('cback').disabled=!cHist.length;$('chold').setAttribute('aria-pressed',cHold)}
-function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ccond').value=Math.round(cCond*1000);$('cspread').value=Math.round((cSpread+1)*500);$('ctune').value=Math.round(cTune*1000)}
+  setT($('ctune-o'),cTune<.005?'none':Math.round(cTune*100)+'%');setT($('cdrone-o'),Math.round(cDrone*100)+'%');paintCatch()}
+function paintCatch(){const LL=loopLen();let n=0;for(let b=0;b<LL;b++)for(const m of cLoop[b])for(let i=0;i<NS;i++)n+=m>>i&1;setT($('ccount'),n+(n===1?' hit':' hits')+' in the kept '+(LL>1?'loop of '+LL+' bars':'bar')+'. '+cKeeps+' kept of '+cOffers+' offered.');$('cback').disabled=!cHist.length;$('chold').setAttribute('aria-pressed',cHold)}
+function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ccond').value=Math.round(cCond*1000);$('cspread').value=Math.round((cSpread+1)*500);$('ctune').value=Math.round(cTune*1000);$('cdrone').value=Math.round(cDrone*1000)}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. It may stutter while the screen is off.';
   setT($('engine'),(engine==='audio'?'The bar plays on the audio thread.':engine==='page'?'The bar plays '+pg:canThread===true?'The bar is ready to play on the audio thread.':canThread===false?'The bar will play '+pg:'')+(wk?' Bars are made on a thread of their own.':' Bars are made on the page thread.'))}
 /* ask, before any sound, whether the audio thread will take the code */
@@ -750,7 +768,7 @@ $('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gai
 const pslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
 pslide('p-lvl',x=>{pLvl=x});
 {const cs=(id,fn)=>$(id).addEventListener('input',ev=>{fn(+ev.target.value);paintOut();touch()});
-  cs('ccond',x=>{cCond=x/1000});cs('ctune',x=>{cTune=x/1000});cs('cspread',x=>{const v=x/500-1;cSpread=Math.abs(v)<.04?0:clamp(v,-1,1)})}
+  cs('ccond',x=>{cCond=x/1000});cs('ctune',x=>{cTune=x/1000});cs('cdrone',x=>{cDrone=x/1000});cs('cspread',x=>{const v=x/500-1;cSpread=Math.abs(v)<.04?0:clamp(v,-1,1)})}
 $('p-on').addEventListener('change',ev=>{pOn=ev.target.checked;paintOut();touch();texSend()});
 $('cback').addEventListener('click',back);
 $('chold').addEventListener('click',()=>{cHold=!cHold;paintCatch();touch()});
@@ -833,7 +851,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftfuzz.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat,cHist:cHist.slice(-30),cCond,cSpread,cTune,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cLoop[0],cLoop,cLen,cHist:cHist.slice(-20),cCond,cSpread,cTune,cDrone,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -847,8 +865,9 @@ function boot(data){
     if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss===true;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
-    {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;pOn=s.pOn!==false;pLvl=num('pLvl',0,1,pLvl);const okPat=q=>Array.isArray(q)&&q.length===NB&&q.every(m=>Number.isInteger(m)&&m>=0&&m<65536);
-      if(okPat(s.cPat))cPat=s.cPat.slice();if(Array.isArray(s.cHist))cHist=s.cHist.filter(okPat).slice(-60).map(q=>q.slice());cCond=num('cCond',0,1,cCond);cSpread=num('cSpread',-1,1,cSpread);cTune=num('cTune',0,1,cTune);
+    {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;pOn=s.pOn!==false;pLvl=num('pLvl',0,1,pLvl);const okPat=q=>Array.isArray(q)&&q.length===NB&&q.every(m=>Number.isInteger(m)&&m>=0&&m<65536),okLoop=l=>Array.isArray(l)&&l.length===8&&l.every(okPat);
+      if(okLoop(s.cLoop))cLoop=s.cLoop.map(q=>q.slice());else if(okPat(s.cPat))cLoop=rep8(s.cPat);cLen=int('cLen',0,LENB.length-1,0);cDrone=num('cDrone',0,1,cDrone);
+      if(Array.isArray(s.cHist))cHist=s.cHist.map(h=>okPat(h)?{len:0,loop:rep8(h)}:h&&okLoop(h.loop)&&Number.isInteger(h.len)?{len:clamp(h.len,0,LENB.length-1),loop:h.loop.map(q=>q.slice())}:null).filter(Boolean).slice(-40);cCond=num('cCond',0,1,cCond);cSpread=num('cSpread',-1,1,cSpread);cTune=num('cTune',0,1,cTune);
       cEvery=int('cEvery',0,EVERY.length-1,cEvery);cReach=int('cReach',0,REACH.length-1,cReach);cHold=s.cHold===true;cKeeps=int('cKeeps',0,1e9,0);cOffers=int('cOffers',0,1e9,0);if(WINS.includes(s.win))winOpen=s.win;hints=s.hints===true;
       if(HEADS.some(h=>h[0]===s.orgMode))orgMode=s.orgMode;if(HEADNS.includes(s.orgN))orgN=s.orgN;if(Array.isArray(s.orgPath))orgPath=s.orgPath.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);ox=Number.isInteger(s.ox)?clamp(s.ox,0,NC-1):0;oy=Number.isInteger(s.oy)?clamp(s.oy,0,NR-1):0}
     if(Array.isArray(s.path))path=s.path.filter(q=>q&&typeof q.t==='number'&&typeof q.x==='number'&&typeof q.y==='number').slice(0,800);phx=hx;phy=hy;headSet()}
@@ -859,7 +878,7 @@ function boot(data){
     chips('waves',WAVES,x=>x[1],()=>WAVES.findIndex(w=>w[0]===wave),i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}),
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
-    chips('cevery',EVERY,x=>String(x),()=>cEvery,i=>{cEvery=i}),chips('creach',REACH,x=>String(x),()=>cReach,i=>{cReach=i}),
+    chips('clenc',LENB,x=>String(x),()=>cLen,i=>setLen(i)),chips('cevery',EVERY,x=>String(x),()=>cEvery,i=>{cEvery=i}),chips('creach',REACH,x=>String(x),()=>cReach,i=>{cReach=i}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>setNotes(i)),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('fzkc',FZK,x=>x,()=>fzKind,i=>{fzKind=i;fuzzKind()}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));

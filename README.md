@@ -111,6 +111,8 @@ The square, tones, origin and kick of Drift origin, with a drum beat that is gro
 - The energy of a band is fixed, so only some rhythms can be had whole: one hit, or hits spaced evenly. Any other rhythm leaks onto other steps as quieter hits that were not asked for. The picture shows them as small grey squares.
 - Condense is the share of each band that keeps to its steps. Spread is how long a hit takes to arrive: a click in the middle, falling like a struck skin to the right, rising like a drip to the left. Tuned is how much of the sound sits on the tones' pitches.
 - Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
+- The kept loop can be 1, 2, 4 or 8 bars long. A longer loop starts as the shorter one played again, and each offer changes one bar of it, so the bars grow apart as offers are kept. The small boxes over the picture are the bars of the loop.
+- Drone sets how loud the part of the bar that is not hits is, for hits in a quieter bed.
 - Start over goes back to drone with one hit. Start from a plain beat puts a low hit on steps 1 and 9, a mid hit on 5 and 13 and a high hit on the four off-beats, so the three sliders have a kit to work on at once.
 
 It installs to a home screen the same way, from `/drift-catch/`.
@@ -135,6 +137,7 @@ Drift catch with every tone sent through one fuzz, and a choice of what notes th
 - **Fuzz.** All the tones go through one clipper together, so they make new tones at their sums and differences. On small-number ratios those land on the chord's own harmonics and the chord fuses. Three kinds: Fuzz clips the two halves of the wave unevenly, Square clips them evenly, Octave folds the wave over first so a single tone comes out an octave up. Drive, and a Tone low-pass standing in for a speaker. The caught bar stays clean beside it.
 - **Notes.** The columns can hold Small ratios (the set the other pages use), Wider top (9/4 and 8/3 added above the octave), Sevens (8/7, 7/6, 9/7, 12/7, 7/4, 7/3), Pentatonic, or Minor pentatonic. Left of the origin every ratio turns upside down, as before. Changing the set sends each tone to the nearest note of the new one.
 - **Tuning.** Just leaves each note on its ratio. Piano shifts each to the nearest of twelve equal steps, and the columns then show steps from the base. Under the fuzz a tempered major third beats 8.7 times a second at a base of 220 Hz, where the just one holds still.
+- The fuzz's Tone is a steep low-pass, and the drone starts lower here than on Drift catch, since both fill the same high range.
 - The beat is caught as on Drift catch, and its drone rings at the tones' pitches in whichever tuning is chosen. A first visit starts from the bar last kept on Drift catch.
 
 It installs to a home screen the same way, from `/drift-fuzz/`.
