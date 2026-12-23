@@ -100,3 +100,16 @@ Drift hands with its four synthesized pads replaced by one recorded loop to slow
 - Try, Keep, Erase, as on Drift hands: what is played can be kept and repeats every 4, 8, 16 or 32 kicks.
 
 It installs to a home screen the same way, from `/drift-screw/`.
+
+## Drift catch
+
+The square, tones, origin and kick of Drift origin, with a drum beat that is grown out of a drone and caught, not programmed, in `drift-catch/`.
+
+- One bar of sound plays round and round in time with the kick. Its spectrum never changes: pink from bottom to top, with a struck ring at each harmonic of each tone on the square.
+- What a pattern changes is only when each band's partials arrive. Where a band arrives together there is a hit. Where it arrives whenever, that band is drone. So every hit is made of drone that is no longer there.
+- The page plays the kept bar, then an offer: the kept bar with a hit added, taken away, or shifted a step. Touch the picture while the offer plays, or during the bar after it, and the offer becomes the kept bar. Leave it and it is dropped. Back returns to the bar kept before.
+- The energy of a band is fixed, so only some rhythms can be had whole: one hit, or hits spaced evenly. Any other rhythm leaks onto other steps as quieter hits that were not asked for. The picture shows them as small grey squares.
+- Condense is the share of each band that keeps to its steps. Spread is how long a hit takes to arrive: a click in the middle, falling like a struck skin to the right, rising like a drip to the left. Tuned is how much of the sound sits on the tones' pitches.
+- Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
+
+It installs to a home screen the same way, from `/drift-catch/`.
