@@ -29,6 +29,9 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 .dim{color:var(--dim);font-size:15px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#org-say:empty{display:none}
+#org-say{margin:8px 0 0}
+#org-clear{margin-top:8px}
 </style>
 </head>
 <body>
@@ -168,7 +171,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <section class="win" id="w-origin" hidden aria-label="Origin">
 <div class="win-h"><span>Origin</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="origin">Close</button></div>
 <div class="ctls">
-  <div><span id="org-l">Origin</span><div class="chips" id="orgs" role="group" aria-labelledby="org-l"></div><p class="dim hint" id="org-hint"></p></div>
+  <div><span id="org-l">Origin</span><div class="chips" id="orgs" role="group" aria-labelledby="org-l"></div><p class="dim hint" id="org-hint"></p><p class="dim" id="org-say"></p><button type="button" id="org-clear" hidden>Clear the path</button></div>
   <div><span id="orgn-l">One trip of the origin every</span><div class="chips" id="orgns" role="group" aria-labelledby="orgn-l"></div><p class="dim hint">Beats for one lap of the circle, or one there-and-back of your path. Roam stays loose.</p></div>
 </div>
 
@@ -625,12 +628,14 @@ function orgStep(dt){if(orgDrag||orgMode==='still'||!ctx||!playing)return;const 
   const q=orgCell(ofx,ofy);setOrigin(q[0],q[1])}
 function setOrigin(c,r){c=clamp(c|0,0,NC-1);r=clamp(r|0,0,NR-1);if(c===ox&&r===oy)return;const rows=r!==oy;ox=c;oy=r;
   if(rows)for(const d of dots){d.mx=0;if(d.a)lfoStart(d,ctx.currentTime+.03)}touch();paintList()}
+/* a drawn path keeps the origin on its way, which makes it hard to catch and drag afresh. Clearing the path stops it where it is, ready to be dragged along a new one */
+$('org-clear').addEventListener('click',()=>{orgPath=[];orgRec=null;orgSet();paintCtl();touch()});
 pad.addEventListener('pointerdown',ev=>{ev.preventDefault();try{pad.setPointerCapture(ev.pointerId)}catch(e){}
   const p=at(ev);if(space&&Math.hypot(p.x-(hx*PW+Math.sin(ha)*30),p.y-(hy*PH-Math.cos(ha)*30))<18){if(face){face=false;paintCtl()}drags.set(ev.pointerId,{turn:true});return}
   if(space&&Math.hypot(p.x-hx*PW,p.y-hy*PH)<24){headDrag=true;if(headMode==='loop'){rec=[{t:0,x:hx,y:hy}];recT0=performance.now()}drags.set(ev.pointerId,{head:true});return}
   let d=near(p.x,p.y,26),fresh=false;
   /* the origin's handle: a drag from it moves the origin, a tap on it is a tap on that crossing. A tone on a neighbouring crossing keeps its own touch */
-  {const dO=Math.hypot(p.x-orgX,p.y-orgY);if(dO<22&&(!d||(d.c===ox&&d.r===oy)||dO<=Math.hypot(p.x-d.px,p.y-d.py))){if(orgMode==='loop'){orgRec=[{t:0,x:clamp(p.x/PW,0,1),y:clamp(p.y/PH,0,1)}];orgRecT0=performance.now()}drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});return}}
+  {const dO=Math.hypot(p.x-orgX,p.y-orgY);if(dO<(orgMode==='loop'&&orgPath.length>1?34:22)&&(!d||(d.c===ox&&d.r===oy)||dO<=Math.hypot(p.x-d.px,p.y-d.py))){if(orgMode==='loop'){orgRec=[{t:0,x:clamp(p.x/PW,0,1),y:clamp(p.y/PH,0,1)}];orgRecT0=performance.now()}drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});return}}
   if(!d){if(dots.length<MAXD){d=mkDot(p.c,p.r);dots.push(d);if(ctx)attach(d,ctx.currentTime+.03);for(const x of dots)x.mx=0}else{d=near(p.x,p.y,1e4);place(d,p.c,p.r)}fresh=true}
   d.drag=true;drags.set(ev.pointerId,{d,x:p.x,y:p.y,t:performance.now(),fresh,moved:false});touch();paintList()});
 pad.addEventListener('pointermove',ev=>{const s=drags.get(ev.pointerId);if(!s)return;const p=at(ev);if(s.turn){ha=Math.atan2(p.x-hx*PW,-(p.y-hy*PH));touch();return}
@@ -673,7 +678,8 @@ function paintCtl(){
   padCtl();  $('base').value=Math.round(clamp(baseFrom(base),0,1)*1000);$('k-lvl').value=Math.round(kLvl*1000);$('depth').value=Math.round(depth*1000);$('wander').value=Math.round(wander*1000);$('fm').value=Math.round(fm*1000);$('wob').value=Math.round(wob*1000);$('hiss-lvl').value=Math.round(hissLvl*1000);$('vol').value=Math.round(vol*1000);$('tones-lvl').value=Math.round(tonesLvl*1000);
   $('k-on').checked=kOn;$('rev').checked=rev;$('hiss').checked=hiss;for(const p of paints)p();paintOut();
   $('space').setAttribute('aria-pressed',space);setT($('space'),space?'Space on':'Space off');$('headctl').hidden=!space;$('face').setAttribute('aria-pressed',face);
-  setT($('org-hint'),orgMode==='still'?'The origin stays where you put it.':orgMode==='circle'?'The origin circles the middle of the grid, from wherever you put it. Every tone changes as it reaches a new crossing.':orgMode==='roam'?'The origin drifts around the crossing where you put it.':orgPath.length>1?'The origin travels the path you drew, back and forth. Drag it again to draw a new one.':'Drag the origin along a path. It will keep travelling it, back and forth.');
+  setT($('org-hint'),orgMode==='still'?'The origin stays where you put it.':orgMode==='circle'?'The origin circles the middle of the grid, from wherever you put it. Every tone changes as it reaches a new crossing.':orgMode==='roam'?'The origin drifts around the crossing where you put it.':orgPath.length>1?'The origin travels the path you drew, back and forth. Clear the path to stop it, then drag it along a new one.':'Drag the origin along a path. It will keep travelling it, back and forth.');
+  $('org-clear').hidden=!(orgMode==='loop'&&orgPath.length>1);setT($('org-say'),orgMode==='loop'&&orgPath.length<2?'No path yet. Drag the small square on the grid along one.':'');
   setT($('head-hint'),headMode==='still'?'The head stays where you put it.':headMode==='circle'?'The head circles the middle of the square, from wherever you put it.':headMode==='roam'?'The head drifts around the spot where you put it.':path.length>1?'The head travels the path you drew, back and forth. Drag it again to draw a new one.':'Drag the head along a path. It will keep travelling it, back and forth.');
   const rv=$('recvid');rv.hidden=!canVid();rv.setAttribute('aria-pressed',recVid);setT(rv,'Record the square too: '+(recVid?'on':'off'))}
 const rowEls=new Map();
