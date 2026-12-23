@@ -127,3 +127,14 @@ The square, tones, origin and kick of Drift origin, where a dot can also be a br
 - It shares its loop with Drift screw: a loop loaded on either page is the loop on both. Tone, Grit and Wobble are as on Drift screw. Each break has its own volume in the list with the tones.
 
 It installs to a home screen the same way, from `/drift-canon/`.
+
+## Drift fuzz
+
+Drift catch with every tone sent through one fuzz, and a choice of what notes the square holds, in `drift-fuzz/`.
+
+- **Fuzz.** All the tones go through one clipper together, so they make new tones at their sums and differences. On small-number ratios those land on the chord's own harmonics and the chord fuses. Three kinds: Fuzz clips the two halves of the wave unevenly, Square clips them evenly, Octave folds the wave over first so a single tone comes out an octave up. Drive, and a Tone low-pass standing in for a speaker. The caught bar stays clean beside it.
+- **Notes.** The columns can hold Small ratios (the set the other pages use), Wider top (9/4 and 8/3 added above the octave), Sevens (8/7, 7/6, 9/7, 12/7, 7/4, 7/3), Pentatonic, or Minor pentatonic. Left of the origin every ratio turns upside down, as before. Changing the set sends each tone to the nearest note of the new one.
+- **Tuning.** Just leaves each note on its ratio. Piano shifts each to the nearest of twelve equal steps, and the columns then show steps from the base. Under the fuzz a tempered major third beats 8.7 times a second at a base of 220 Hz, where the just one holds still.
+- The beat is caught as on Drift catch, and its drone rings at the tones' pitches in whichever tuning is chosen. A first visit starts from the bar last kept on Drift catch.
+
+It installs to a home screen the same way, from `/drift-fuzz/`.
