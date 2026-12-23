@@ -111,6 +111,7 @@ The square, tones, origin and kick of Drift origin, with a drum beat that is gro
 - The energy of a band is fixed, so only some rhythms can be had whole: one hit, or hits spaced evenly. Any other rhythm leaks onto other steps as quieter hits that were not asked for. The picture shows them as small grey squares.
 - Condense is the share of each band that keeps to its steps. Spread is how long a hit takes to arrive: a click in the middle, falling like a struck skin to the right, rising like a drip to the left. Tuned is how much of the sound sits on the tones' pitches.
 - Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
+- Start over goes back to drone with one hit. Start from a plain beat puts a low hit on steps 1 and 9, a mid hit on 5 and 13 and a high hit on the four off-beats, so the three sliders have a kit to work on at once.
 
 It installs to a home screen the same way, from `/drift-catch/`.
 

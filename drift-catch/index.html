@@ -198,8 +198,8 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div><span id="creach-l">Changes in an offer</span><div class="chips" id="creach" role="group" aria-labelledby="creach-l"></div><p class="dim hint">How far an offer is from the kept bar. One change is a small step; four is a leap.</p></div>
 </div>
 <p class="dim hint">In the picture a square is the share of its band that lands on that step, so a band with one hit shows one large square and a band with eight shows eight small ones. Hits spaced evenly can be had whole. Any other rhythm leaks, and the leak shows as small grey squares: quieter hits that were not asked for. Blue marks what an offer changes.</p>
-<div class="acts"><button id="cnew" type="button">Start over</button></div>
-<p class="dim hint">Start over goes back to drone with a single hit. Back, beside the picture, returns to the bar kept before this one.</p>
+<div class="acts"><button id="cnew" type="button">Start over</button><button id="cbeat" type="button">Start from a plain beat</button></div>
+<p class="dim hint">Start over goes back to drone with a single hit. Start from a plain beat puts a low hit on steps 1 and 9, a mid hit on 5 and 13 and a high hit on the four off-beats, so the sliders have a kit to work on at once. Back, beside the picture, returns to the bar kept before either.</p>
 </section>
 <section class="win" id="w-takes" hidden aria-label="Takes">
 <div class="win-h"><span id="tk-l">Takes</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="takes">Close</button></div>
@@ -366,7 +366,9 @@ function keep(){if(!cLast)return false;cHist.push(cPat.slice());if(cHist.length>
 /* the kept bar set by any other means: whatever was on offer is void */
 function setKept(q){cPat=q;cGen++;cLast=null;touch();paintCatch()}
 function back(){if(cHist.length)setKept(cHist.pop())}
-function startOver(){cHist.push(cPat.slice());if(cHist.length>60)cHist.shift();setKept(freshPat())}
+function startFrom(q){cHist.push(cPat.slice());if(cHist.length>60)cHist.shift();setKept(q)}
+/* a plain beat, made only of rhythms a band can have whole: the low band on steps 1 and 9, a mid band on 5 and 13, the top band on the four off-beats */
+const PLAIN=[0,257,0,0,0,4112,0,17476];
 /* called many times a second. It follows the bar lines, keeps the kept bar's table true to the settings, and sends the engine what the next bar should be:
    after an offer, the kept bar again; after enough kept bars, an offer */
 function conduct(now,run){
@@ -698,7 +700,8 @@ pslide('p-lvl',x=>{pLvl=x});
 $('p-on').addEventListener('change',ev=>{pOn=ev.target.checked;paintOut();touch();texSend()});
 $('cback').addEventListener('click',back);
 $('chold').addEventListener('click',()=>{cHold=!cHold;paintCatch();touch()});
-{const b=$('cnew');let armed=0;b.addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();b.textContent='Tap again to start over';setTimeout(()=>{b.textContent='Start over'},4000);return}armed=0;b.textContent='Start over';startOver()})}
+{const arm=(id,label,again,fn)=>{const b=$(id);let armed=0;b.addEventListener('click',()=>{if(Date.now()-armed>4000){armed=Date.now();b.textContent=again;setTimeout(()=>{if(armed)b.textContent=label},4000);return}armed=0;b.textContent=label;fn()})};
+  arm('cnew','Start over','Tap again to start over',()=>startFrom(freshPat()));arm('cbeat','Start from a plain beat','Tap again for the plain beat',()=>startFrom(PLAIN.slice()))}
 /* the one gesture: a touch on the picture keeps the bar on offer */
 {const go=ev=>{ev.preventDefault();if(!playing&&!userStopped){start();return}keep()};
   ccv.addEventListener('pointerdown',go);ccv.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev)});ccv.addEventListener('contextmenu',ev=>ev.preventDefault())}
