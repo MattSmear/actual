@@ -463,8 +463,8 @@ async function takeBytes(bytes,name,beats){const ab=await decode(bytes.slice(0))
   setLoop({L:l,R:r,sr,beats},name,true);return L.length-a>max}
 function loopDb(){return new Promise(res=>{if(inClaude||!window.indexedDB){res(null);return}try{const q=indexedDB.open('drift-screw-loop',1);q.onupgradeneeded=()=>{q.result.createObjectStore('loop')};q.onsuccess=()=>res(q.result);q.onerror=q.onblocked=()=>res(null)}catch(e){res(null)}})}
 async function loopKeep(rec){const db=await loopDb();if(!db)return false;return new Promise(res=>{try{const x=db.transaction('loop','readwrite');if(rec)x.objectStore('loop').put(rec,'file');else x.objectStore('loop').delete('file');x.oncomplete=()=>res(true);x.onerror=x.onabort=()=>res(false)}catch(e){res(false)}})}
-async function loopBack(){const db=await loopDb();if(!db)return;try{const rec=await new Promise((ok,no)=>{const q=db.transaction('loop','readonly').objectStore('loop').get('file');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-    if(rec&&rec.bytes){await takeBytes(rec.bytes,rec.name||'your loop',BEATS[lBeats]);paintCtl()}}catch(e){}}
+async function loopBack(nb){const db=await loopDb();if(!db)return;try{const rec=await new Promise((ok,no)=>{const q=db.transaction('loop','readonly').objectStore('loop').get('file');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+    if(rec&&rec.bytes){await takeBytes(rec.bytes,rec.name||'your loop',BEATS[nb]);paintCtl()}}catch(e){}}
 async function loadFile(f){if(!f)return;loopSay('Reading '+f.name+' \u2026');
   try{const bytes=await f.arrayBuffer(),long=await takeBytes(bytes,f.name,0),kept=await loopKeep({name:f.name,bytes});
     loopSay((long?'Only the first 45 seconds are used. ':'')+(kept?'Kept on this device for next time.':inClaude?'It stays until this page is closed.':'It could not be kept for next time.'));paintCtl();touch()}
@@ -909,7 +909,7 @@ function boot(data){
     chips('pgrids',GRIDS,x=>String(x),()=>pGrid,i=>{pGrid=i;for(let v=0;v<4;v++){pR[v]=Math.min(pR[v],barSteps());pSh[v]%=barSteps()}texSend()}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
-  setLoop(standIn(),'',false);loopBack();
+  {const nb=lBeats;setLoop(standIn(),'',false);loopBack(nb)}   /* the stand-in is 16 beats; a loop of the player's own keeps the length they set for it */
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
   loadTakes();
   for(const b of document.querySelectorAll('[data-win]'))b.addEventListener('click',()=>setWin(b.classList.contains('win-x')?'':(winOpen===b.dataset.win?'':b.dataset.win)));

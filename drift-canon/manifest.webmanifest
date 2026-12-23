@@ -1,0 +1,15 @@
+{
+  "name": "Drift canon",
+  "short_name": "Drift canon",
+  "description": "One drum loop played at several speeds at once over a steady kick: a dot on a square of ratios is a break that runs ahead or drags, and snaps back into step.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

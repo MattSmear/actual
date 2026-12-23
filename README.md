@@ -113,3 +113,16 @@ The square, tones, origin and kick of Drift origin, with a drum beat that is gro
 - Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
 
 It installs to a home screen the same way, from `/drift-catch/`.
+
+## Drift canon
+
+The square, tones, origin and kick of Drift origin, where a dot can also be a break: the loop of Drift screw, read at a ratio of its speed, in `drift-canon/`.
+
+- Set "Place a" to Break and touch the square. A square dot is a break; up to four at once. Round dots are tones, as before.
+- A break's column is its speed against the loop locked to the kick, and its pitch moves with its speed, the way tape does. On 1/1 it is the locked loop. On 3/2 it runs half again as fast and a fifth up. On 2/3 it drags a fifth down. So the breaks are in tune with each other and in polyrhythm at once.
+- A break that is not on 1/1 runs ahead of the locked loop or falls behind it. Its row is how often it snaps back to where the locked loop is: every 4 beats, every 2, every beat, up to 4 times a beat. On the grid's bottom row it runs free until the tones' phase reset. Below the origin it snaps off the beat.
+- The origin sits in the middle to begin with, so the columns to its left are the slow ones: 5/6, 4/5, 3/4, 2/3.
+- Under the square is the loop's sound from start to end, with a line where each break is reading it.
+- It shares its loop with Drift screw: a loop loaded on either page is the loop on both. Tone, Grit and Wobble are as on Drift screw. Each break has its own volume in the list with the tones.
+
+It installs to a home screen the same way, from `/drift-canon/`.
