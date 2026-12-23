@@ -417,7 +417,8 @@ const WG=()=>{const w=WAVES.find(x=>x[0]===wave);return w?w[2]:1};
 let ctx=null,Kref=0,Tref=0,fbCur=0,K0=0,nextResetK=0,aBase=0,aDiv=-1,aOct=-1,aHpb=-1,clockBusy=0,wobT=0;
 const beatPos=t=>fbCur?Kref+(t-Tref)*fbCur:0,beatTime=k=>Tref+(k-Kref)/fbCur;
 /* the textures count kicks, not beats: kick position is beat position times hits per beat */
-const texP=()=>({p:{on:playing&&pOn,grid:GRIDS[pGrid],swing:pSwing/100,bars:LENS[pLen],mode:pMode,level:pLvl,r:pR.slice(),sh:pSh.slice(),beats:BEATS[lBeats],bpk:BPKS[lBpk][0]/BPKS[lBpk][1],tone:lTone,grit:lGrit,wow:lWow}});
+/* the loop's level slider tops out at half of full strength */
+const texP=()=>({p:{on:playing&&pOn,grid:GRIDS[pGrid],swing:pSwing/100,bars:LENS[pLen],mode:pMode,level:pLvl*.5,r:pR.slice(),sh:pSh.slice(),beats:BEATS[lBeats],bpk:BPKS[lBpk][0]/BPKS[lBpk][1],tone:lTone,grit:lGrit,wow:lWow}});
 const bufSend=()=>{if(texPost&&srcL)texPost({buf:{L:srcL,R:srcR,sr:srcSR}})};
 const loopSegs=()=>{const out=[];for(let v=0;v<4;v++){const o=v*FINE;let c=0;while(c<FINE){if(!lpOn[o+c]){c++;continue}let e=c+1;while(e<FINE&&lpOn[o+e]&&lpX[o+e]===lpX[o+c]&&lpY[o+e]===lpY[o+c])e++;out.push([v,c,e,+lpX[o+c].toFixed(3),+lpY[o+c].toFixed(3)]);c=e}}return out};
 const loopTaps=()=>{const out=[];for(let v=0;v<4;v++)for(const t of lpTaps[v])out.push([v,t[0],t[1],t[2]]);return out};
