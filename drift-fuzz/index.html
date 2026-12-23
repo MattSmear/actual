@@ -216,6 +216,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div class="ctl"><label for="cspread">Spread</label><output id="cspread-o" for="cspread"></output><input type="range" id="cspread" min="0" max="1000" step="1"><p class="dim hint">How long a hit takes to arrive. In the middle it is a click. To the right the low bands fall in pitch, as a struck skin does, and the higher bands burst. To the left every band rises, as a drip does.</p></div>
   <div class="ctl"><label for="ctune">Tuned</label><output id="ctune-o" for="ctune"></output><input type="range" id="ctune" min="0" max="1000" step="1"><p class="dim hint">How much of each band sits on the pitches of the tones. At none the bar is plain pink noise. At full, each hit rings the chord on the square.</p></div>
   <div class="ctl"><label for="cdrone">Drone</label><output id="cdrone-o" for="cdrone"></output><input type="range" id="cdrone" min="0" max="1000" step="1"><p class="dim hint">How loud the part of the bar that is not hits is. At full the bar keeps all it has, as drone or as hits. Lower, the hits stand in a quieter bed.</p></div>
+  <div class="ctl"><label for="cbright">Bright</label><output id="cbright-o" for="cbright"></output><input type="range" id="cbright" min="0" max="1000" step="1"><p class="dim hint">How much of the bar's top end is let through. At full the bar is pink, with as much in each high octave as in each low one, which the ear takes as hiss. Lower, the bed turns from hiss to a darker rush and the high hits soften with it.</p></div>
   <div><span id="clen-l">The loop, in bars</span><div class="chips" id="clenc" role="group" aria-labelledby="clen-l"></div><p class="dim hint">The kept bar plays in every bar of the loop, so an offer you keep is heard in the next bar and every bar after. The last bar of the loop is the turn: the kept bar with a few changes of its own. A loop of eight has a lesser turn at bar four as well. Now and then an offer is for a turn, and the line above the picture says so. The small boxes over the picture are the bars of the loop, with the turns standing taller, and in a turn the changed places are ringed.</p></div>
   <div><span id="cevery-l">An offer every, in bars</span><div class="chips" id="cevery" role="group" aria-labelledby="cevery-l"></div><p class="dim hint">At 2 the kept bar and an offer take turns. At 8 the kept bar plays seven times between offers.</p></div>
   <div><span id="creach-l">Changes in an offer</span><div class="chips" id="creach" role="group" aria-labelledby="creach-l"></div><p class="dim hint">How far an offer is from the kept bar. One change is a small step; four is a leap.</p></div>
@@ -294,13 +295,13 @@ function classes(mask){mask&=65535;let got=seen.get(mask);if(got)return got;
 const hsh=(k,s)=>{let x=(Math.imul(k,2654435761)^Math.imul(s,40503))>>>0;x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;x=Math.imul(x,3266489917);x^=x>>>16;return(x>>>0)/4294967296};
 const work=new Map();
 /* o: pat (for each band, a 16-bit mask of the steps where it arrives), T (the bar in seconds), base (Hz), tones (pairs: ratio of the base, level),
-   cond (the share of partials that keep their appointment), drone (how loud the partials that keep none are, 0 to 1), spread (-1 to 1: how long a hit is; above 0 the low bands fall in pitch and the rest
+   cond (the share of partials that keep their appointment), drone (how loud the partials that keep none are, 0 to 1), bright (1 leaves the bar pink; lower, each band above the third is turned down by a further step, up to 9 dB a band), spread (-1 to 1: how long a hit is; above 0 the low bands fall in pitch and the rest
    burst, below 0 every band rises), tune (how much of each band sits on the tones) */
 function makeTable(o){
   const T=o.T,f0=1/T,base=o.base;let TN=16384;while(TN<36000*T&&TN<262144)TN*=2;
   let w=work.get(TN);if(!w){work.clear();w={reL:new Float64Array(TN),imL:new Float64Array(TN),reR:new Float64Array(TN),imR:new Float64Array(TN)};work.set(TN,w)}
   const{reL,imL,reR,imR}=w;reL.fill(0);imL.fill(0);reR.fill(0);imR.fill(0);
-  const dn=o.drone==null?1:o.drone,kmax=Math.min(TN/2-1,Math.floor(Math.min(12000,.43*TN*f0)/f0)),s=o.spread,len=.25*Math.pow(16,Math.abs(s)),g=o.tune,flo=1-.8*g,G=5*g,Q=90;
+  const dn=o.drone==null?1:o.drone,dark=9*(1-(o.bright==null?1:o.bright)),kmax=Math.min(TN/2-1,Math.floor(Math.min(12000,.43*TN*f0)/f0)),s=o.spread,len=.25*Math.pow(16,Math.abs(s)),g=o.tune,flo=1-.8*g,G=5*g,Q=90;
   /* the resonances: the first six harmonics of each tone, and the two octaves under the base where the kick lives */
   const pk=[];for(const t of o.tones||[])for(let h=1;h<=6;h++){const F=t[0]*base*h;if(F<12000)pk.push(F,F/(2*Q),t[1]/Math.pow(h,.8))}pk.push(base/2,base/(4*Q),.7,base/4,base/(8*Q),.7);
   let tot=0;
@@ -314,7 +315,7 @@ function makeTable(o){
       if(m&&hsh(k,2)<o.cond){const p=cl[k%NS]-TAU*L*S,c=Math.cos(p),d=Math.sin(p),xr=hr*c-hi*d,xi=hr*d+hi*c;reL[k]=reR[k]=xr;imL[k]=imR[k]=xi}
       else{const a=Math.hypot(hr,hi)*dn,pl=TAU*hsh(k,4),pr=TAU*hsh(k,5);reL[k]=a*Math.cos(pl);imL[k]=a*Math.sin(pl);reR[k]=a*Math.cos(pr);imR[k]=a*Math.sin(pr)}}
     /* each band keeps its own share of the whole, wherever the tones sit */
-    const sc=Math.sqrt(BW[b]/(E+1e-30));tot+=BW[b];for(let k=k0;k<=k1;k++){reL[k]*=sc;imL[k]*=sc;reR[k]*=sc;imR[k]*=sc;reL[TN-k]=reL[k];imL[TN-k]=-imL[k];reR[TN-k]=reR[k];imR[TN-k]=-imR[k]}}
+    const sc=Math.sqrt(BW[b]/(E+1e-30))*Math.pow(10,-dark*Math.max(0,b-2)/20);tot+=BW[b];for(let k=k0;k<=k1;k++){reL[k]*=sc;imL[k]*=sc;reR[k]*=sc;imR[k]*=sc;reL[TN-k]=reL[k];imL[TN-k]=-imL[k];reR[TN-k]=reR[k];imR[TN-k]=-imR[k]}}
   fft(reL,imL);fft(reR,imR);
   const gn=.14/Math.sqrt(2*tot+1e-30),L=new Float32Array(TN),R=new Float32Array(TN);for(let i=0;i<TN;i++){L[i]=reL[i]*gn;R[i]=reR[i]*gn}return{L,R}}
 /* one small change to a pattern: a hit added, a hit taken away, or a hit shifted a step. The fuller the bar, the likelier a hit is taken away */
@@ -354,7 +355,7 @@ const EVERY=[2,4,8],REACH=[1,2,4],LENB=[1,2,4,8],NB=Lib.NB,NS=Lib.NS;
 const freshPat=()=>{const q=[0,0,0,0,0,0,0,0];q[1+Math.floor(Math.random()*7)]=1<<(2*Math.floor(Math.random()*8));return q},zeroPat=()=>[0,0,0,0,0,0,0,0],xorPat=(a,b)=>a.map((m,i)=>m^b[i]);
 /* what is kept: one bar, cA, and two turns. A turn is a list of the cells in which a turn bar differs from the kept bar, so a turn follows the kept bar when that changes.
    The loop is the kept bar played 1, 2, 4 or 8 times, with its last bar the turn, and in a loop of eight a lesser turn at bar four */
-let pOn=true,pLvl=.7,cA=freshPat(),cD=[zeroPat(),zeroPat()],cLen=0,cHist=[],cCond=.85,cSpread=.5,cTune=.6,cDrone=.45,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
+let pOn=true,pLvl=.7,cA=freshPat(),cD=[zeroPat(),zeroPat()],cLen=0,cHist=[],cCond=.85,cSpread=.5,cTune=.6,cDrone=.45,cBright=.7,cEvery=0,cReach=0,cHold=false,cKeeps=0,cOffers=0;
 /* what is sounding and what comes next: cur is what the engine is playing; cNext is what it has been sent, or will go on with, for the bar that has not begun;
    cLast is the offer that can still be kept. A table is a bar of sound, stored under the pattern and settings it was made from */
 const tabs=new Map(),tv=[0,0];let cBar=-1,cur={kind:'kept',id:''},cNext=null,cSince=0,cBusy=false,cLast=null,cGen=0,cKeptAt=-1e9;   /* tv counts the times each turn has come round */
@@ -392,8 +393,8 @@ try{wk=new Worker(URL.createObjectURL(new Blob([LIBSRC],{type:'text/javascript'}
 const mkTab=o=>new Promise(res=>{const here=()=>setTimeout(()=>res(Lib.makeTable(o)),0);if(!wk){here();return}
   const id=++wkSeq;wkWait.set(id,d=>d?res({L:d.L,R:d.R}):here());try{wk.postMessage({id,o})}catch(e){wkWait.delete(id);here();return}setTimeout(()=>{if(wkWait.has(id))wkDown()},5000)});
 /* everything but the pattern that a table depends on. The base is counted in steps of a whole tone: between them the table is simply read faster or slower, and stays in tune */
-const specKey=()=>[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cCond.toFixed(3),cSpread.toFixed(3),cTune.toFixed(3),cDrone.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
-const spec=pat=>({pat:pat.slice(),T:4/((fbCur||fbeat())*hpNow()),base,tones:dots.map(d=>[valOf(d.c),d.vol]),cond:cCond,spread:cSpread,tune:cTune,drone:cDrone});
+const specKey=()=>[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cCond.toFixed(3),cSpread.toFixed(3),cTune.toFixed(3),cDrone.toFixed(3),cBright.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
+const spec=pat=>({pat:pat.slice(),T:4/((fbCur||fbeat())*hpNow()),base,tones:dots.map(d=>[valOf(d.c),d.vol]),cond:cCond,spread:cSpread,tune:cTune,drone:cDrone,bright:cBright});
 const loopLen=()=>LENB[cLen],posOf=B=>((B%loopLen())+loopLen())%loopLen(),idOf=pat=>specKey()+'#'+pat.join(',');
 const slotT=n=>{const L=loopLen();return L>1&&n===L-1?0:L===8&&n===3?1:-1},patAt=n=>{const t=slotT(n);return t<0?cA:xorPat(cA,cD[t])};   /* which turn a bar of the loop is, if any, and so what its pattern is */
 /* hand a table to the engine, to take over on bar line `at`, or at once. The audio thread is given its own copy outright, so it has nothing to unpack */
@@ -733,9 +734,9 @@ const f1=x=>x>=100?String(Math.round(x)):x>=10?x.toFixed(1):x.toFixed(2);
 function paintPads(){
   setT($('p-lvl-o'),Math.round(pLvl*100)+'%'+(pOn?'':' out'));setT($('ccond-o'),Math.round(cCond*100)+'%');
   setT($('cspread-o'),Math.abs(cSpread)<.02?'clicks':(cSpread>0?'falling, ':'rising, ')+(.25*Math.pow(16,Math.abs(cSpread))).toFixed(1)+'\u00d7');
-  setT($('ctune-o'),cTune<.005?'none':Math.round(cTune*100)+'%');setT($('cdrone-o'),Math.round(cDrone*100)+'%');paintCatch()}
+  setT($('ctune-o'),cTune<.005?'none':Math.round(cTune*100)+'%');setT($('cdrone-o'),Math.round(cDrone*100)+'%');setT($('cbright-o'),cBright>.995?'full':Math.round(cBright*100)+'%');paintCatch()}
 function paintCatch(){const LL=loopLen(),cnt=q=>{let n=0;for(const m of q)for(let i=0;i<NS;i++)n+=m>>i&1;return n},n=cnt(cA),k=cnt(cD[0]),k2=cnt(cD[1]);setT($('ccount'),n+(n===1?' hit':' hits')+' in the kept bar. '+(LL>1?'The turn differs in '+k+(k===1?' place':' places')+(LL===8?', the half-way turn in '+k2:'')+'. ':'')+cKeeps+' kept of '+cOffers+' offered.');$('cback').disabled=!cHist.length;$('chold').setAttribute('aria-pressed',cHold)}
-function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ccond').value=Math.round(cCond*1000);$('cspread').value=Math.round((cSpread+1)*500);$('ctune').value=Math.round(cTune*1000);$('cdrone').value=Math.round(cDrone*1000)}
+function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ccond').value=Math.round(cCond*1000);$('cspread').value=Math.round((cSpread+1)*500);$('ctune').value=Math.round(cTune*1000);$('cdrone').value=Math.round(cDrone*1000);$('cbright').value=Math.round(cBright*1000)}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. It may stutter while the screen is off.';
   setT($('engine'),(engine==='audio'?'The bar plays on the audio thread.':engine==='page'?'The bar plays '+pg:canThread===true?'The bar is ready to play on the audio thread.':canThread===false?'The bar will play '+pg:'')+(wk?' Bars are made on a thread of their own.':' Bars are made on the page thread.'))}
 /* ask, before any sound, whether the audio thread will take the code */
@@ -774,7 +775,7 @@ $('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gai
 const pslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
 pslide('p-lvl',x=>{pLvl=x});
 {const cs=(id,fn)=>$(id).addEventListener('input',ev=>{fn(+ev.target.value);paintOut();touch()});
-  cs('ccond',x=>{cCond=x/1000});cs('ctune',x=>{cTune=x/1000});cs('cdrone',x=>{cDrone=x/1000});cs('cspread',x=>{const v=x/500-1;cSpread=Math.abs(v)<.04?0:clamp(v,-1,1)})}
+  cs('ccond',x=>{cCond=x/1000});cs('ctune',x=>{cTune=x/1000});cs('cdrone',x=>{cDrone=x/1000});cs('cbright',x=>{cBright=x/1000});cs('cspread',x=>{const v=x/500-1;cSpread=Math.abs(v)<.04?0:clamp(v,-1,1)})}
 $('p-on').addEventListener('change',ev=>{pOn=ev.target.checked;paintOut();touch();texSend()});
 $('cback').addEventListener('click',back);
 $('chold').addEventListener('click',()=>{cHold=!cHold;paintCatch();touch()});
@@ -857,7 +858,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftfuzz.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cBright,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -872,7 +873,7 @@ function boot(data){
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
     space=s.space===true;hx=num('hx',0,1,hx);hy=num('hy',0,1,hy);ha=num('ha',-4,4,ha);face=s.face===true;if(HEADS.some(h=>h[0]===s.headMode))headMode=s.headMode;if(HEADNS.includes(s.headN))headN=s.headN;recVid=s.recVid===true;
     {const int=(k,lo,hi,cur)=>Number.isInteger(s[k])?clamp(s[k],lo,hi):cur;pOn=s.pOn!==false;pLvl=num('pLvl',0,1,pLvl);const okPat=q=>Array.isArray(q)&&q.length===NB&&q.every(m=>Number.isInteger(m)&&m>=0&&m<65536),okLoop=l=>Array.isArray(l)&&l.length===8&&l.every(okPat);
-      cLen=int('cLen',0,LENB.length-1,0);cDrone=num('cDrone',0,1,cDrone);if(okPat(s.cPat))cA=s.cPat.slice();
+      cLen=int('cLen',0,LENB.length-1,0);cDrone=num('cDrone',0,1,cDrone);cBright=num('cBright',0,1,cBright);if(okPat(s.cPat))cA=s.cPat.slice();
       if(Array.isArray(s.cD)&&s.cD.length===2&&s.cD.every(okPat))cD=s.cD.map(q=>q.slice());else if(okLoop(s.cLoop)){const L=LENB[cLen];cA=s.cLoop[0].slice();cD=[L>1?xorPat(s.cLoop[L-1],cA):zeroPat(),L===8?xorPat(s.cLoop[3],cA):zeroPat()]}   /* a loop from the day each bar had its own pattern: its first bar is kept, and its last becomes the turn */
       if(Array.isArray(s.cHist))cHist=s.cHist.map(h=>okPat(h)?{a:h.slice(),d:[zeroPat(),zeroPat()]}:h&&okLoop(h.loop)?{a:h.loop[0].slice(),d:[zeroPat(),zeroPat()]}:h&&okPat(h.a)&&Array.isArray(h.d)&&h.d.length===2&&h.d.every(okPat)?{a:h.a.slice(),d:h.d.map(q=>q.slice())}:null).filter(Boolean).slice(-40);cCond=num('cCond',0,1,cCond);cSpread=num('cSpread',-1,1,cSpread);cTune=num('cTune',0,1,cTune);
       cEvery=int('cEvery',0,EVERY.length-1,cEvery);cReach=int('cReach',0,REACH.length-1,cReach);cHold=s.cHold===true;cKeeps=int('cKeeps',0,1e9,0);cOffers=int('cOffers',0,1e9,0);if(WINS.includes(s.win))winOpen=s.win;hints=s.hints===true;
