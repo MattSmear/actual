@@ -434,7 +434,8 @@ const FMR=[[.5,'1/2'],[1,'1'],[2,'2'],[3,'3']],WOBR=[[1,4,'1/4'],[1,2,'1/2'],[1,
 const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6]];
 const HEADS=[['still','Still'],['circle','Circle'],['roam','Roam'],['loop','My path']];
 const MAXD=6,TOP=8,BOTPAD=42,BLO=60,BHI=440,ROOM=4,EAR=.09,CS=343;
-const baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
+const baseTo=x=>Math.round(BLO*Math.pow(BHI/BLO,x)/5)*5,   /* the base goes in steps of 5 Hz */
+baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
 
 /* ---------- state ---------- */
 let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=false,hissLvl=.5,tonesLvl=.7;

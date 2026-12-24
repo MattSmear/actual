@@ -137,7 +137,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const sm=x=>x>=1?1:x<=0?0:x*x*(3-2*x);
 const RAT=[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]],NC=RAT.length,MAXD=6,BMAX=8,TOP=10,BOTPAD=42;
-const BLO=60,BHI=440,baseTo=x=>BLO*Math.pow(BHI/BLO,x),baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
+const BLO=60,BHI=440,baseTo=x=>Math.round(BLO*Math.pow(BHI/BLO,x)/5)*5,   /* the base goes in steps of 5 Hz */
+baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
 let vol=.65,base=220,wander=0,space=false,hx=.5,hy=.62,ha=0,face=false,phx=.5,phy=.62,PW=358,PH=358,dots=[],did=1,dirty=false;const touch=()=>{dirty=true};
 function mkDot(c,u,v){return{id:did++,vol:v==null?.75:clamp(+v||0,0,1),hl:0,c:clamp(c|0,0,NC-1),u:clamp(+u||0,0,1),w:0,drag:false,env:1,mx:0,px:0,py:0,a:null,b:null,ga:null,gb:null,g:null,dl:null,dr:null,gl:null,gr:null,an:null,buf:null,mo:null,mg:null,amp:0,m:0}}
 const uEff=d=>Math.min(1,Math.abs(d.u+d.w));
