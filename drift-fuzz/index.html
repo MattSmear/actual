@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift fuzz</title>
-<meta name="description" content="Drift fuzz: drone tones through one guitar-style fuzz, on a choice of note sets in just or piano tuning, over a steady low kick and a beat grown out of a drone and kept by a touch.">
+<meta name="description" content="Drift fuzz: shoegaze guitar for a phone. Drone tones on a grid of pitch ratios, and two simulated guitars with a string for each tone, strummed in time with a steady kick, bent with a tremolo arm, and sent through a backwards reverb into an overdriven amplifier. Under them, a beat caught a change at a time.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -35,6 +35,12 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 /* eight buttons in the row on this page */
 nav#bar{gap:3px}
 nav#bar button{font-size:13px;padding:6px 2px}
+.gz{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:8px}
+.gz .chips{margin:0}
+.gz .chips button{min-width:40px;min-height:34px;padding:3px 9px}
+#w-fuzz{padding-bottom:10px}
+#w-fuzz .mix{margin-top:6px}
+@media (max-height:680px){#w-fuzz .mix input,#w-levels .mix input{height:28px}.gz .chips button{min-height:32px}#w-fuzz,#w-levels{padding-bottom:6px}#w-levels .mix{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -128,6 +134,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <div class="mix" role="group" aria-label="Levels">
   <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
   <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
+  <label for="g-lvl">Guitars</label><input id="g-lvl" type="range" min="0" max="1000" step="1"><output id="g-lvl-o" for="g-lvl"></output>
   <label for="k-lvl">Kick</label><input id="k-lvl" type="range" min="0" max="1000" step="1"><output id="k-lvl-o" for="k-lvl"></output>
   <label for="p-lvl">Bar</label><input id="p-lvl" type="range" min="0" max="1000" step="1"><output id="p-lvl-o" for="p-lvl"></output>
   <label for="hiss-lvl">Hiss</label><input id="hiss-lvl" type="range" min="0" max="1000" step="1"><output id="hiss-lvl-o" for="hiss-lvl"></output>
@@ -183,16 +190,27 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 
 </section>
-<section class="win" id="w-fuzz" hidden aria-label="Fuzz">
-<div class="win-h"><span>Fuzz</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="fuzz">Close</button></div>
-<p class="dim hint">Every tone goes through one fuzz together. A fuzz makes new tones at the sums and differences of the ones it is given. With tones on small-number ratios those land on the chord's own harmonics, and the chord fuses into one sound. Set Tuning to Piano, in the Tones window, to hear them miss.</p>
-<div><label class="chk"><input type="checkbox" id="fz-on" checked> Fuzz</label></div>
-<div class="ctls">
-  <div><span id="fzk-l">Kind</span><div class="chips" id="fzkc" role="group" aria-labelledby="fzk-l"></div><p class="dim hint">Fuzz clips the top and bottom of the wave unevenly, the way an old two-transistor pedal does. Square clips them evenly and sounds hollower. Octave folds the wave over before clipping it: one tone comes out an octave up, and with two or more the tones between them come out loudest.</p></div>
-  <div class="ctl"><label for="fz-drive">Drive</label><output id="fz-drive-o" for="fz-drive"></output><input type="range" id="fz-drive" min="0" max="1000" step="1"><p class="dim hint">How hard the tones are pushed into the clipper.</p></div>
-  <div class="ctl"><label for="fz-tone">Tone</label><output id="fz-tone-o" for="fz-tone"></output><input type="range" id="fz-tone" min="0" max="1000" step="1"><p class="dim hint">A steep low-pass after the fuzz, standing in for a guitar speaker. Down for a darker, smoother fuzz; up for more fizz.</p></div>
+<section class="win" id="w-fuzz" hidden aria-label="Guitars">
+<div class="win-h"><span>Guitars</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="fuzz">Close</button></div>
+<p class="dim hint">Two guitars, one to each side, with a string for each tone on the square, tuned to it. Each goes through a backwards reverb, then an overdriven amplifier, then a speaker, in that order. The amplifier is handed a smear of notes that are not quite in tune, and what it makes of them never settles. Their level is in the Levels window.</p>
+<div class="gz">
+  <span id="feed-l">Amp</span><div class="chips" id="feedc" role="group" aria-labelledby="feed-l"></div>
+  <span id="pick-l">Pick</span><div class="chips" id="pickc" role="group" aria-labelledby="pick-l"></div>
+  <span id="try-l">Try</span><div class="chips" id="gsets" role="group" aria-labelledby="try-l"></div>
 </div>
-<p class="dim hint">The swells still rise and fall, but a fuzz evens out loudness, so they are heard more as a change of grain. Reverb comes after the fuzz. For the bent-string wobble, use Wobble in the Tones window. The caught bar does not go through the fuzz.</p>
+<p class="dim hint">Amp is what goes into the amplifier. Strings adds the guitars and leaves the tones as they are. Tones sends the tones through in place of the strings, and bends them with the arm. Both does both.</p>
+<p class="dim hint">Pick is how often the strings are picked. Bar and Kick: all of them, low string first. ×2 and ×4: that many times a kick, down and back up in turn. Swells: each string once a swell of its own tone, so the rows of the square set the rhythm.</p>
+<p class="dim hint">Try sets everything here to one of three places to start. Wall: strummed four times a kick, all of it through the backwards reverb, the amplifier hard on. Haze: each string picked with its swell, the amplifier close to clean. Tones in: no strings; the tones go through the reverb and the amplifier.</p>
+<div class="mix" role="group" aria-label="Amplifier">
+  <label for="g-gain">Gain</label><input id="g-gain" type="range" min="0" max="1000" step="1"><output id="g-gain-o" for="g-gain"></output>
+  <label for="g-blur">Blur</label><input id="g-blur" type="range" min="0" max="1000" step="1"><output id="g-blur-o" for="g-blur"></output>
+  <label for="g-glide">Glide</label><input id="g-glide" type="range" min="0" max="1000" step="1"><output id="g-glide-o" for="g-glide"></output>
+  <label for="g-tone">Tone</label><input id="g-tone" type="range" min="0" max="1000" step="1"><output id="g-tone-o" for="g-tone"></output>
+</div>
+<p class="dim hint">Gain is how hard the amplifier is driven. Low, the strings are close to clean. High, they hold their loudness between picks and the notes between the notes come up.</p>
+<p class="dim hint">Blur is how much of the sound goes through the backwards reverb on its way to the amplifier. At full nothing arrives unsmeared.</p>
+<p class="dim hint">Glide is how far the tremolo arm is leaned on. Each guitar goes flat by this much and comes back, once in two bars, the second guitar a third of a cycle behind the first.</p>
+<p class="dim hint">Tone is a low-pass between the amplifier and its speaker. Down for wool, up for edge.</p>
 </section>
 <section class="win" id="w-space" hidden aria-label="Space">
 <div class="win-h"><span>Space</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="space">Close</button></div>
@@ -328,16 +346,68 @@ function vary(pat,rnd){const p=pat.slice();let n=0;const on=[];for(let b=0;b<NB;
 return{NB,NS,BANDS,classes,makeTable,vary}}
 /*>LIB*/
 const Lib=catchLib();
-/* the same class, handed to the audio thread as text */
-const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});";
+/* Two simulated guitars, one to each side, with a string for each tone on the square.
+   A string is a loop of delay one cycle of its note long, with a little of the top taken off each time round, the way Karplus and Strong made one:
+   a pick fills the loop with a burst of noise, and the loop turns the burst into a note that rings and darkens.
+   Each string is picked on its own count of kicks, taken from the page's clock, so a strum is six counts a few thousandths of a second apart.
+   Both guitars lean on a tremolo arm. All the strings of a guitar go flat together and come back once in so many bars, the second guitar a third of a cycle
+   behind the first, so the two are seldom in tune with each other.
+   The same class runs on the audio thread and, where that will not load, on the page thread. */
+class Strings{
+  constructor(sr){this.sr=sr;this.on=false;this.spec=null;this.alt=false;this.cents=0;this.gper=2;this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.fresh=false;
+    this.seed=[0x9e3779b9,0x51ed270b];this.gs=[[],[]];this.tmp=new Float32Array(8192);this.gl=[1,1]}
+  rnd(g){let x=this.seed[g];x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed[g]=x;return x/2147483648-1}
+  set(o){if(o.clock)this.pend=o.clock;
+    if(o.p){if(o.p.on!=null){if(o.p.on&&!this.on)this.fresh=true;this.on=o.p.on}if(o.p.cents!=null)this.cents=o.p.cents;if(o.p.gper!=null)this.gper=o.p.gper}
+    if(o.str){this.spec=o.str;this.alt=!!o.alt;this.fresh=true}}
+  /* the kick count at which string s of guitar g is next picked: every P kicks, a down stroke at off and, where strokes alternate, an up stroke at up */
+  kAt(s,g){return s.j*s.P+(this.alt&&(s.j&1)?s.up:s.off)+g*.007*this.fb}
+  /* how far the arm has the guitar's pitch, as a ratio, at a kick count */
+  arm(g,K){const x=K/(4*this.gper)+g*.31;return Math.pow(2,-this.cents*(g?.85:1)*(.5-.5*Math.cos(6.283185307*x))/1200)}
+  pick(s,g){const b=s.b,M=b.length-1,N=Math.max(8,Math.min(8000,Math.round(this.sr/(s.fc*this.gl[g])))),pos=Math.max(1,Math.round(N*.26)),t=this.tmp;
+    const onK=s.P>=1||Math.abs(s.j*s.P-Math.round(s.j*s.P))<1e-6,up=this.alt&&(s.j&1),vel=(onK?1:.72)*(up?.85:1)*(1+.1*this.rnd(g)),a=1-Math.exp(-6.2832*s.fc*(.6+1.4*vel)/this.sr);   /* a plucked string has less in each harmonic the higher it is, and a soft pick less still */
+    let lp=0,m=0;for(let k=0;k<N;k++){lp+=a*(this.rnd(g)-lp);t[k]=lp;m+=lp}m/=N;
+    /* the pick is a quarter of the way along the string, toward the neck, which takes out every fourth harmonic and leaves the low ones full */
+    let e=0;for(let k=N-1;k>=0;k--){t[k]=(t[k]-m)-(t[(k-pos+N)%N]-m);e+=t[k]*t[k]}
+    const sc=.4*vel/Math.sqrt(e/N+1e-12),w=s.w;for(let k=0;k<N;k++){const i=(w-N+k)&M;b[i]=b[i]*.3+t[k]*sc}
+    s.z=b[(w-N-1)&M];s.pk=1}
+  render(L,R,n,t0){
+    const sr=this.sr;
+    if(this.pend&&t0>=this.pend.at-1e-4){this.tref=this.pend.tref;this.fb=this.pend.fb;this.pend=null;this.clocked=true;this.fresh=true}
+    for(let i=0;i<n;i++){L[i]=0;R[i]=0}
+    if(!this.clocked||!(this.fb>0)||!this.spec)return;
+    const K0=(t0-this.tref)*this.fb,dK=this.fb/sr;
+    if(this.fresh){this.fresh=false;
+      for(let g=0;g<2;g++){const a=this.gs[g];a.length=Math.min(a.length,this.spec.length);
+        this.spec.forEach((q,i)=>{let s=a[i];if(!s)s=a[i]={b:new Float32Array(8192),w:0,z:0,fc:q[0],pk:0,j:0};
+          s.f=Math.max(12,q[0]);s.vol=q[1];s.P=Math.max(.01,q[2]);s.off=q[3];s.up=q[4];s.rho=Math.pow(10,-3/(s.f*6));
+          s.j=Math.floor((K0-Math.max(s.off,s.up))/s.P)-1;while(this.kAt(s,g)<K0-1e-9)s.j++})}}
+    for(let g=0;g<2;g++){const out=g?R:L,r0=this.arm(g,K0),dr=(this.arm(g,K0+n*dK)-r0)/n;this.gl[g]=r0;
+      for(const s of this.gs[g]){let i=0;
+        while(i<n){let end=n;
+          if(this.on){const m=Math.ceil((this.kAt(s,g)-K0)/dK);
+            if(m<i-4096){s.j=Math.floor((K0-Math.max(s.off,s.up))/s.P)-1;while(this.kAt(s,g)<K0+i*dK-1e-9)s.j++;continue}   /* far behind the clock: skip to now sooner than pick the lot */
+            if(m<=i){this.pick(s,g);s.j++;continue}if(m<n)end=m}
+          if(s.pk>1e-5){const b=s.b,M=b.length-1,sh=.3,rho=s.rho,vol=s.vol*.4,ft=s.f;let w=s.w,z=s.z,fc=s.fc,pk=s.pk;
+            for(;i<end;i++){fc+=(ft-fc)*.0015;
+              const x=w-sr/(fc*(r0+dr*i))+sh,xi=Math.floor(x),v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*(x-xi),y=rho*(v+(z-v)*sh);
+              z=v;b[w&M]=y;w++;out[i]+=y*vol;const ay=y<0?-y:y;pk=ay>pk?ay:pk*.99995}
+            s.w=w&M;s.z=z;s.fc=fc;s.pk=pk;if(pk<=1e-5){b.fill(0);s.z=0}}
+          else{s.fc=s.f;s.w=(s.w+end-i)&8191;i=end}}}}
+  }
+}
+/* the same classes, handed to the audio thread as text */
+const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});";
 /* pitch columns, and swell rows as swells per beat */
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
   ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]]];
 let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length;
-/* the fuzz */
-let fz=true,fzKind=0,fzDrive=.55,fzTone=.55,fzDry=null,fzWet=null,fzPre=null,fzIn=null,fzSh=null,fzHp=null,fzLp=null,fzLp2=null,fzLp3=null,fzDir=null,fzBias=null,fzOct=null;
-const FZK=['Fuzz','Square','Octave'],FZMAKE=[.36,.3,.34],fzHz=()=>400*Math.pow(15,fzTone),dotK=()=>Math.min(1,(PW/NC/2-1)/18);
+/* the guitars */
+let fz=true,gFeed=0,gPick=3,gGain=.8,gBlur=1,gGlide=.5,gTone=.6,gLvl=.55,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
+const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Bar',4],['Kick',1],['\u00d72',.5],['\u00d74',.25],['Swells',0]],GSETS=[['Wall',[0,3,.8,1,.5,.6]],['Haze',[0,4,.3,.6,.25,.75]],['Tones in',[1,3,.75,.9,.4,.55]]],
+  GMK=[2.43,1.17,.81,.72,.7],TONEIN=2.2,gCents=()=>100*Math.pow(gGlide,1.5),gHz=()=>600*Math.pow(9,gTone),gDrive=()=>.25*Math.pow(240,gGain),gMake=()=>{const x=clamp(gGain,0,1)*4,i=Math.min(3,Math.floor(x));return GMK[i]+(GMK[i+1]-GMK[i])*(x-i)},
+  gOut=()=>1.6*gLvl*gLvl,dotK=()=>Math.min(1,(PW/NC/2-1)/18);
 const AMR=[[0,1,'steady'],[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[3,2,'3/2'],[2,1,'2'],[3,1,'3'],[4,1,'4']],NR=AMR.length;
 const AMTXT=['steady','1 swell in 4 beats','1 swell in 2 beats','1 swell a beat','3 swells in 2 beats','2 swells a beat','3 swells a beat','4 swells a beat'];
 const DIVS=[64,128,256],HPB=[[1,2,'1/2'],[1,1,'1'],[2,1,'2']],RESETS=[4,8,16,32,0],HEADNS=[4,8,16,32,64,128];
@@ -443,7 +513,7 @@ function conduct(now,run){
   if(!(cur.kind==='kept'&&cur.id===nid))tabPost(tabs.get(nid),B+1);cNext={bar:B+1,kind:'kept',id:nid}
 }
 const texSend=()=>{if(texPost)texPost(texP())};
-const texClock=(at,hp)=>{if(texPost&&fbCur)texPost({clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}})};
+const texClock=(at,hp)=>{if(!fbCur)return;const m={clock:{at,tref:Tref-Kref/fbCur,fb:fbCur*hp}};if(texPost)texPost(m);if(strPost)strPost(m);irSet(fbCur*hp)};
 
 /* ---------- sound ---------- */
 let master=null,lim=null,merger=null,toneBus=null,kickBus=null,conv=null,wet=null,hissG=null,wobSum=null,wobLfo=null,wobG=null,cosW=null,rampW=null,organW=null;
@@ -494,17 +564,34 @@ function makeIR(){const sr=ctx.sampleRate,len=Math.floor(sr*3.6),b=ctx.createBuf
 async function engineUp(){
   if(!/pagethread/.test(location.search)&&ctx.audioWorklet&&window.AudioWorkletNode){
     try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));
-      texNode=new AudioWorkletNode(ctx,'pads',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});texNode.connect(texBus);texPost=m=>texNode.port.postMessage(m);engine='audio'}catch(e){texNode=null}}
+      texNode=new AudioWorkletNode(ctx,'pads',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});texNode.connect(texBus);texPost=m=>texNode.port.postMessage(m);engine='audio'}catch(e){texNode=null}
+    if(texNode)try{strNode=new AudioWorkletNode(ctx,'strings',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});strNode.connect(gIn);strPost=m=>strNode.port.postMessage(m)}catch(e){strNode=null}}
   if(!texNode){   /* the audio thread would not take the code: run the same class here, counting its own frames so hits keep their spacing */
     const h=new Pads(ctx.sampleRate);texNode=ctx.createScriptProcessor(512,0,2);let t0=-1,done=0;
     texNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate);done+=b.length};
     texNode.connect(texBus);texPost=m=>h.set(m);engine='page'}
+  if(!strNode){const h=new Strings(ctx.sampleRate);strNode=ctx.createScriptProcessor(512,0,2);let t0=-1,done=0;
+    strNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate);done+=b.length};
+    strNode.connect(gIn);strPost=m=>h.set(m)}
+  strKey='';
   texClock(clockBusy-.01,aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb());texSend();tabPost(tabs.get(cur.id));paintEngine()}
-function fuzzSet(){if(!ctx||!fzIn)return;const t=ctx.currentTime,hz=Math.min(fzHz(),.45*ctx.sampleRate);fzDry.gain.setTargetAtTime(fz?0:1,t,.02);fzWet.gain.setTargetAtTime(fz?FZMAKE[fzKind]:0,t,.02);
-  fzIn.gain.setTargetAtTime(1.5*Math.pow(60,fzDrive),t,.03);fzLp.frequency.setTargetAtTime(hz,t,.03);fzLp2.frequency.setTargetAtTime(hz,t,.03);fzLp3.frequency.setTargetAtTime(Math.min(hz*1.5,.45*ctx.sampleRate),t,.03)}
-function fuzzKind(){if(!ctx||!fzIn)return;const t=ctx.currentTime;fzDir.gain.setTargetAtTime(fzKind===2?0:1,t,.02);fzBias.gain.setTargetAtTime(fzKind===0?-.45:0,t,.02);fzOct.gain.setTargetAtTime(fzKind===2?2:0,t,.02);fuzzSet()}
-function paintFuzz(){setT($('fz-drive-o'),Math.round(fzDrive*100)+'%'+(fz?'':' out'));setT($('fz-tone-o'),Math.round(fzHz())+' Hz')}
-function fuzzCtl(){$('fz-on').checked=fz;$('fz-drive').value=Math.round(fzDrive*1000);$('fz-tone').value=Math.round(fzTone*1000)}
+/* the backwards reverb: noise that rises and stops. Its length is the kick's own time halved or doubled until it is between a fifth and two fifths of a second, so the smear of a strum ends on a later one */
+function irSet(fbk){if(!ctx||!amps||!(fbk>0))return;let len=1/fbk;while(len>.42)len/=2;while(len<.21)len*=2;const k=len.toFixed(4);if(k===irKey)return;irKey=k;
+  const sr=ctx.sampleRate,n=Math.round(len*sr);
+  for(const a of amps){const b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);let e=0;for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*x*x*Math.min(1,(n-i)/(sr*.004));e+=d[i]*d[i]}const g=1/Math.sqrt(e);for(let i=0;i<n;i++)d[i]*=g;a.cv.buffer=b}
+  glLfo.frequency.setTargetAtTime(fbk/8,ctx.currentTime,.05)}
+function ampSet(){if(!ctx||!amps)return;const t=ctx.currentTime,tn=fz&&gFeed>0,b=gBlur*Math.PI/2,hz=Math.min(gHz(),.45*ctx.sampleRate);
+  fzDry.gain.setTargetAtTime(tn?0:1,t,.02);gTon.gain.setTargetAtTime(tn?TONEIN:0,t,.02);gBus.gain.setTargetAtTime(fz?gOut():0,t,.03);glG.gain.setTargetAtTime(tn?gCents()/2:0,t,.05);
+  for(const a of amps){a.dry.gain.setTargetAtTime(Math.cos(b),t,.03);a.wetg.gain.setTargetAtTime(Math.sin(b),t,.03);a.drv.gain.setTargetAtTime(gDrive(),t,.03);a.lpT.frequency.setTargetAtTime(hz,t,.03);a.out.gain.setTargetAtTime(gMake(),t,.03)}
+  strKey=''}
+/* tell the strings what to play, when it has changed: a string for each tone, at its pitch and loudness, and the kick counts it is picked on.
+   A strum picks them low string first on the way down and high string first on the way back, a few thousandths of a second apart. With Swells each string is picked once a swell of its own tone, where the swell is fullest */
+function strTick(run){if(!strPost)return;const on=run&&fz&&gFeed!==1,hp=hpNow(),fbk=(fbCur||fbeat())*hp,per=PICKS[gPick][1],n=dots.length,gap=clamp((per||1)/fbk*.05,.004,.013)*fbk,pos=[];
+  dots.map((d,i)=>[fOf(d),i]).sort((a,b)=>a[0]-b[0]).forEach((q,k)=>{pos[q[1]]=k});
+  const str=dots.map((d,i)=>{const v=Math.pow(d.vol/.75,2),r=per?0:amRate(d);if(per||!r)return[fOf(d),v,per||4,pos[i]*gap,(n-1-pos[i])*gap];const P=hp/r,o=((hp*(K0-amFlip(d)/r))%P+P)%P;return[fOf(d),v,P,o,o]});
+  const key=on+'|'+gCents().toFixed(1)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2},str,alt:per>0&&per<1})}
+function paintFuzz(){const off=fz?'':' out';setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off)}
+function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl]])$(id).value=Math.round(v*1000)}
 function build(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
@@ -512,24 +599,31 @@ function build(){
   {const N=2048,re=new Float32Array(N+1),im=new Float32Array(N+1);for(let n=1;n<=N;n++){const x=Math.PI*n/(N+1);im[n]=-(2/(Math.PI*n))*(Math.sin(x)/x)}rampW=ctx.createPeriodicWave(re,im,{disableNormalization:true})}
   master=ctx.createGain();master.gain.value=0;lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=3;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.1;
   master.connect(lim);lim.connect(ctx.destination);
-  merger=ctx.createChannelMerger(2);toneBus=ctx.createGain();toneBus.gain.value=toneGain();toneBus.connect(master);
-  /* the fuzz sits between the tones and their level: every tone through one clipper together, so the tones make new tones between them. The dry way round it is for when it is switched out.
-     The three kinds share the clipper and differ in what reaches it. Square: the tones as they are, so both halves of the wave clip alike. Fuzz: the tones pushed off centre by an amount that
-     follows their loudness, as the bias of a two-transistor pedal shifts when it is driven, so the halves clip unevenly at any drive. Octave: the tones folded over first, which doubles a single tone's pitch.
-     A steep low-pass after the clipper stands in for a guitar speaker, which passes very little above a few thousand Hz, and a high-pass takes off the steady push the uneven kinds leave */
-  fzDry=ctx.createGain();fzWet=ctx.createGain();fzIn=ctx.createGain();fzDir=ctx.createGain();fzBias=ctx.createGain();fzOct=ctx.createGain();
-  fzPre=ctx.createBiquadFilter();fzPre.type='highpass';fzPre.frequency.value=50;fzPre.Q.value=.7;
-  const fold=ctx.createWaveShaper();{const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.abs(2*i/(n-1)-1);fold.curve=c;fold.oversample='4x'}
-  const slow=ctx.createBiquadFilter();slow.type='lowpass';slow.frequency.value=12;slow.Q.value=.5;const offc=ctx.createBiquadFilter();offc.type='highpass';offc.frequency.value=60;offc.Q.value=.7;
-  fzSh=ctx.createWaveShaper();{const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.tanh(4*(2*i/(n-1)-1));fzSh.curve=c;fzSh.oversample='4x'}
-  fzHp=ctx.createBiquadFilter();fzHp.type='highpass';fzHp.frequency.value=70;fzHp.Q.value=.7;fzLp=ctx.createBiquadFilter();fzLp.type='lowpass';fzLp.Q.value=.7;fzLp2=ctx.createBiquadFilter();fzLp2.type='lowpass';fzLp2.Q.value=1;fzLp3=ctx.createBiquadFilter();fzLp3.type='lowpass';fzLp3.Q.value=.6;
-  merger.connect(fzDry);fzDry.connect(toneBus);merger.connect(fzPre);fzPre.connect(fzDir);fzDir.connect(fzIn);fzPre.connect(fold);fold.connect(slow);slow.connect(fzBias);fzBias.connect(fzIn);fold.connect(offc);offc.connect(fzOct);fzOct.connect(fzIn);
-  fzIn.connect(fzSh);fzSh.connect(fzHp);fzHp.connect(fzLp);fzLp.connect(fzLp2);fzLp2.connect(fzLp3);fzLp3.connect(fzWet);fzWet.connect(toneBus);fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fzDir.gain.value=fzKind===2?0:1;fzBias.gain.value=fzKind===0?-.45:0;fzOct.gain.value=fzKind===2?2:0;fuzzSet();fzDry.gain.value=fz?0:1;fzWet.gain.value=0;fuzzKind();
+  merger=ctx.createChannelMerger(2);toneBus=ctx.createGain();toneBus.gain.value=toneGain();fzDry=ctx.createGain();merger.connect(fzDry);fzDry.connect(toneBus);toneBus.connect(master);
   wobSum=ctx.createGain();wobSum.gain.value=1;
   /* reverb and hiss */
   conv=ctx.createConvolver();conv.buffer=makeIR();wet=ctx.createGain();wet.gain.value=rev?.6:0;conv.connect(wet);wet.connect(master);
   texBus=ctx.createGain();texBus.gain.value=1;texBus.connect(master);{const xs=ctx.createGain();xs.gain.value=.35;texBus.connect(xs);xs.connect(conv)}
   const ts=ctx.createGain();ts.gain.value=.7;toneBus.connect(ts);ts.connect(conv);
+  /* The guitars. Two of them, one to each side, each through its own chain, and the order of the chain is the point of it:
+     a backwards reverb first, which rises for a third of a second and stops, so a pick has no front edge and what comes out is a smear of the last few strums;
+     then an amplifier driven past what it can pass, which is handed that smear with the arm bending it, a crowd of notes not quite in tune, and makes sums and differences of them that never settle;
+     then a speaker, which passes very little above a few thousand Hz and takes the fizz off.
+     The amplifier is two clippers one after the other, the first uneven between the halves of the wave, as a valve is, with the low end cut before it so it does not turn to mud.
+     The tones can be sent through the same chain in place of the strings or beside them */
+  gBus=ctx.createGain();gBus.gain.value=0;gBus.connect(master);{const gs=ctx.createGain();gs.gain.value=.6;gBus.connect(gs);gs.connect(conv)}
+  gIn=ctx.createGain();gTon=ctx.createGain();gTon.gain.value=0;merger.connect(gTon);
+  {const spS=ctx.createChannelSplitter(2),spT=ctx.createChannelSplitter(2),mix=ctx.createChannelMerger(2);gIn.connect(spS);gTon.connect(spT);mix.connect(gBus);
+    const bq=(type,f,q,g)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(g!=null)b.gain.value=g;return b},gn=v=>{const g=ctx.createGain();g.gain.value=v;return g},
+      sh=fn=>{const w=ctx.createWaveShaper(),n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=fn(2*i/(n-1)-1);w.curve=c;w.oversample='4x';return w},
+      chain=(...a)=>{for(let i=1;i<a.length;i++)a[i-1].connect(a[i])};
+    amps=[0,1].map(c=>{const pre=bq('highpass',110,.7),dry=gn(0),cv=ctx.createConvolver(),wetg=gn(1),drv=gn(1),lpT=bq('lowpass',2000,.7),out=gn(0),near=gn(.9),far=gn(.3);
+      cv.normalize=false;spS.connect(pre,c);spT.connect(pre,c);pre.connect(dry);pre.connect(cv);cv.connect(wetg);dry.connect(drv);wetg.connect(drv);
+      chain(drv,sh(u=>Math.tanh(2.5*u+.3)-Math.tanh(.3)),bq('highpass',60,.7),bq('lowpass',5200,.7),gn(.6),sh(u=>Math.tanh(1.5*u)),lpT,bq('highpass',85,1),bq('peaking',2600,1.2,3),bq('lowpass',4600,.8),bq('lowpass',6000,.6),out);
+      out.connect(near);near.connect(mix,0,c);out.connect(far);far.connect(mix,0,1-c);return{dry,cv,wetg,drv,lpT,out}})}
+  /* when the tones go through the amplifier they get the arm as well: a slow bend either side of their pitch, once in two bars */
+  glLfo=ctx.createOscillator();glLfo.frequency.value=.1;glG=ctx.createGain();glG.gain.value=0;glLfo.connect(glG);glG.connect(wobSum);glLfo.start();
+  irKey='';irSet((fbCur||fbeat())*hpNow());ampSet();
   {const sr=ctx.sampleRate,b=ctx.createBuffer(2,sr*2,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();s.buffer=b;s.loop=true;hp.type='highpass';hp.frequency.value=500;lp.type='lowpass';lp.frequency.value=6000;
     hissG=ctx.createGain();hissG.gain.value=hissGain();s.connect(hp);hp.connect(lp);lp.connect(hissG);hissG.connect(master);s.start()}
@@ -582,7 +676,7 @@ function resets(now){
 function tick(dt){
   const now=ctx?ctx.currentTime:0,run=ctx&&playing&&ctx.state==='running';
   if(run){if(now>=clockBusy&&(base!==aBase||div!==aDiv||kOct!==aOct||kHpb!==aHpb))applyClock(now);if(now>=clockBusy)resets(now)}
-  headStep(dt);faceStep(dt);orgStep(dt);conduct(now,!!run);
+  headStep(dt);faceStep(dt);orgStep(dt);conduct(now,!!run);strTick(!!run);
   const norm=.42/Math.sqrt(Math.max(1,dots.length)),W=wanderPct(),I=fmIdx();
   for(const d of dots){
     if(run&&W>0){d.dev+=-d.dev/12*dt+(W/2)*Math.sqrt(2*dt/12)*randn();d.dev=clamp(d.dev,-W,W)}else if(W<=0)d.dev*=Math.exp(-dt/.5);
@@ -766,7 +860,8 @@ function paintList(){
 }
 $('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dots.find(x=>x.id===+li.dataset.id);if(!d)return;d.vol=ev.target.value/1000;d.mx=0;d.hl=performance.now();setT(li.children[2],Math.round(d.vol*100)+'%');touch()});
 const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
-slide('fz-drive',x=>{fzDrive=x;fuzzSet()});slide('fz-tone',x=>{fzTone=x;fuzzSet()});$('fz-on').addEventListener('change',ev=>{fz=ev.target.checked;fuzzSet();paintOut();touch()});
+slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});
+GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v[0];gPick=v[1];gGain=v[2];gBlur=v[3];gGlide=v[4];gTone=v[5];ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
 slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('tones-lvl',x=>{tonesLvl=x;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05)});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
 $('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);paintOut();touch()});
 $('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;paintOut();touch()});
@@ -858,7 +953,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftfuzz.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,fzKind,fzDrive,fzTone,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cBright,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,gFeed,gPick,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cBright,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -867,7 +962,7 @@ function boot(data){
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftcatch.v1')||'null');if(x&&x.v===3)s=x}catch(e){}}   /* a first visit starts from Drift catch as it was left, bar and all, where that page shares this site */
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftorigin.v1')||'null');if(x&&x.v===3){s=x;s.hiss=false}}catch(e){}}   /* a first visit starts from the tones and settings of Drift origin, where that page shares this site; its hiss stays out, since the bar brings its own */
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
-    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;fzKind=idx('fzKind',FZK,fzKind);fzDrive=num('fzDrive',0,1,fzDrive);fzTone=num('fzTone',0,1,fzTone);
+    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);gPick=idx('gPick',PICKS,gPick);gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
     vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
     if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss===true;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
@@ -887,7 +982,7 @@ function boot(data){
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('clenc',LENB,x=>String(x),()=>cLen,i=>setLen(i)),chips('cevery',EVERY,x=>String(x),()=>cEvery,i=>{cEvery=i}),chips('creach',REACH,x=>String(x),()=>cReach,i=>{cReach=i}),
-    chips('notesc',SETS,x=>x[0],()=>noteSet,i=>setNotes(i)),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('fzkc',FZK,x=>x,()=>fzKind,i=>{fzKind=i;fuzzKind()}),
+    chips('notesc',SETS,x=>x[0],()=>noteSet,i=>setNotes(i)),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gPick,i=>{gPick=i;strKey=''}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();

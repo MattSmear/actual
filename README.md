@@ -26,7 +26,7 @@ A steady kick with tones that swell in ratio with it, in `drift-drums/`.
 - On the square, across is pitch ratio and up is swells per beat: steady, 1/4, 1/2, 1, 3/2, 2, 3, 4. Each swell peaks on the kick.
 - Wander lets each tone's swell run a little fast or slow, so it slides against the kick. A phase reset puts the swells back every 4, 8, 16 or 32 beats, or never.
 - FM comes as colour (a multiple of the tone's pitch) and wobble (a ratio of the beat). Reverb and hiss have their own switches.
-- The listener, volume per tone and recording work as in Drift field. The head makes one trip every 4, 8, 16 or 32 beats.
+- The listener, volume per tone and recording work as in Drift field. The head makes one trip every 4, 8, 16, 32, 64 or 128 beats.
 
 It installs to a home screen the same way, from `/drift-drums/`.
 
@@ -55,7 +55,7 @@ Drift textures with two changes, in `drift-origin/`.
 - The stream is made of slaps and drips. A slap is noise shaped by the hand, with second contacts a few milliseconds on and a low thud from what it lands on. A drip is an air bubble sounding in water, after van den Doel's model of liquid sounds: Minnaert pitch for its radius, a damped ring, and a pitch that climbs.
 - Wet runs from a dry slap to a drip, with slaps that splash in between. Size runs from a fingertip or a fine droplet to a flat hand or a fat drop.
 - The square stays on screen. A bar of buttons at the bottom opens the controls, one window per aspect (Levels, Beat, Tones, Origin, Space, Textures, Takes); a ? in each window shows the explanations.
-- The origin can travel the way the head does: Still, Circle, Roam, or a path you draw by dragging it, with one trip every 4, 8, 16 or 32 beats. Every tone changes as the origin reaches a new crossing. Clear the path, in the Origin window, stops the origin where it is so a new path can be drawn.
+- The origin can travel the way the head does: Still, Circle, Roam, or a path you draw by dragging it, with one trip every 4, 8, 16, 32, 64 or 128 beats. Every tone changes as the origin reaches a new crossing. Clear the path, in the Origin window, stops the origin where it is so a new path can be drawn.
 - Length sets how long the stream runs before it repeats: 1, 2, 4 or 8 turns of the pattern, which is 4, 8, 16 or 32 kicks at 16 steps and 4 steps a kick. Three rules say how the turns differ. Drift: each turn copies the one before and changes one small thing, picked by chance, then the whole starts over from the plain pattern. Walk: each later turn is the plain pattern with one small change, one place earlier each turn. Fuller turns: every second turn has one more hit, every fourth two more, the eighth three more, each a Euclidean rhythm in its own right. Drift and Walk never shift the large and middle hits, so those keep their places against the kick.
 
 It installs to a home screen the same way, from `/drift-origin/`.
@@ -113,7 +113,7 @@ The square, tones, origin and kick of Drift origin, with a drum beat that is gro
 - Offers come every 2, 4 or 8 bars, with 1, 2 or 4 changes each. Hold stops them.
 - The loop can be 1, 2, 4 or 8 bars long. The kept bar plays in every bar of it, so an offer that is kept is heard in the next bar and every bar after. The last bar is the turn: the kept bar with a few changes of its own, which follows the kept bar when that changes. A loop of eight has a lesser turn at bar four. A turn gets an offer every other time it comes round. The small boxes over the picture are the bars of the loop, with the turns standing taller.
 - Drone sets how loud the part of the bar that is not hits is, for hits in a quieter bed.
-- Bright sets how much of the bar's top end is let through. At full the bar is pink, which the ear takes as hiss; lower, the bed darkens and the high hits soften.
+- Bright sets how much of the drone's top end is let through. At full the drone is pink, which the ear takes as hiss; lower, it darkens. The hits keep all of their top end whatever it is set to.
 - Start over goes back to drone with one hit. Start from a plain beat puts a low hit on steps 1 and 9, a mid hit on 5 and 13 and a high hit on the four off-beats, so the three sliders have a kit to work on at once.
 
 It installs to a home screen the same way, from `/drift-catch/`.
@@ -133,12 +133,13 @@ It installs to a home screen the same way, from `/drift-canon/`.
 
 ## Drift fuzz
 
-Drift catch with every tone sent through one fuzz, and a choice of what notes the square holds, in `drift-fuzz/`.
+Drift catch with two simulated guitars over the tones, and a choice of what notes the square holds, in `drift-fuzz/`.
 
-- **Fuzz.** All the tones go through one clipper together, so they make new tones at their sums and differences. On small-number ratios those land on the chord's own harmonics and the chord fuses. Three kinds: Fuzz clips the two halves of the wave unevenly, Square clips them evenly, Octave folds the wave over first so a single tone comes out an octave up. Drive, and a Tone low-pass standing in for a speaker. The caught bar stays clean beside it.
+- **Guitars.** Two of them, one to each side, with a string for each tone on the square, tuned to it. A string is a loop of delay one cycle of its note long, which a pick fills with a burst of noise (Karplus and Strong's method). Each guitar goes through a backwards reverb, then an overdriven amplifier, then a speaker, in that order, so the amplifier is handed a smear of notes that are not quite in tune and what it makes of them does not settle. A tremolo arm bends each guitar flat and back once in two bars, the second guitar a third of a cycle behind the first.
+- **Amp** chooses what goes into the amplifier: the strings, the tones in their place, or both. **Pick** is how often the strings are picked: once a bar, on the kick, two or four times a kick with down and up strokes in turn, or each string once a swell of its own tone, so the rows of the square set the rhythm. **Try** sets one of three starting points: Wall, Haze, and Tones in. Then Gain, Blur (how much goes through the backwards reverb), Glide (how far the arm bends) and Tone. The guitars' level is with the other levels.
 - **Notes.** The columns can hold Small ratios (the set the other pages use), Wider top (9/4 and 8/3 added above the octave), Sevens (8/7, 7/6, 9/7, 12/7, 7/4, 7/3), Pentatonic, or Minor pentatonic. Left of the origin every ratio turns upside down, as before. Changing the set sends each tone to the nearest note of the new one.
-- **Tuning.** Just leaves each note on its ratio. Piano shifts each to the nearest of twelve equal steps, and the columns then show steps from the base. Under the fuzz a tempered major third beats 8.7 times a second at a base of 220 Hz, where the just one holds still.
-- The fuzz's Tone is a steep low-pass, and the bar starts with its drone lower and its top end turned down here, since on this page the fuzz fills the top.
+- **Tuning.** Just leaves each note on its ratio. Piano shifts each to the nearest of twelve equal steps, and the columns then show steps from the base. With the tones sent through the amplifier, a tempered major third beats 8.7 times a second at a base of 220 Hz, where the just one holds still.
+- The bar starts with its drone lower and darker here, since on this page the guitars fill the top.
 - The beat is caught as on Drift catch, and its drone rings at the tones' pitches in whichever tuning is chosen. A first visit starts from the bar last kept on Drift catch.
 
 It installs to a home screen the same way, from `/drift-fuzz/`.
