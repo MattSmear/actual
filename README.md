@@ -167,7 +167,7 @@ Drift ring with three things more, in `drift-strike/`. Drift ring itself is kept
 
 - **Scenes.** A scene is everything as it is set: the rings, the kick, the guitars, the levels and the notes. The buttons under the square are the scenes kept, up to four: + keeps the present setting as a new scene, a number switches to that scene at once, and each remembers how it was left. Roam, beside them, has the page switch scenes by itself at every fourth bar line, often enough that it stays in each about as many bars as it says.
 - **The kick's ring.** The Knock kick has a ring of its own, outermost in the picture: four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick. Touch it to strike it; wind it for more hits or fewer.
-- **What a ring plays.** With a ring chosen in the Ring window, a row of four buttons sets what it plays: its own drum; Catch, one of Drift catch's hits; Bass, the lowest tone brought down to the octave above the kick, or walking up through the tones and back; Stab, the tones struck as one bell-like chord that dies away, or one tone a hit.
+- **What a ring plays.** With a ring chosen in the Ring window, a row of four buttons sets what it plays: its own drum; Catch, one of Drift catch's hits; Bass, the lowest tone brought down to the octave above the kick, or walking up through the tones and back; Stab, the tones struck as one bell-like chord that fades, or one tone a hit.
 - The tones still sustain as a drone under all of it; the bass and the stab are voices beside them, not in their place.
 - A first visit starts from Drift ring as it was left.
 

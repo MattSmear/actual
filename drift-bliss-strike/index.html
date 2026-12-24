@@ -286,7 +286,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div class="chips" id="r3bassc" role="group" aria-label="The bass's notes" style="grid-column:1/3"></div>
   <div class="chips" id="r3stabc" role="group" aria-label="The stab's notes" style="grid-column:1/3" hidden></div>
 </div>
-<p class="dim hint">The first row chooses what the rest of this window sets: one ring, or All for what the three share. Kick: Thump is the long, soft, low one, steady on every kick; Knock is short, round and dry, and follows its ring. Bass: your lowest tone, brought down to the octave above the kick, or walking up through your tones and back, one a hit. Stab: your tones struck as one bell-like chord that dies away, or one tone a hit. The breaks are left out of both, and the tones on the square go on sounding under all of it.</p>
+<p class="dim hint">The first row chooses what the rest of this window sets: one ring, or All for what the three share. Kick: Thump is the long, soft, low one, steady on every kick; Knock is short, round and dry, and follows its ring. Bass: your lowest tone, brought down to the octave above the kick, or walking up through your tones and back, one a hit. Stab: your tones struck as one bell-like chord that fades, or one tone a hit. The breaks are left out of both, and the tones on the square go on sounding under all of it.</p>
 <div class="mix" id="r3mixA" role="group" aria-label="The chosen ring">
   <label for="r3-lvl">Level</label><input id="r3-lvl" type="range" min="0" max="1000" step="1"><output id="r3-lvl-o" for="r3-lvl"></output>
   <label for="r3-oct">Octave</label><input id="r3-oct" type="range" min="0" max="1000" step="500"><output id="r3-oct-o" for="r3-oct"></output>
@@ -425,7 +425,7 @@ class Strings{
 /* The three rings of Drift bliss strike: a kick, a bass and a stab.
    Three rings of steps turn together on the page's clock, sixteen steps to a bar. Each holds a Euclidean rhythm, its hits spread as evenly round it as its steps allow, and each has one sound.
    The kick is the short, round, dry one, with a quick fall in pitch at its front. The bass is the lowest tone on the square, brought down to the octave above the kick, or it walks up through the tones and back, one a hit.
-   The stab strikes the tones as one chord that dies away, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or it strikes one tone a hit.
+   The stab strikes the tones as one chord that fades, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or it strikes one tone a hit.
    Kick and bass go out on the first pair of channels, the stab on the second pair, so the page can give the stab more of the room.
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Rings{

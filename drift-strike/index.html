@@ -259,7 +259,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <span id="rm-l" hidden>Drums</span><div class="chips" id="rmodec" role="group" aria-labelledby="rm-l" hidden></div>
   <span id="rv-l" hidden>Picture</span><div class="chips" id="rviewc" role="group" aria-labelledby="rv-l" hidden></div>
 </div>
-<p class="dim hint">The first row chooses what the rest of this window sets: one ring, the kick, or All for what the rings share. The second row is what the chosen ring plays. Its own drum. Catch: one of Drift catch's hits, a burst of noise in one of eight bands that rings on at the pitches of your tones. Bass: your lowest tone, brought down to the octave above the kick, or walking up through your tones and back. Stab: your tones struck as one bell-like chord that dies away, or one tone a hit. The tones on the square go on sounding under all of it.</p>
+<p class="dim hint">The first row chooses what the rest of this window sets: one ring, the kick, or All for what the rings share. The second row is what the chosen ring plays. Its own drum. Catch: one of Drift catch's hits, a burst of noise in one of eight bands that rings on at the pitches of your tones. Bass: your lowest tone, brought down to the octave above the kick, or walking up through your tones and back. Stab: your tones struck as one bell-like chord that fades, or one tone a hit. The tones on the square go on sounding under all of it.</p>
 <div class="mix" id="rmixA" role="group" aria-label="The chosen ring">
   <label for="r-snd" id="r-snd-l">Band</label><input id="r-snd" type="range" min="0" max="1000" step="1"><output id="r-snd-o" for="r-snd"></output>
   <label for="r-tune">Tuned</label><input id="r-tune" type="range" min="0" max="1000" step="1"><output id="r-tune-o" for="r-tune"></output>
@@ -349,7 +349,7 @@ class Pads{
   when(s){const h=Math.floor(s/2);return this.tref+(h*.5+(s-2*h?this.p.swing*.5:0))/this.fb}
   hit(i,vel){const p=this.p,a=vel*(.88+.24*this.rnd())*p.level,acc=vel>.9,snd=this.rings[i][3]|0,S=snd<9?this.smp[snd]:null;
     /* a ring can also play the tones on the square. Bass: the lowest tone, brought down to the octave above the kick, or walking up through the tones and back, one a hit.
-       Stab: the tones struck as one chord that dies away, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or one tone a hit */
+       Stab: the tones struck as one chord that fades, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or one tone a hit */
     if(snd>=9){const fs=p.fs&&p.fs.length?p.fs:[p.lo],ns=fs.length,per=Math.max(1,2*ns-2),x=this.wk[i]++%per,one=fs[x<ns?x:per-x],pan=[-.12,.32,-.36,.2][i];
       if(snd<11){let f=snd===9?fs[0]:one;while(f>=146)f/=2;while(f<73)f*=2;this.v.push({k:6,t:0,a:a*.42,f,ph:0,pe:1,en:1})}
       else{const list=snd===11?fs.slice():[one];let n7=0;for(const v of this.v)if(v.k===7)n7++;if(n7>=4)this.v.splice(this.v.findIndex(v=>v.k===7),1);
