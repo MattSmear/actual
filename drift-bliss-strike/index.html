@@ -286,16 +286,16 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <div class="chips" id="r3bassc" role="group" aria-label="The bass's notes" style="grid-column:1/3"></div>
   <div class="chips" id="r3stabc" role="group" aria-label="The stab's notes" style="grid-column:1/3" hidden></div>
 </div>
-<p class="dim hint">The first row chooses what the rest of this window sets: one ring, or All for what the three share. Kick: Thump is the long, soft, low one, steady on every kick; Knock is short, round and dry, and follows its ring. Bass: your lowest tone, brought down to the octave above the kick, or walking up through your tones and back, one a hit. Stab: your tones struck as one bell-like chord that fades, or one tone a hit. The breaks are left out of both, and the tones on the square go on sounding under all of it.</p>
+<p class="dim hint">The first row chooses what the rest of this window sets: one ring, or All for what the three share. Kick: Thump is the long, soft, low one, steady on every kick; Knock is short, round and dry, and follows its ring. Bass: your lowest tone, brought down by whole octaves until it lies between 55 and 110 Hz, under the tones where there is room, or walking up through your tones and back, one a hit. Stab: your tones struck as one bell-like chord that fades, or one tone a hit. The breaks are left out of both, and the tones on the square go on sounding under all of it.</p>
 <div class="mix" id="r3mixA" role="group" aria-label="The chosen ring">
   <label for="r3-lvl">Level</label><input id="r3-lvl" type="range" min="0" max="1000" step="1"><output id="r3-lvl-o" for="r3-lvl"></output>
-  <label for="r3-oct">Octave</label><input id="r3-oct" type="range" min="0" max="1000" step="500"><output id="r3-oct-o" for="r3-oct"></output>
+  <label for="r3-oct">Register</label><input id="r3-oct" type="range" min="0" max="1000" step="1"><output id="r3-oct-o" for="r3-oct"></output>
   <label for="r3-len">Length</label><input id="r3-len" type="range" min="0" max="1000" step="1"><output id="r3-len-o" for="r3-len"></output>
   <label for="r3-hits">Hits</label><input id="r3-hits" type="range" min="0" max="1000" step="1"><output id="r3-hits-o" for="r3-hits"></output>
   <label for="r3-steps">Steps</label><input id="r3-steps" type="range" min="0" max="1000" step="1"><output id="r3-steps-o" for="r3-steps"></output>
   <label for="r3-turn">Turn</label><input id="r3-turn" type="range" min="0" max="1000" step="1"><output id="r3-turn-o" for="r3-turn"></output>
 </div>
-<p class="dim hint">Level is the same slider as in the Levels window. Octave lifts the stab above the tones. Length is how long a stab rings on: short for a stab, long for chords that hang. Hits, Steps and Turn are how many hits, spread over how many steps, turned how far round. For the Knock kick, four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick.</p>
+<p class="dim hint">Level is the same slider as in the Levels window. Register is where the stab sits, whatever the base: as the tones, or the chord moved by whole octaves until its lowest tone is low (110 to 220 Hz), in the middle (220 to 440) or high (440 to 880). Length is how long a stab rings on: short for a stab, long for chords that hang. Hits, Steps and Turn are how many hits, spread over how many steps, turned how far round. For the Knock kick, four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick.</p>
 <div class="mix" id="r3mixB" role="group" aria-label="All three rings" hidden>
   <label for="r3-swing">Swing</label><input id="r3-swing" type="range" min="0" max="1000" step="1"><output id="r3-swing-o" for="r3-swing"></output>
 </div>
@@ -424,12 +424,13 @@ class Strings{
 }
 /* The three rings of Drift bliss strike: a kick, a bass and a stab.
    Three rings of steps turn together on the page's clock, sixteen steps to a bar. Each holds a Euclidean rhythm, its hits spread as evenly round it as its steps allow, and each has one sound.
-   The kick is the short, round, dry one, with a quick fall in pitch at its front. The bass is the lowest tone on the square, brought down to the octave above the kick, or it walks up through the tones and back, one a hit.
+   The kick is the short, round, dry one, with a quick fall in pitch at its front. The bass is the lowest tone on the square, brought down by whole octaves until it lies between 55 and 110 Hz, or it walks up through the tones and back, one a hit, the whole chord brought down with it so the walk keeps the chord's shape.
+   The stab sits in a register of its own whatever the base: the chord is moved by whole octaves until its lowest tone lies where the register says.
    The stab strikes the tones as one chord that fades, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or it strikes one tone a hit.
    Kick and bass go out on the first pair of channels, the stab on the second pair, so the page can give the stab more of the room.
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Rings{
-  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,swing:.5,fs:[110],oct:1,len:.45};
+  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,swing:.5,fs:[110],oct:2,len:.45};
     this.rg=[[16,4,0,0],[16,3,0,0],[16,2,4,0]];this.mk();this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.ns=null;this.seed=0x2545f491;this.v=[];this.wk=[0,0,0];this.side=1;
     this.KP=Math.exp(-1/(.014*sr));this.KE=Math.exp(-1/(.075*sr));this.BD=Math.exp(-1/(.22*sr));this.SI=Math.exp(-1/(.05*sr));this.RL=Math.exp(-1/(.006*sr));this.BR=Math.exp(-1/(.012*sr));
     /* one turn of a sine, looked up: a chord of six tones, four deep, is a great many sines a second */
@@ -447,10 +448,14 @@ class Rings{
   hit(i,vel,tap){const p=this.p,a=vel*(.9+.2*this.rnd());
     if(i===0){this.v.push({k:0,t:0,a:vel*(p.klev||(tap?.5:0)),f:p.kf,ph:0,pe:1,en:1});return}
     const fs=p.fs&&p.fs.length?p.fs:[110],ns=fs.length,per=Math.max(1,2*ns-2),x=this.wk[i]++%per,one=fs[x<ns?x:per-x];
-    if(i===1){if(!(p.blev>0))return;let f=this.rg[1][3]?one:fs[0];while(f>=146)f/=2;while(f<73)f*=2;for(const v of this.v)if(v.k===1)v.rel=1;   /* the bass is one voice: a new note lets the last one go */
+    const f0=fs[0]>1?fs[0]:110;
+    if(i===1){if(!(p.blev>0))return;let dn=1;while(f0*dn>=110)dn/=2;while(f0*dn<55)dn*=2;let f=(this.rg[1][3]?one:f0)*dn;while(f>=220)f/=2;   /* a note of the walk that would climb past 220 Hz comes down an octave */
+      for(const v of this.v)if(v.k===1)v.rel=1;   /* the bass is one voice: a new note lets the last one go */
       this.v.push({k:1,t:0,a:a*.42*p.blev,f,ph:0,pe:1,en:1,rel:0});return}
     if(!(p.slev>0))return;
-    const up=Math.pow(2,Math.max(0,Math.min(2,p.oct|0))),list=(this.rg[2][3]?[one]:fs).map(f=>f*up);
+    /* register 0 is as the tones; 1, 2 and 3 put the chord's lowest tone in 110 to 220, 220 to 440 or 440 to 880 Hz */
+    let up=1;const o=Math.max(0,Math.min(3,p.oct|0));if(o){const lo=55*Math.pow(2,o);while(f0*up<lo)up*=2;while(f0*up>=2*lo)up/=2}
+    const list=(this.rg[2][3]?[one]:fs).map(f=>f*up);
     /* four stabs at once at most: the oldest lets go, quickly, without a click */
     let n=0;for(const v of this.v)if(v.k===2&&!v.rel)n++;if(n>=4){const o=this.v.find(v=>v.k===2&&!v.rel);if(o)o.rel=1}
     this.side=-this.side;
@@ -513,8 +518,8 @@ const baseTo=x=>Math.round(BLO*Math.pow(BHI/BLO,x)/5)*5,   /* the base goes in s
 baseFrom=v=>Math.log(v/BLO)/Math.log(BHI/BLO);
 
 /* ---------- state ---------- */
-let vol=.65,base=220,div=1,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=true,hissLvl=.5,tonesLvl=.7;
-let kOn=true,kLvl=.7,kOct=2,kHpb=1;
+let vol=.65,base=120,div=0,depth=.75,wander=0,resetN=16,wave='sine',fm=0,fmr=1,wob=0,wobr=2,rev=true,hiss=true,hissLvl=.5,tonesLvl=.7;
+let kOn=true,kLvl=.7,kOct=1,kHpb=1;
 /* the loop: one recording. A break is a dot on the square that reads it: its column is its speed against the loop locked to the kick, and its row is how often it snaps back into step */
 const BEATS=[4,8,16,32],BPKS=[[1,2,'1/2'],[1,1,'1'],[2,1,'2']],MAXB=4,SNAP=['snaps back at each reset','snaps back every 4 beats','snaps back every 2 beats','snaps back every beat','snaps back 3 times in 2 beats','snaps back twice a beat','snaps back 3 times a beat','snaps back 4 times a beat'];
 let pOn=true,pLvl=.7,putK=0,lBeats=2,lBpk=1,lTone=.8,lGrit=.25,lWow=.15,lName='',lOwn=false,srcL=null,srcR=null,srcSR=44100,ancCur=0,ancNext=null;
@@ -694,17 +699,19 @@ function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide
   $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
   $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}
 /* ---------- the three rings: kick, bass and stab, each a Euclidean rhythm on its own ring of steps ---------- */
-let R3=[[16,4,0,0],[16,3,0,0],[16,2,4,0]],kKind=1,bLvl=.6,sLvl=.6,sOct=1,sLen=.6,r3Swing=.5,r3Sel=1,r3All=false,r3Touch=null,rngNode=null,rngPost=null,rngKey='',rngBus=null,stabBus=null,PL=[],plI=0,plRoam=0,plSeg=null;
-const R3NAME=['Kick','Bass','Stab'],R3STEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32,48,64],ROAMS=[0,4,8,16,32],sLenS=()=>.08*Math.pow(18.75,sLen);
+let R3=[[16,4,0,0],[16,3,0,0],[16,2,4,0]],kKind=1,bLvl=.6,sLvl=.6,sOct=2,sLen=.6,r3Swing=.5,r3Sel=1,r3All=false,r3Touch=null,rngNode=null,rngPost=null,rngKey='',rngBus=null,stabBus=null,PL=[],plI=0,plRoam=0,plSeg=null;
+const R3NAME=['Kick','Bass','Stab'],R3STEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32,48,64],ROAMS=[0,4,8,16,32],sLenS=()=>.08*Math.pow(18.75,sLen),
+  /* the Knock is never tuned below 40 Hz: at a base of 60 or 120 the kick's own pitch can be 30 or 15, which is a pitch for the Thump only */
+  kfK=()=>{let f=kf();while(f<40)f*=2;return f},SREG=['as the tones','low','middle','high'];
 /* what the engine is told. The bass and the stab take their notes from the tones on the square, lowest first; the breaks are left out */
 function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+x.toFixed(1));
-  return{on:!!playing,kick:!!playing&&kOn&&kKind===1,klev:1.3*kLvl*kLvl,kf:kf(),blev:2.2*bLvl*bLvl,slev:2.2*sLvl*sLvl,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3)}}
+  return{on:!!playing,kick:!!playing&&kOn&&kKind===1,klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,slev:2.2*sLvl*sLvl,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3)}}
 /* Scenes. A scene is how the three rings, the kick, the guitars, the loop, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, often enough that it stays about as many bars as Roam says */
 const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
-  kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
+  kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2,3],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
   fz=q.fz!==false;gFeed=ix(q.gFeed,FEEDS,gFeed);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
   gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);
@@ -720,12 +727,12 @@ function paintPlaces(){const box=$('places');if(!PL.length)PL=[plTake()];const w
 function rngTick(){plTick();if(!rngPost)return;const q=rngP(),key=JSON.stringify([q,R3]);if(key===rngKey)return;rngKey=key;rngPost({rings:R3,p:q});
   if(kickBus)kickBus.gain.setTargetAtTime(kKind===1?0:1,ctx.currentTime,.02)}
 function rngPaint(){paintPlaces();const i=r3Sel,q=R3[i],lv=[kLvl,bLvl,sLvl][i];setT($('rroam'),ROAMS[plRoam]?'Roam '+ROAMS[plRoam]:'Roam off');$('rroam').setAttribute('aria-pressed',!!ROAMS[plRoam]);
-  setT($('r3-lvl-o'),Math.round(lv*100)+'%'+(i===0&&!kOn?' out':''));setT($('r3-oct-o'),['as the tones','an octave up','two octaves up'][sOct]);setT($('r3-len-o'),sLenS().toFixed(2)+' s');
+  setT($('r3-lvl-o'),Math.round(lv*100)+'%'+(i===0&&!kOn?' out':''));setT($('r3-oct-o'),SREG[sOct]);setT($('r3-len-o'),sLenS().toFixed(2)+' s');
   setT($('r3-hits-o'),i===0&&kKind===0?'steady, each kick':q[1]+' of '+q[0]);setT($('r3-steps-o'),q[0]+(q[0]%16?'':', '+q[0]/16+(q[0]===16?' bar':' bars')));setT($('r3-turn-o'),String(q[2]));setT($('r3-swing-o'),Math.round(r3Swing*100)+'%');
   setT($('b-lvl-o'),Math.round(bLvl*100)+'%');setT($('s-lvl-o'),Math.round(sLvl*100)+'%')}
 function rngCtl(){const i=r3Sel,q=R3[i],l=R3STEPS,hide=(ids,on)=>{for(const id of ids)for(const e of[$(id),$(id+'-o'),document.querySelector('label[for='+id+']')])if(e)e.hidden=on};
   $('r3kickc').hidden=r3All||i!==0;$('r3bassc').hidden=r3All||i!==1;$('r3stabc').hidden=r3All||i!==2;$('r3mixA').hidden=r3All;$('r3mixB').hidden=!r3All;hide(['r3-oct','r3-len'],i!==2);
-  $('r3-lvl').value=Math.round(1000*[kLvl,bLvl,sLvl][i]);$('r3-oct').value=500*sOct;$('r3-len').value=Math.round(1000*sLen);$('r3-hits').value=Math.round(1000*q[1]/q[0]);$('r3-steps').value=Math.round(1000*Math.max(0,l.indexOf(q[0]))/(l.length-1));$('r3-turn').value=Math.round(1000*q[2]/Math.max(1,q[0]-1));
+  $('r3-lvl').value=Math.round(1000*[kLvl,bLvl,sLvl][i]);$('r3-oct').value=Math.round(1000*sOct/3);$('r3-len').value=Math.round(1000*sLen);$('r3-hits').value=Math.round(1000*q[1]/q[0]);$('r3-steps').value=Math.round(1000*Math.max(0,l.indexOf(q[0]))/(l.length-1));$('r3-turn').value=Math.round(1000*q[2]/Math.max(1,q[0]-1));
   $('r3-swing').value=Math.round((r3Swing-.5)*4000);$('b-lvl').value=Math.round(bLvl*1000);$('s-lvl').value=Math.round(sLvl*1000)}
 /* The picture, and what a finger does on it: three rows under the loop, kick, bass and stab, each with its own line moving through it. A hit sounds as the line reaches its dot.
    A finger on a row strikes that row's sound at once and chooses it for the Rings window. Sliding along the row adds hits or takes them away, one for each step passed */
@@ -1011,7 +1018,7 @@ slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slid
 GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
 slide('r3-lvl',x=>{if(r3Sel===0)kLvl=x;else if(r3Sel===1)bLvl=x;else sLvl=x;$('k-lvl').value=Math.round(kLvl*1000);$('b-lvl').value=Math.round(bLvl*1000);$('s-lvl').value=Math.round(sLvl*1000)});
 slide('b-lvl',x=>{bLvl=x;if(r3Sel===1)$('r3-lvl').value=Math.round(x*1000)});slide('s-lvl',x=>{sLvl=x;if(r3Sel===2)$('r3-lvl').value=Math.round(x*1000)});
-slide('r3-oct',x=>{sOct=Math.round(x*2)});slide('r3-len',x=>{sLen=x});slide('r3-swing',x=>{r3Swing=.5+.25*x});
+slide('r3-oct',x=>{sOct=Math.round(x*3)});slide('r3-len',x=>{sLen=x});slide('r3-swing',x=>{r3Swing=.5+.25*x});
 slide('r3-hits',x=>{const q=R3[r3Sel];q[1]=Math.round(x*q[0]);if(r3Sel===0&&kKind!==1){kKind=1;for(const f of paints)f()}});slide('r3-steps',x=>{const q=R3[r3Sel],l=R3STEPS;q[0]=l[Math.round(x*(l.length-1))];q[1]=Math.min(q[1],q[0]);q[2]=Math.min(q[2],q[0]-1);rngCtl()});slide('r3-turn',x=>{const q=R3[r3Sel];q[2]=Math.round(x*(q[0]-1))});
 $('rroam').addEventListener('click',()=>{plRoam=(plRoam+1)%ROAMS.length;plSeg=null;rngPaint();touch()});
 for(const cv of[$('r3c'),$('r3w')]){cv.addEventListener('pointerdown',r3Down);cv.addEventListener('pointermove',r3Drag);cv.addEventListener('pointerup',r3Up);cv.addEventListener('pointercancel',r3Up)}
@@ -1100,7 +1107,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftblissstrike.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1113,9 +1120,11 @@ function boot(data){
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
     else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
-    kKind=s.kKind===0?0:1;bLvl=num('bLvl',0,1,bLvl);sLvl=num('sLvl',0,1,sLvl);sOct=idx('sOct',[0,1,2],sOct);sLen=num('sLen',0,1,sLen);r3Swing=num('r3Swing',.5,.75,r3Swing);r3Sel=idx('r3Sel',[0,1,2],r3Sel);plRoam=idx('plRoam',ROAMS,plRoam);
+    kKind=s.kKind===0?0:1;bLvl=num('bLvl',0,1,bLvl);sLvl=num('sLvl',0,1,sLvl);sOct=idx('sOct',[0,1,2,3],sOct);sLen=num('sLen',0,1,sLen);r3Swing=num('r3Swing',.5,.75,r3Swing);r3Sel=idx('r3Sel',[0,1,2],r3Sel);plRoam=idx('plRoam',ROAMS,plRoam);
     if(Array.isArray(s.R3)&&s.R3.length===3&&s.R3.every(q=>Array.isArray(q)&&q.length>=3&&q.slice(0,3).every(Number.isFinite)))R3=s.R3.map((q,i)=>{const N=R3STEPS.includes(q[0])?q[0]:R3[i][0];return[N,clamp(Math.round(q[1]),0,N),clamp(Math.round(q[2]),0,N-1),q[3]?1:0]});
     if(Array.isArray(s.PL)&&s.PL.length&&s.PL.length<=4&&s.PL.every(q=>q&&Array.isArray(q.R3)&&q.R3.length===3&&q.R3.every(r=>Array.isArray(r)&&r.length>=3&&r.slice(0,3).every(Number.isFinite)))){PL=s.PL;plI=clamp(Math.round(num('plI',0,3,0)),0,PL.length-1)}
+    /* the stab's Octave became its Register: what was an octave up is the middle, two octaves up is high */
+    if(s.r3v!==2&&typeof s.sOct==='number'){if(sOct>0)sOct=Math.min(3,sOct+1);for(const q of PL)if(q&&q.sOct>0)q.sOct=Math.min(3,q.sOct+1)}
     vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
     if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss!==false;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);

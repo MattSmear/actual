@@ -167,7 +167,7 @@ Drift ring with three things more, in `drift-strike/`. Drift ring itself is kept
 
 - **Scenes.** A scene is everything as it is set: the rings, the kick, the guitars, the levels and the notes. The buttons under the square are the scenes kept, up to four: + keeps the present setting as a new scene, a number switches to that scene at once, and each remembers how it was left. Roam, beside them, has the page switch scenes by itself at every fourth bar line, often enough that it stays in each about as many bars as it says.
 - **The kick's ring.** The Knock kick has a ring of its own, outermost in the picture: four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick. Touch it to strike it; wind it for more hits or fewer.
-- **What a ring plays.** With a ring chosen in the Ring window, a row of four buttons sets what it plays: its own drum; Catch, one of Drift catch's hits; Bass, the lowest tone brought down to the octave above the kick, or walking up through the tones and back; Stab, the tones struck as one bell-like chord that fades, or one tone a hit.
+- **What a ring plays.** With a ring chosen in the Ring window, a row of four buttons sets what it plays: its own drum; Catch, one of Drift catch's hits; Bass, the lowest tone brought down by whole octaves until it lies between 55 and 110 Hz, or walking up through the tones and back, one a hit; Stab, the tones struck as one bell-like chord that fades, or one tone a hit, lifted by whole octaves until the lowest lies between 220 and 440 Hz. Both sit in the same place whatever the base, and the Knock kick is never tuned below 40 Hz. A first visit starts at a base of 120.
 - The tones still sustain as a drone under all of it; the bass and the stab are voices beside them, not in their place.
 - A first visit starts from Drift ring as it was left.
 
@@ -191,9 +191,9 @@ Drift bliss with three rings beside the breaks, and scenes, in `drift-bliss-stri
 
 - **Three rings**: a kick, a bass and a stab, each a Euclidean rhythm on its own ring of steps, sixteen steps to a bar. They are drawn as three rows under the loop's picture, each with a line moving through it. Touch a row to strike its sound; slide along it for more hits or fewer. The Rings window has the rest: steps, turn, level, and swing for all three.
 - **Kick.** Knock is short, round and dry and follows its ring: four of sixteen is four on the floor, three of eight is three against two. Thump is the long soft one from the other pages, steady on every kick.
-- **Bass** plays the lowest tone on the square, brought down to the octave above the kick, or walks up through the tones and back, one a hit.
-- **Stab** strikes the tones as one bell-like chord, or one tone a hit. Octave lifts it above the tones; Length runs from a short stab to chords that hang for a second and a half.
+- **Bass** plays the lowest tone on the square, brought down by whole octaves until it lies between 55 and 110 Hz, or walks up through the tones and back, one a hit, the chord brought down with it.
+- **Stab** strikes the tones as one bell-like chord, or one tone a hit. Register is where it sits whatever the base: as the tones, or the chord moved by whole octaves until its lowest tone is low (110 to 220 Hz), in the middle (220 to 440) or high (440 to 880). Length runs from a short stab to chords that hang for a second and a half.
 - **Scenes.** A scene is everything as it is set: the three rings, the kick, the guitars, the loop's level, speed and tone, the levels and the notes. The buttons under the rows are the scenes kept, up to four: + keeps the present setting as a new scene, a number switches to that scene at once, and each remembers how it was left. Roam has the page switch scenes by itself at every fourth bar line. The tones and breaks on the square are not part of a scene.
-- A first visit starts from Drift bliss as it was left, breaks and all.
+- A first visit starts from Drift bliss as it was left, breaks and all; with nothing left, at a base of 120.
 
 It installs to a home screen the same way, from `/drift-bliss-strike/`.
