@@ -1,7 +1,7 @@
 {
   "name": "Drift fuzz",
   "short_name": "Drift fuzz",
-  "description": "Drone tones through one guitar-style fuzz, on a choice of note sets in just or piano tuning, with the caught beat of Drift catch.",
+  "description": "Drone tones, and two simulated shoegaze guitars with a string for each tone, bent with a tremolo arm and sent through a backwards reverb into an overdriven amplifier, over the caught beat of Drift catch.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,17 @@
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

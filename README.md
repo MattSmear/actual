@@ -143,3 +143,16 @@ Drift catch with two simulated guitars over the tones, and a choice of what note
 - The beat is caught as on Drift catch, and its drone rings at the tones' pitches in whichever tuning is chosen. A first visit starts from the bar last kept on Drift catch.
 
 It installs to a home screen the same way, from `/drift-fuzz/`.
+
+## Drift ring
+
+Drift fuzz with the caught bar replaced by drums on a ring, and a second kick, in `drift-ring/`.
+
+- **The rings.** Four rings of steps turn together, sixteen steps to a bar: a giant one of 32 to 128 steps, and three smaller ones nested in it, each carried round on the hand of the one outside it. Each holds a Euclidean rhythm (so many hits spread as evenly as its steps allow, turned as far round as you like), and each has its own instrument: a low skin on the giant ring, then a shaker, a block of wood, a snap. The skin is tuned to the lowest tone on the square and the wood to the highest.
+- **Caught and thrown.** The rhythm is at some depth in the nest. It stays a lap at least. Then, each time the ring it is in comes round, Eject is the chance it is thrown out, and Pull is how often that throw goes further in, not back out. Nested, every ring from the giant one in to the one it is in sounds, so deeper is fuller. Alone, only the ring it is in sounds.
+- A touch on a ring in the picture sends the rhythm there. A touch outside them, or Hold, keeps it where it is.
+- Swing plays every second step late, as on Drift textures.
+- **Kick.** Thump is the long soft one the other pages have. Knock is short, round and dry, with a quick fall in pitch at its front and every second hit a little softer, in the manner of minimal techno. Both stay on the base pitch, octaves down.
+- The guitars, notes and tunings are Drift fuzz's. A first visit starts from Drift fuzz as it was left.
+
+It installs to a home screen the same way, from `/drift-ring/`.
