@@ -40,6 +40,9 @@ nav#bar button{font-size:13px;padding:6px 2px}
 .gz .chips button{min-width:40px;min-height:34px;padding:3px 9px}
 #w-fuzz{padding-bottom:10px}
 #w-fuzz .mix{margin-top:6px}
+.mix[hidden]{display:none!important}
+.lab{border:0;background:none;padding:3px 2px;min-height:34px;min-width:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
+.lab[aria-pressed=true]{font-weight:700;text-decoration:underline}
 @media (max-height:680px){#w-fuzz .mix input,#w-levels .mix input{height:28px}.gz .chips button{min-height:32px}#w-fuzz,#w-levels{padding-bottom:6px}#w-levels .mix{margin-top:6px}}
 </style>
 </head>
@@ -165,6 +168,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <div class="win-h"><span>Tones</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>
 <div class="ctls">
   <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
+  <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. The tones, the strings and the columns all go with it.</p></div>
   <div><span id="tune-l">Tuning</span><div class="chips" id="tunec" role="group" aria-labelledby="tune-l"></div><p class="dim hint">Just leaves each note on its ratio. Piano shifts each to the nearest of the piano's twelve equal steps, and the columns then show steps from the base. Fourths and fifths hardly shift. Thirds and sixths shift by about a seventh of a step, and the sevens by up to a third of one.</p></div>
 </div>
 <p class="dim hint">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
@@ -199,14 +203,20 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <div class="win-h"><span>Guitars</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="fuzz">Close</button></div>
 <p class="dim hint">Two guitars, one to each side, with a string for each tone on the square, tuned to it. Each goes through a backwards reverb, then an overdriven amplifier, then a speaker, in that order. The amplifier is handed a smear of notes that are not quite in tune, and what it makes of them never settles. Their level is in the Levels window.</p>
 <div class="gz">
-  <span id="feed-l">Amp</span><div class="chips" id="feedc" role="group" aria-labelledby="feed-l"></div>
-  <span id="pick-l">Pick</span><div class="chips" id="pickc" role="group" aria-labelledby="pick-l"></div>
+  <button type="button" class="lab" id="g-setA" aria-pressed="true" aria-label="Amp: show its sliders">Amp</button><div class="chips" id="feedc" role="group" aria-label="What goes into the amplifier"></div>
+  <button type="button" class="lab" id="g-setB" aria-pressed="false" aria-label="Pick: show its sliders">Pick</button><div class="chips" id="pickc" role="group" aria-label="How the strings are picked"></div>
   <span id="try-l">Try</span><div class="chips" id="gsets" role="group" aria-labelledby="try-l"></div>
 </div>
 <p class="dim hint">Amp is what goes into the amplifier. Strings adds the guitars and leaves the tones as they are. Tones sends the tones through in place of the strings, and bends them with the arm. Both does both.</p>
-<p class="dim hint">Pick is how often the strings are picked. Bar and Kick: all of them, low string first. ×2 and ×4: that many times a kick, down and back up in turn. Swells: each string once a swell of its own tone, so the rows of the square set the rhythm.</p>
+<p class="dim hint">Pick is how the strings are picked. Strum and Arp put the picks on a ring, a Euclidean rhythm of so many hits spread over so many steps, sixteen steps to a bar: Strum picks every string at each hit, down strokes on the even steps and up strokes on the odd ones; Arp picks one string at each hit, up through the strings and back, the second guitar starting from the top. Swells picks each string once a swell of its own tone. Press Amp or Pick, at the left, to choose whose sliders show below.</p>
 <p class="dim hint">Try sets everything here to one of three places to start. Wall: strummed four times a kick, all of it through the backwards reverb, the amplifier hard on. Haze: each string picked with its swell, the amplifier close to clean. Tones in: no strings; the tones go through the reverb and the amplifier.</p>
-<div class="mix" role="group" aria-label="Amplifier">
+<div class="mix" id="gmixB" role="group" aria-label="The picking ring" hidden>
+  <label for="g-hits">Hits</label><input id="g-hits" type="range" min="0" max="1000" step="1"><output id="g-hits-o" for="g-hits"></output>
+  <label for="g-steps">Steps</label><input id="g-steps" type="range" min="0" max="1000" step="1"><output id="g-steps-o" for="g-steps"></output>
+  <label for="g-turn">Turn</label><input id="g-turn" type="range" min="0" max="1000" step="1"><output id="g-turn-o" for="g-turn"></output>
+</div>
+<p class="dim hint">Hits, Steps and Turn set the ring that Strum and Arp pick on: how many picks, spread over how many steps, turned how far round. 16 of 16 is four to a kick; 4 of 16 is on the kick; a ring of 12 or 10 steps goes round against the bar.</p>
+<div class="mix" id="gmixA" role="group" aria-label="Amplifier">
   <label for="g-gain">Gain</label><input id="g-gain" type="range" min="0" max="1000" step="1"><output id="g-gain-o" for="g-gain"></output>
   <label for="g-blur">Blur</label><input id="g-blur" type="range" min="0" max="1000" step="1"><output id="g-blur-o" for="g-blur"></output>
   <label for="g-glide">Glide</label><input id="g-glide" type="range" min="0" max="1000" step="1"><output id="g-glide-o" for="g-glide"></output>
@@ -312,22 +322,30 @@ class Pads{
    A string is a loop of delay one cycle of its note long, with a little of the top taken off each time round, the way Karplus and Strong made one:
    a pick fills the loop with a burst of noise, and the loop turns the burst into a note that rings and darkens.
    Each string is picked on its own count of kicks, taken from the page's clock, so a strum is six counts a few thousandths of a second apart.
+   The picks can be put on a ring instead: a Euclidean rhythm, strummed, or picked a string at a time.
    Both guitars lean on a tremolo arm. All the strings of a guitar go flat together and come back once in so many bars, the second guitar a third of a cycle
    behind the first, so the two are seldom in tune with each other.
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Strings{
   constructor(sr){this.sr=sr;this.on=false;this.spec=null;this.alt=false;this.cents=0;this.gper=2;this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.fresh=false;
-    this.seed=[0x9e3779b9,0x51ed270b];this.gs=[[],[]];this.tmp=new Float32Array(8192);this.gl=[1,1]}
+    this.ring=null;this.seed=[0x9e3779b9,0x51ed270b];this.gs=[[],[]];this.tmp=new Float32Array(8192);this.gl=[1,1]}
   rnd(g){let x=this.seed[g];x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed[g]=x;return x/2147483648-1}
   set(o){if(o.clock)this.pend=o.clock;
     if(o.p){if(o.p.on!=null){if(o.p.on&&!this.on)this.fresh=true;this.on=o.p.on}if(o.p.cents!=null)this.cents=o.p.cents;if(o.p.gper!=null)this.gper=o.p.gper}
-    if(o.str){this.spec=o.str;this.alt=!!o.alt;this.fresh=true}}
+    if(o.str){this.spec=o.str;this.alt=!!o.alt;this.ring=o.ring||null;this.fresh=true}}
   /* the kick count at which string s of guitar g is next picked: every P kicks, a down stroke at off and, where strokes alternate, an up stroke at up */
-  kAt(s,g){return s.j*s.P+(this.alt&&(s.j&1)?s.up:s.off)+g*.007*this.fb}
+  kAt(s,g){const r=this.ring;if(r){const st=this.stepOf(s.j);return st/4+(st&1?s.up:s.off)+g*.007*this.fb}return s.j*s.P+(this.alt&&(s.j&1)?s.up:s.off)+g*.007*this.fb}
+  /* On a ring the picks fall on the ring's hits: so many of them spread over so many steps, four steps to a kick, round and round. The hand keeps going down and up in sixteenths, as a strumming hand does,
+     so a hit on an even step is a down stroke and one on an odd step an up stroke. Pick j of a ring falls on this step */
+  stepOf(j){const r=this.ring,L=r.hs.length,lap=Math.floor(j/L);return lap*r.n+r.hs[j-lap*L]}
+  sync(s,g,K){const r=this.ring;s.j=r?(Math.floor(K*4/r.n)-1)*r.hs.length:Math.floor((K-Math.max(s.off,s.up))/s.P)-1;while(this.kAt(s,g)<K-1e-9)s.j++}
+  /* strummed, every string is picked at every hit. Picked one at a time, each hit takes the next string, up through them and back down, the second guitar starting from the top */
+  mine(s,g){const r=this.ring;if(!r||!r.arp)return true;const ns=Math.max(1,r.ns|0),p=Math.max(1,2*ns-2),x=((s.j%p)+p)%p,rk=x<ns?x:p-x;return(g?ns-1-rk:rk)===s.rank}
   /* how far the arm has the guitar's pitch, as a ratio, at a kick count */
   arm(g,K){const x=K/(4*this.gper)+g*.31;return Math.pow(2,-this.cents*(g?.85:1)*(.5-.5*Math.cos(6.283185307*x))/1200)}
   pick(s,g){const b=s.b,M=b.length-1,N=Math.max(8,Math.min(8000,Math.round(this.sr/(s.fc*this.gl[g])))),pos=Math.max(1,Math.round(N*.26)),t=this.tmp;
-    const onK=s.P>=1||Math.abs(s.j*s.P-Math.round(s.j*s.P))<1e-6,up=this.alt&&(s.j&1),vel=(onK?1:.72)*(up?.85:1)*(1+.1*this.rnd(g)),a=1-Math.exp(-6.2832*s.fc*(.6+1.4*vel)/this.sr);   /* a plucked string has less in each harmonic the higher it is, and a soft pick less still */
+    const r=this.ring,st=r?this.stepOf(s.j):0,onK=r?(st&3)===0:s.P>=1||Math.abs(s.j*s.P-Math.round(s.j*s.P))<1e-6,up=r?(st&1)===1:this.alt&&(s.j&1),lead=r&&((s.j%r.hs.length)+r.hs.length)%r.hs.length===0,
+      vel=(r?(lead?1:onK?.88:.7):(onK?1:.72))*(up?.85:1)*(1+.1*this.rnd(g)),a=1-Math.exp(-6.2832*s.fc*(.6+1.4*vel)/this.sr);   /* a plucked string has less in each harmonic the higher it is, and a soft pick less still */
     let lp=0,m=0;for(let k=0;k<N;k++){lp+=a*(this.rnd(g)-lp);t[k]=lp;m+=lp}m/=N;
     /* the pick is a quarter of the way along the string, toward the neck, which takes out every fourth harmonic and leaves the low ones full */
     let e=0;for(let k=N-1;k>=0;k--){t[k]=(t[k]-m)-(t[(k-pos+N)%N]-m);e+=t[k]*t[k]}
@@ -342,14 +360,14 @@ class Strings{
     if(this.fresh){this.fresh=false;
       for(let g=0;g<2;g++){const a=this.gs[g];a.length=Math.min(a.length,this.spec.length);
         this.spec.forEach((q,i)=>{let s=a[i];if(!s)s=a[i]={b:new Float32Array(8192),w:0,z:0,fc:q[0],pk:0,j:0};
-          s.f=Math.max(12,q[0]);s.vol=q[1];s.P=Math.max(.01,q[2]);s.off=q[3];s.up=q[4];s.rho=Math.pow(10,-3/(s.f*6));
-          s.j=Math.floor((K0-Math.max(s.off,s.up))/s.P)-1;while(this.kAt(s,g)<K0-1e-9)s.j++})}}
+          s.f=Math.max(12,q[0]);s.vol=q[1];s.P=Math.max(.01,q[2]);s.off=q[3];s.up=q[4];s.rank=q[5]|0;s.rho=Math.pow(10,-3/(s.f*6));
+          this.sync(s,g,K0)})}}
     for(let g=0;g<2;g++){const out=g?R:L,r0=this.arm(g,K0),dr=(this.arm(g,K0+n*dK)-r0)/n;this.gl[g]=r0;
       for(const s of this.gs[g]){let i=0;
         while(i<n){let end=n;
-          if(this.on){const m=Math.ceil((this.kAt(s,g)-K0)/dK);
-            if(m<i-4096){s.j=Math.floor((K0-Math.max(s.off,s.up))/s.P)-1;while(this.kAt(s,g)<K0+i*dK-1e-9)s.j++;continue}   /* far behind the clock: skip to now sooner than pick the lot */
-            if(m<=i){this.pick(s,g);s.j++;continue}if(m<n)end=m}
+          if(this.on&&!(this.ring&&!this.ring.hs.length)){const m=Math.ceil((this.kAt(s,g)-K0)/dK);
+            if(m<i-4096){this.sync(s,g,K0+i*dK);continue}   /* far behind the clock: skip to now sooner than pick the lot */
+            if(m<=i){if(this.mine(s,g))this.pick(s,g);s.j++;continue}if(m<n)end=m}
           if(s.pk>1e-5){const b=s.b,M=b.length-1,sh=.3,rho=s.rho,vol=s.vol*.4,ft=s.f;let w=s.w,z=s.z,fc=s.fc,pk=s.pk;
             for(;i<end;i++){fc+=(ft-fc)*.0015;
               const x=w-sr/(fc*(r0+dr*i))+sh,xi=Math.floor(x),v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*(x-xi),y=rho*(v+(z-v)*sh);
@@ -364,10 +382,11 @@ const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWor
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
   ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]]];
-let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length;
+let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null;
 /* the guitars */
-let fz=true,gFeed=0,gPick=4,gGain=.3,gBlur=.6,gGlide=.25,gTone=.75,gLvl=.5,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
-const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Bar',4],['Kick',1],['\u00d72',.5],['\u00d74',.25],['Swells',0]],GSETS=[['Wall',[0,3,.8,1,.5,.6]],['Haze',[0,4,.3,.6,.25,.75]],['Tones in',[1,3,.75,.9,.4,.55]]],
+let fz=true,gFeed=0,gMode=1,gK=7,gN=16,gRot=0,gSet=0,gGain=.3,gBlur=.6,gGlide=.25,gTone=.75,gLvl=.5,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
+const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16],
+  GSETS=[['Wall',{gFeed:0,gMode:0,gK:16,gN:16,gRot:0,gGain:.8,gBlur:1,gGlide:.5,gTone:.6}],['Haze',{gFeed:0,gMode:2,gGain:.3,gBlur:.6,gGlide:.25,gTone:.75}],['Tones in',{gFeed:1,gGain:.75,gBlur:.9,gGlide:.4,gTone:.55}]],
   GMK=[2.43,1.17,.81,.72,.7],TONEIN=2.2,gCents=()=>100*Math.pow(gGlide,1.5),gHz=()=>600*Math.pow(9,gTone),gDrive=()=>.25*Math.pow(240,gGain),gMake=()=>{const x=clamp(gGain,0,1)*4,i=Math.min(3,Math.floor(x));return GMK[i]+(GMK[i+1]-GMK[i])*(x-i)},
   gOut=()=>1.6*gLvl*gLvl,dotK=()=>Math.min(1,(PW/NC/2-1)/18);
 const AMR=[[0,1,'steady'],[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[3,2,'3/2'],[2,1,'2'],[3,1,'3'],[4,1,'4']],NR=AMR.length;
@@ -538,12 +557,22 @@ function ampSet(){if(!ctx||!amps)return;const t=ctx.currentTime,tn=fz&&gFeed>0,b
   strKey=''}
 /* tell the strings what to play, when it has changed: a string for each tone, at its pitch and loudness, and the kick counts it is picked on.
    A strum picks them low string first on the way down and high string first on the way back, a few thousandths of a second apart. With Swells each string is picked once a swell of its own tone, where the swell is fullest */
-function strTick(run){if(!strPost)return;const on=run&&fz&&gFeed!==1,hp=hpNow(),fbk=(fbCur||fbeat())*hp,per=PICKS[gPick][1],ds=dots.filter(d=>!d.k),n=ds.length,gap=clamp((per||1)/fbk*.05,.004,.013)*fbk,pos=[];
+/* the change of notes: with a second set chosen and Change on, the square goes back and forth between the two sets, at the bar line, every so many bars. Each tone goes to the nearest note of the other set and comes back to where it was */
+function flipTick(run){if(!ctx||!run||!nFlip||notePrev<0||notePrev===noteSet||!SETS[notePrev]){flipSeg=null;return}const seg=Math.floor(beatPos(ctx.currentTime+.03)*hpNow()/4/FLIPS[nFlip]);
+  if(flipSeg==null){flipSeg=seg;return}if(seg===flipSeg)return;flipSeg=seg;const o=noteSet;setNotes(notePrev);notePrev=o;paintCtl();paintOut()}
+function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!==1,hp=hpNow(),fbk=(fbCur||fbeat())*hp,mode=PICKS[gMode][1],ds=dots.filter(d=>!d.k),n=ds.length,pos=[];
   ds.map((d,i)=>[fOf(d),i]).sort((a,b)=>a[0]-b[0]).forEach((q,k)=>{pos[q[1]]=k});
-  const str=ds.map((d,i)=>{const v=Math.pow(d.vol/.75,2),r=per?0:amRate(d);if(per||!r)return[fOf(d),v,per||4,pos[i]*gap,(n-1-pos[i])*gap];const P=hp/r,o=((hp*(K0-amFlip(d)/r))%P+P)%P;return[fOf(d),v,P,o,o]});
-  const key=on+'|'+gCents().toFixed(1)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2},str,alt:per>0&&per<1})}
-function paintFuzz(){const off=fz?'':' out';setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off)}
-function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl]])$(id).value=Math.round(v*1000)}
+  /* on a ring: its hits, so many spread over so many steps and turned; and how close the nearest two are, which sets how quickly a strum crosses the strings */
+  let ring=null,gap=.013*fbk;if(mode){const hs=[...new Set(Array.from({length:Math.min(gK,gN)},(_,j)=>(Math.floor(j*gN/gK)+gRot)%gN))].sort((a,b)=>a-b);let mn=gN;hs.forEach((x,j)=>{if(hs.length>1)mn=Math.min(mn,((hs[(j+1)%hs.length]-x)+gN)%gN||gN)});
+    gap=clamp(mn*.25/fbk*.05,.004,.013)*fbk;ring={n:gN,hs,arp:mode===2,ns:n}}
+  const str=ds.map((d,i)=>{const v=Math.pow(d.vol/.75,2),r=mode?0:amRate(d);if(mode===2)return[fOf(d),v,4,0,0,pos[i]];if(mode||!r)return[fOf(d),v,4,pos[i]*gap,(n-1-pos[i])*gap,pos[i]];const P=hp/r,o=((hp*(K0-amFlip(d)/r))%P+P)%P;return[fOf(d),v,P,o,o,pos[i]]});
+  const key=on+'|'+gCents().toFixed(1)+'|'+JSON.stringify(ring)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2},str,ring,alt:false})}
+function paintFuzz(){const off=fz?'':' out';setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off);
+  setT($('g-hits-o'),gK+' of '+gN);setT($('g-steps-o'),gN+(gN%16?'':', '+gN/16+(gN===16?' bar':' bars')));setT($('g-turn-o'),String(gRot));
+  setT($('flip-l'),notePrev>=0&&notePrev!==noteSet&&SETS[notePrev]?'Change to '+SETS[notePrev][0]+' and back, every':'Change (choose a second set of notes first), every')}
+function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl]])$(id).value=Math.round(v*1000);
+  $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
+  $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}
 function build(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
@@ -799,8 +828,8 @@ function paintList(){putHint();
 }
 $('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dots.find(x=>x.id===+li.dataset.id);if(!d)return;d.vol=ev.target.value/1000;d.mx=0;d.hl=performance.now();setT(li.children[2],Math.round(d.vol*100)+'%');touch()});
 const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
-slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});
-GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v[0];gPick=v[1];gGain=v[2];gBlur=v[3];gGlide=v[4];gTone=v[5];ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
+slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});slide('g-hits',x=>{gK=Math.round(x*gN)});slide('g-steps',x=>{gN=GSTEPS[Math.round(x*(GSTEPS.length-1))];gK=Math.min(gK,gN);gRot=Math.min(gRot,gN-1);fuzzCtl()});slide('g-turn',x=>{gRot=Math.round(x*(gN-1))});$('g-setA').addEventListener('click',()=>{gSet=0;fuzzCtl()});$('g-setB').addEventListener('click',()=>{gSet=1;fuzzCtl()});
+GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
 slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('tones-lvl',x=>{tonesLvl=x;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05)});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
 $('vol').addEventListener('input',ev=>{vol=ev.target.value/1000;if(ctx&&playing)master.gain.setTargetAtTime(vol*vol,ctx.currentTime,.05);paintOut();touch()});
 $('k-on').addEventListener('change',ev=>{kOn=ev.target.checked;paintOut();touch()});
@@ -886,7 +915,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftbliss.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,fz,gFeed,gPick,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -895,7 +924,9 @@ function boot(data){
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftcanon.v1')||'null');if(x&&x.v===3)s=x}catch(e){}}   /* a first visit starts from Drift canon as it was left, where that page shares this site */
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftscrew.v1')||'null');if(x&&x.v===3){s=x;delete s.dots;delete s.ox;delete s.oy;delete s.win;s.orgMode='still'}}catch(e){}}   /* a first visit takes its levels, tempo and loop settings from Drift screw, where that page shares this site, and starts with its own dots */
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
-    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);gPick=idx('gPick',PICKS,gPick);gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
+    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
+    if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
+    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
     vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
     if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss!==false;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
@@ -911,7 +942,7 @@ function boot(data){
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
-    chips('notesc',SETS,x=>x[0],()=>noteSet,i=>setNotes(i)),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gPick,i=>{gPick=i;strKey=''}),
+    chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=1}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
   {const nb=lBeats;setLoop(standIn(),'',false);loopBack(nb)}   /* the stand-in is 16 beats; a loop of the player's own keeps the length they set for it */
