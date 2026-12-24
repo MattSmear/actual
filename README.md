@@ -156,6 +156,8 @@ Drift fuzz with the caught bar replaced by drums on a ring, and a second kick, i
 - **Sound.** Any ring can play one of Drift catch's hits in place of its own instrument: a burst of noise in one of eight bands, low to high, that rings on at the pitches of the tones. The page has Drift catch's own maker put one band's energy into a single hit, cuts it out, and hands it to the drums; Tuned and Spread shape it as they did there. Two of the rings start that way.
 - **Grit** is the old sampler from Drift screw, on the drums and the Knock kick together: fewer bits, a coarser clock, some drive.
 - Swing plays every second step late, as on Drift textures.
+- **Places.** A place is how the drums, the kick, the guitars, the levels and the notes are set. The numbers under the square are the places kept, up to four: + keeps the present one as a new place, a number goes to that place at once, and each remembers how it was left. With Roam on, the piece is thrown from place to place at every fourth bar line, often enough that it stays about as many bars as Roam says.
+- **The kick's ring.** The Knock kick has a ring of its own, outermost in the picture: four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick. Touch it to strike it; wind it for more hits or fewer.
 - **Kick.** Thump is the long soft one the other pages have. Knock is short, round and dry, with a quick fall in pitch at its front and every second hit a little softer, in the manner of minimal techno. Both stay on the base pitch, octaves down.
 - The guitars, notes and tunings are Drift fuzz's. A first visit starts from Drift fuzz as it was left.
 
