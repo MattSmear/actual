@@ -184,3 +184,16 @@ Drift canon with Drift fuzz's guitars: tones, guitars and breaks on one square, 
 - A first visit starts from Drift canon as it was left, breaks and all.
 
 It installs to a home screen the same way, from `/drift-bliss/`.
+
+## Drift bliss strike
+
+Drift bliss with three rings beside the breaks, and scenes, in `drift-bliss-strike/`. Drift bliss itself is left as it was.
+
+- **Three rings**: a kick, a bass and a stab, each a Euclidean rhythm on its own ring of steps, sixteen steps to a bar. They are drawn as three rows under the loop's picture, each with a line moving through it. Touch a row to strike its sound; slide along it for more hits or fewer. The Rings window has the rest: steps, turn, level, and swing for all three.
+- **Kick.** Knock is short, round and dry and follows its ring: four of sixteen is four on the floor, three of eight is three against two. Thump is the long soft one from the other pages, steady on every kick.
+- **Bass** plays the lowest tone on the square, brought down to the octave above the kick, or walks up through the tones and back, one a hit.
+- **Stab** strikes the tones as one bell-like chord, or one tone a hit. Octave lifts it above the tones; Length runs from a short stab to chords that hang for a second and a half.
+- **Scenes.** A scene is everything as it is set: the three rings, the kick, the guitars, the loop's level, speed and tone, the levels and the notes. The buttons under the rows are the scenes kept, up to four: + keeps the present setting as a new scene, a number switches to that scene at once, and each remembers how it was left. Roam has the page switch scenes by itself at every fourth bar line. The tones and breaks on the square are not part of a scene.
+- A first visit starts from Drift bliss as it was left, breaks and all.
+
+It installs to a home screen the same way, from `/drift-bliss-strike/`.

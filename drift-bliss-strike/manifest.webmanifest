@@ -1,0 +1,25 @@
+{
+  "name": "Drift bliss strike",
+  "short_name": "Bliss strike",
+  "description": "Drone tones, two simulated shoegaze guitars, breaks that all read one drum loop you load, and three rings of Euclidean rhythm for a kick, a bass and a bell-like stab, with up to four scenes to switch between.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
