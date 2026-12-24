@@ -158,3 +158,15 @@ Drift fuzz with the caught bar replaced by drums on a ring, and a second kick, i
 - The guitars, notes and tunings are Drift fuzz's. A first visit starts from Drift fuzz as it was left.
 
 It installs to a home screen the same way, from `/drift-ring/`.
+
+## Drift bliss
+
+Drift canon with Drift fuzz's guitars: tones, guitars and breaks on one square, for slow hazy breakbeat music, in `drift-bliss/`.
+
+- **Breaks on the square**, as on Drift canon. Choose Place a Break and touch the square: a break is a square dot that plays your loop. Its column is its speed, as a ratio of the loop's own; its row is how often it snaps back into step with the kick. Up to four at once, all reading the one loop.
+- **The loop** is your own file, loaded from the Loop window, and is shared with Drift screw and Drift canon on this site. With none loaded, a stand-in break made in the page plays. Tone, Grit and Wobble are the old sampler and tape from those pages.
+- **Guitars**, as on Drift fuzz: a string for each tone (not for the breaks), through a backwards reverb, an amplifier and a speaker. They start at Haze here: each string picked with its own tone's swell, the amplifier close to clean.
+- Note sets and tunings are Drift fuzz's. A break keeps its exact ratio whatever the tuning, so it stays in step.
+- A first visit starts from Drift canon as it was left, breaks and all.
+
+It installs to a home screen the same way, from `/drift-bliss/`.
