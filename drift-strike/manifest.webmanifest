@@ -1,0 +1,25 @@
+{
+  "name": "Drift strike",
+  "short_name": "Drift strike",
+  "description": "Drone tones, two simulated shoegaze guitars, and drums on rings of Euclidean rhythm, with a ring for the kick. A ring can strike the tones as a bass or a stab. Up to four places, with the piece thrown between them.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

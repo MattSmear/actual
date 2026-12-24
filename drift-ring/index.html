@@ -47,10 +47,7 @@ nav#bar button{font-size:13px;padding:6px 2px}
 #ringc{display:block;width:100%;height:244px;height:max(244px,min(380px,calc(100vh - 184px - min(calc(100vw - 32px),448px,max(210px,calc(100vh - 428px))))));height:max(244px,min(380px,calc(100dvh - 184px - min(calc(100vw - 32px),448px,max(210px,calc(100dvh - 428px))))));margin-top:6px;border:1px solid var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 #ringc{margin-top:4px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #catch,#oldpm,#p-lvl,#p-lvl-o,label[for=p-lvl]{display:none!important}
-#rstat{position:absolute;left:-9999px}
-#places button{min-width:36px;padding:4px 8px}
-.mix [hidden]{display:none!important}
-#rselc button{padding:3px 7px}
+#rstat{margin:0;line-height:1.2}
 .krow{display:flex;align-items:center;gap:6px}.krow .chips{margin:0}.krow .chk{margin-right:8px}
 #w-pads{padding-bottom:10px}#w-pads .mix{margin-top:6px}.mix[hidden]{display:none!important}#w-pads .mix input{height:29px}
 @media (max-height:680px){#w-pads .mix input{height:24px}#w-pads{padding-bottom:6px}}
@@ -78,7 +75,7 @@ h1{font-size:26px;line-height:1.1;margin-top:12px}
 </div>
 <p class="dim" id="rec-s" aria-live="polite"></p>
 <canvas id="pad" tabindex="0" role="img" aria-label="Touch pad. Columns are pitch ratios of the base, rows are swells per beat."></canvas>
-<div class="pm"><p id="rstat" aria-live="polite"></p><span class="cbtn" id="places" role="group" aria-label="Places"></span><span class="cbtn"><button type="button" id="rview">Lanes</button><button type="button" id="rhold" aria-pressed="false">Hold</button></span></div>
+<div class="pm"><p id="rstat" aria-live="polite"></p><span class="cbtn"><button type="button" id="rview">Lanes</button><button type="button" id="rhold" aria-pressed="false">Hold</button></span></div>
 <canvas id="ringc" tabindex="0" role="button" aria-label="The four rings of the drums, the giant one outermost. Touch a ring to strike its sound and bring the rhythm to it; it stays while the finger is down. Slide in or out to another ring. Wind round the centre for more hits on the ring, or back for fewer."></canvas>
 <div class="pm" id="oldpm"><p id="cstat"></p><span class="cbtn"><button type="button" id="cback">Back</button><button type="button" id="chold" aria-pressed="false">Hold</button></span></div>
 <canvas id="catch" tabindex="0" role="button" aria-label="The bar: eight bands up, sixteen steps across. Touch it while an offer plays, or during the bar after, to keep the offer."></canvas>
@@ -257,21 +254,20 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <p class="dim hint">Nested: every ring sounds, from the giant one in to the one the rhythm is in, so deeper is fuller. Alone: only the ring it is in. The second row chooses what the sliders set: one ring, or All for what the rings share.</p>
 <div class="mix" id="rmixA" role="group" aria-label="The chosen ring">
   <label for="r-snd">Sound</label><input id="r-snd" type="range" min="0" max="1000" step="1"><output id="r-snd-o" for="r-snd"></output>
-  <label for="r-tune">Tuned</label><input id="r-tune" type="range" min="0" max="1000" step="1"><output id="r-tune-o" for="r-tune"></output>
-  <label for="r-spread">Spread</label><input id="r-spread" type="range" min="0" max="1000" step="1"><output id="r-spread-o" for="r-spread"></output>
   <label for="r-hits">Hits</label><input id="r-hits" type="range" min="0" max="1000" step="1"><output id="r-hits-o" for="r-hits"></output>
   <label for="r-steps">Steps</label><input id="r-steps" type="range" min="0" max="1000" step="1"><output id="r-steps-o" for="r-steps"></output>
   <label for="r-turn">Turn</label><input id="r-turn" type="range" min="0" max="1000" step="1"><output id="r-turn-o" for="r-turn"></output>
 </div>
-<p class="dim hint">Sound, at the left, is the ring's own instrument. Further right it is one of Drift catch's hits: a burst of noise in one of eight bands, low to high, that rings on at the pitches of your tones. Past those, a ring can play the tones on the square: Bass, the lowest tone brought down to the octave above the kick, or walking up through the tones and back; and Stab, the tones struck as one bell-like chord that dies away, or one tone a hit. Tuned and Spread shape the Drift catch hits as they did there. Hits, Steps and Turn are how many hits, spread over how many steps, turned how far round. Kick is the kick's own ring, for the Knock kick: four of sixteen is four on the floor, two of sixteen is half time, three of eight is the three-against-two of a great deal of dance music, none is no kick.</p>
+<p class="dim hint">Sound, at the left, is the ring's own instrument. Further right it is one of Drift catch's hits: a burst of noise in one of eight bands, low to high, that rings on at the pitches of your tones. Hits, Steps and Turn are how many hits, spread over how many steps, turned how far round.</p>
 <div class="mix" id="rmixB" role="group" aria-label="All the rings" hidden>
   <label for="r-eject">Eject</label><input id="r-eject" type="range" min="0" max="1000" step="1"><output id="r-eject-o" for="r-eject"></output>
   <label for="r-pull">Pull</label><input id="r-pull" type="range" min="0" max="1000" step="1"><output id="r-pull-o" for="r-pull"></output>
   <label for="r-swing">Swing</label><input id="r-swing" type="range" min="0" max="1000" step="1"><output id="r-swing-o" for="r-swing"></output>
   <label for="r-grit">Grit</label><input id="r-grit" type="range" min="0" max="1000" step="1"><output id="r-grit-o" for="r-grit"></output>
-  <label for="r-roam">Roam</label><input id="r-roam" type="range" min="0" max="1000" step="250"><output id="r-roam-o" for="r-roam"></output>
+  <label for="r-tune">Tuned</label><input id="r-tune" type="range" min="0" max="1000" step="1"><output id="r-tune-o" for="r-tune"></output>
+  <label for="r-spread">Spread</label><input id="r-spread" type="range" min="0" max="1000" step="1"><output id="r-spread-o" for="r-spread"></output>
 </div>
-<p class="dim hint">Eject is the chance, each lap, that the rhythm is thrown out of the ring it is in; a ring longer than two bars is asked every two bars. Pull is how often that throw goes further in, not back out. Swing plays every second step late: 50% is straight, 66% a triplet feel. Grit is the old sampler from Drift screw, on the drums and the Knock kick together: fewer bits, a coarser clock, some drive. Roam is for the places, the numbers under the square. A place is how the drums, the kick, the guitars, the levels and the notes are set; + keeps the present one as a new place, a number goes to that place, and each remembers how it was left. With Roam on, the piece is thrown from place to place at the bar line, staying about as many bars as it says.</p>
+<p class="dim hint">Eject is the chance, each lap, that the rhythm is thrown out of the ring it is in; a ring longer than two bars is asked every two bars. Pull is how often that throw goes further in, not back out. Swing plays every second step late: 50% is straight, 66% a triplet feel. Grit is the old sampler from Drift screw, on the drums and the Knock kick together: fewer bits, a coarser clock, some drive. Tuned and Spread shape the hits from Drift catch as they did there: how strongly they ring at your tones, and whether a hit arrives all at once (0), falls in pitch (above 0), or rises (below).</p>
 </section>
 <section class="win" id="w-oldcatch" hidden aria-hidden="true">
 <div class="win-h"><span>Catch</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="pads">Close</button></div>
@@ -323,33 +319,26 @@ const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
    The same class runs on the audio thread and, where that will not load, on the page thread. It keeps the name the page's loader expects. */
 class Pads{
   constructor(sr){this.sr=sr;this.p={on:false,level:.7,kick:false,klev:.5,kf:55,mode:0,eject:.4,pull:.65,swing:.58,hold:false,lo:110,hi:880,grit:0,sb:1};
-    this.rings=[[64,11,0,0],[16,9,2,0],[12,5,0,0],[10,3,0,0]];this.kr=[16,4,0];this.smp={};this.hc=0;this.hold=[0,0];this.mk();this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.out=[];
+    this.rings=[[64,11,0,0],[16,9,2,0],[12,5,0,0],[10,3,0,0]];this.smp={};this.hc=0;this.hold=[0,0];this.mk();this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.out=[];
     this.d=1;this.since=0;this.ns=null;this.go=null;this.seed=0x2545f491;this.v=[];
     const dec=a=>a.map(t=>Math.exp(-1/(t*sr)));
     this.M0={r:[1,1.59,2.14,2.65],a:[1,.45,.28,.14],d:dec([.15,.08,.05,.035]),bd:Math.exp(-1/(.018*sr))};
     this.M2={r:[1,2.71,5.18],a:[1,.35,.18],d:dec([.045,.022,.011])};
-    this.KD={p:Math.exp(-1/(.014*sr)),e:Math.exp(-1/(.075*sr))};this.BD=Math.exp(-1/(.22*sr));this.SD=Math.exp(-1/(.16*sr));this.SI=Math.exp(-1/(.05*sr));this.wk=[0,0,0,0];this.p.fs=[]}
+    this.KD={p:Math.exp(-1/(.014*sr)),e:Math.exp(-1/(.075*sr))}}
   rnd(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed=x;return x/4294967296}
   /* each ring's hits: k of them spread over n steps, turned by r. The first is the ring's accent */
-  mk(){const E=([n,k,r])=>{const a=new Uint8Array(n);k=Math.min(k,n);for(let i=0;i<k;i++)a[(Math.floor(i*n/k)+r)%n]=i?1:2;return a};this.pat=this.rings.map(E);this.kpat=E(this.kr)}
+  mk(){this.pat=this.rings.map(([n,k,r])=>{const a=new Uint8Array(n);k=Math.min(k,n);for(let i=0;i<k;i++)a[(Math.floor(i*n/k)+r)%n]=i?1:2;return a})}
   set(o){if(o.clock)this.pend=o.clock;
     if(o.p){const was=this.p.on;for(const k in o.p)this.p[k]=o.p[k];if(this.p.on&&!was){this.since=0;this.out.push({d:this.d})}}
-    if(o.rings){this.rings=o.rings;if(o.krg)this.kr=o.krg;this.mk()}
+    if(o.rings){this.rings=o.rings;this.mk()}
     if(o.smp)this.smp[o.smp.b]=o.smp;
     /* a finger on the picture: the rhythm goes to that ring at once, and is left there for two bars at least after the finger lifts; and the ring's own sound is struck then and there */
     if(o.go!=null){this.d=Math.max(0,Math.min(3,o.go|0));this.since=-32}
     if(o.stay)this.since=-32;
-    if(o.tap===4)this.v.push({k:4,t:0,a:this.p.klev||.5,f:this.p.kf,ph:0,pe:1,en:1});else if(o.tap!=null&&this.p.on)this.hit(Math.max(0,Math.min(3,o.tap|0)),1)}
+    if(o.tap!=null&&this.p.on)this.hit(Math.max(0,Math.min(3,o.tap|0)),1)}
   /* when step s falls, in seconds: four steps to a kick, every second step late by the swing */
   when(s){const h=Math.floor(s/2);return this.tref+(h*.5+(s-2*h?this.p.swing*.5:0))/this.fb}
-  hit(i,vel){const p=this.p,a=vel*(.88+.24*this.rnd())*p.level,acc=vel>.9,snd=this.rings[i][3]|0,S=snd<9?this.smp[snd]:null;
-    /* a ring can also play the tones on the square. Bass: the lowest tone, brought down to the octave above the kick, or walking up through the tones and back, one a hit.
-       Stab: the tones struck as one chord that dies away, each with a second tone inside it that fades faster, which is what makes a bell or an electric piano; or one tone a hit */
-    if(snd>=9){const fs=p.fs&&p.fs.length?p.fs:[p.lo],ns=fs.length,per=Math.max(1,2*ns-2),x=this.wk[i]++%per,one=fs[x<ns?x:per-x],pan=[-.12,.32,-.36,.2][i];
-      if(snd<11){let f=snd===9?fs[0]:one;while(f>=146)f/=2;while(f<73)f*=2;this.v.push({k:6,t:0,a:a*.42,f,ph:0,pe:1,en:1})}
-      else{const list=snd===11?fs.slice():[one];let n7=0;for(const v of this.v)if(v.k===7)n7++;if(n7>=4)this.v.splice(this.v.findIndex(v=>v.k===7),1);
-        this.v.push({k:7,t:0,a:a*(snd===11?.36/Math.sqrt(ns):.36),f:list,ph:list.map(()=>0),pm:list.map(()=>0),en:1,ei:1,pan})}
-      return}
+  hit(i,vel){const p=this.p,a=vel*(.88+.24*this.rnd())*p.level,acc=vel>.9,S=this.smp[this.rings[i][3]|0];
     /* a ring can be given one of Drift catch's hits in place of its own instrument: a recording of one, cut from a bar the page made */
     if(S){this.v.push({k:5,t:0,a:a*.55,s:S,pos:0,pan:[-.12,.32,-.36,.2][i]});return}
     if(i===0)this.v.push({k:0,t:0,a:a*.6,f:p.lo*(1+.006*(this.rnd()-.5)),ph:[0,0,0,0],e:[1,1,1,1],be:.45,lp:0,pan:-.12});
@@ -358,7 +347,7 @@ class Pads{
     else this.v.push({k:3,t:0,a:a*.9,fc:1300+500*this.rnd(),lp:0,bp:0,pan:.2})}
   step(s){const p=this.p,R=this.rings,md=(x,n)=>((x%n)+n)%n;
     /* the kick: short, round and dry, with a quick fall in pitch at its front, every second one a little softer */
-    if(p.kick){const h=this.kpat[md(s,this.kr[0])];if(h)this.v.push({k:4,t:0,a:p.klev*(h===2||md(s,8)===0?1:.8),f:p.kf,ph:0,pe:1,en:1})}   /* the kick has a ring of its own: four of sixteen is four on the floor */
+    if(p.kick&&md(s,4)===0)this.v.push({k:4,t:0,a:p.klev*(md(s,8)?.8:1),f:p.kf,ph:0,pe:1,en:1});
     if(!p.on)return;
     {const N=Math.min(R[this.d][0],32);this.since++;   /* a ring longer than two bars is asked every two bars */
       if(!p.hold&&this.since>=N&&md(s,N)===0&&this.rnd()<p.eject){const dir=this.rnd()<p.pull?1:-1;let nd=this.d+dir;if(nd<0||nd>3)nd=this.d-dir;this.d=nd;this.since=0;this.out.push({d:nd})}}
@@ -380,12 +369,6 @@ class Pads{
       else if(v.k===5){const S=v.s,n1=S.len-2,inc=S.rate*this.p.sb/sr,fo=S.len*.7;let pos=v.pos;
         for(let i=a;i<b;i++){if(pos>=n1){dead=true;break}const j=pos|0,fr=pos-j,e=(pos<S.pre?pos/S.pre:1)*(pos>fo?(S.len-pos)/(S.len-fo):1)*v.a;L[i]+=(S.L[j]+(S.L[j+1]-S.L[j])*fr)*e*gl;R[i]+=(S.R[j]+(S.R[j+1]-S.R[j])*fr)*e*gr;pos+=inc}
         v.pos=pos}
-      else if(v.k===6){const at=.004*sr,dc=this.BD,dp=this.KD.p;let ph=v.ph,en=v.en,pe=v.pe;
-        for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+.02*pe)/sr;pe*=dp;const env=t<at?t/at:(en*=dc),y=Math.tanh(1.6*(Math.sin(ph)+.35*Math.sin(2*ph))*env)*v.a;L[i]+=y;R[i]+=y}
-        v.ph=ph;v.en=en;v.pe=pe;dead=en<3e-4}
-      else if(v.k===7){const at=.003*sr,dc=this.SD,di=this.SI,ph=v.ph,pm=v.pm,nt=ph.length;let en=v.en,ei=v.ei;
-        for(let i=a;i<b;i++,t++){const env=t<at?t/at:(en*=dc);ei*=di;let y=0;for(let j=0;j<nt;j++){const w=TAU*v.f[j]/sr;ph[j]+=w;pm[j]+=2*w;y+=Math.sin(ph[j]+1.4*ei*Math.sin(pm[j]))}y*=env*v.a;L[i]+=y*gl;R[i]+=y*gr}
-        v.en=en;v.ei=ei;dead=en<1e-3}
       else{const K=this.KD,at=.003*sr,hold=.03*sr;let ph=v.ph,pe=v.pe,en=v.en;
         for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+1.9*pe)/sr;pe*=K.p;const env=t<at?t/at:t<hold?1:(en*=K.e),y=Math.tanh(1.7*Math.sin(ph)*env)*1.07*v.a;L[i]+=y;R[i]+=y}
         v.ph=ph;v.pe=pe;v.en=en;dead=en<2e-4}
@@ -735,15 +718,15 @@ function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide
   $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
   $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}
 /* ---------- the ring: drums on a giant Euclidean ring with three smaller rings nested in it ---------- */
-let rOn=true,rMode=0,rLvl=.7,rEject=.4,rPull=.65,rSwing=.58,rHold=false,rSel=1,rAll=false,rView=0,rTouch=null,rD=1,kKind=1,rKey='',ringPoll=null,rGrit=.3,smpKey='',smpBase=0,smpGen=0,smpTimer=0,RG=[[64,11,0,0],[16,9,2,0],[12,5,0,5],[10,3,0,7]],KR=[16,4,0],PL=[],plI=0,plRoam=0,plSeg=null;
-const RNAME=['Skin','Shake','Wood','Snap'],ROAMS=[0,4,8,16,32],rq=()=>rSel===4?KR:RG[rSel],RSTEPS=[[32,48,64,96,128],[3,4,5,6,7,8,9,10,12,14,16,20,24,32]],rList=()=>RSTEPS[rSel?1:0],
-  fold=(f,lo)=>{if(!(f>0))return lo;while(f<lo)f*=2;while(f>=2*lo)f/=2;return f},rName=i=>i===4?'Kick':RG[i][3]>10?'Stab':RG[i][3]>8?'Bass':RG[i][3]?'Catch '+RG[i][3]:RNAME[i],rShort=i=>RG[i][3]>10?'Stab':RG[i][3]>8?'Bass':RG[i][3]?'C'+RG[i][3]:RNAME[i];
+let rOn=true,rMode=0,rLvl=.7,rEject=.4,rPull=.65,rSwing=.58,rHold=false,rSel=1,rAll=false,rView=0,rTouch=null,rD=1,kKind=1,rKey='',ringPoll=null,rGrit=.3,smpKey='',smpBase=0,smpGen=0,smpTimer=0,RG=[[64,11,0,0],[16,9,2,0],[12,5,0,5],[10,3,0,7]];
+const RNAME=['Skin','Shake','Wood','Snap'],RSTEPS=[[32,48,64,96,128],[3,4,5,6,7,8,9,10,12,14,16,20,24,32]],rList=()=>RSTEPS[rSel?1:0],
+  fold=(f,lo)=>{if(!(f>0))return lo;while(f<lo)f*=2;while(f>=2*lo)f/=2;return f},rName=i=>RG[i][3]?'Catch '+RG[i][3]:RNAME[i];
 /* what the engine is told. The skin is tuned to the lowest tone on the square and the wood to the highest, each brought into its own octave */
 function ringP(){const fs=dots.map(fOf),lo=fs.length?Math.min(...fs):base,hi=fs.length?Math.max(...fs):base;
-  return{on:playing&&rOn,level:2.2*rLvl*rLvl,kick:playing&&kOn&&kKind===1,klev:1.3*kLvl*kLvl,kf:kf(),mode:rMode,eject:rEject,pull:rPull,swing:rSwing,hold:rHold||!!rTouch,lo:fold(lo,95),hi:fold(hi,720),fs:fs.slice().sort((a,b)=>a-b).map(x=>+x.toFixed(3)),grit:rGrit,sb:smpBase?base/smpBase:1}}
+  return{on:playing&&rOn,level:2.2*rLvl*rLvl,kick:playing&&kOn&&kKind===1,klev:1.3*kLvl*kLvl,kf:kf(),mode:rMode,eject:rEject,pull:rPull,swing:rSwing,hold:rHold||!!rTouch,lo:fold(lo,95),hi:fold(hi,720),grit:rGrit,sb:smpBase?base/smpBase:1}}
 /* a ring that plays one of Drift catch's hits: the page has that page's own maker put the whole of one band's energy into a single hit, tuned to the tones as they stand, cuts the hit out and hands it to the engine.
    It is made again, a moment after things settle, when the tones, the base, Tuned or Spread change */
-function smpTick(){const need=[...new Set(RG.map(q=>q[3]).filter(b=>b>0&&b<9))].sort();if(!need.length||!texPost)return;
+function smpTick(){const need=[...new Set(RG.map(q=>q[3]).filter(b=>b>0))].sort();if(!need.length||!texPost)return;
   const key=need.join(',')+'|'+[aDiv<0?div:aDiv,aHpb<0?kHpb:aHpb,Math.round(Math.log2(base)*6),cSpread.toFixed(3),cTune.toFixed(3),dots.map(d=>valOf(d.c).toFixed(5)+'x'+Math.round(d.vol*8)).join(' ')].join('|');
   if(key===smpKey)return;smpKey=key;clearTimeout(smpTimer);const gen=++smpGen;
   smpTimer=setTimeout(async()=>{const made=base;
@@ -752,65 +735,52 @@ function smpTick(){const need=[...new Set(RG.map(q=>q[3]).filter(b=>b>0&&b<9))].
       for(let i=0;i<len;i++){const j=(i-pre+N)%N;L[i]=t.L[j];R[i]=t.R[j];pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]))}for(let i=0;i<len;i++){L[i]/=pk;R[i]/=pk}
       smpBase=made;const m={smp:{b,L,R,rate,pre,len}};if(engine==='audio'&&texNode&&texNode.port)texNode.port.postMessage(m,[L.buffer,R.buffer]);else texPost(m)}
     rKey=''},350)}
-/* Places. A place is how the drums, the kick, the guitars, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
-   A touch on a place's number goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another place, often enough that it stays about as many bars as Roam says */
-const plTake=()=>({RG:RG.map(q=>q.slice()),KR:KR.slice(),kKind,kOn,rOn,rMode,rEject,rPull,rSwing,rGrit,rLvl,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,tonesLvl,kLvl,noteSet});
-function plPut(p){if(!p)return;RG=p.RG.map(q=>q.slice());KR=p.KR.slice();kKind=p.kKind;kOn=p.kOn;rOn=p.rOn;rMode=p.rMode;rEject=p.rEject;rPull=p.rPull;rSwing=p.rSwing;rGrit=p.rGrit;rLvl=p.rLvl;fz=p.fz;gFeed=p.gFeed;gMode=p.gMode;gK=p.gK;gN=p.gN;gRot=p.gRot;gGain=p.gGain;gBlur=p.gBlur;gGlide=p.gGlide;gTone=p.gTone;gLvl=p.gLvl;tonesLvl=p.tonesLvl;kLvl=p.kLvl;
-  if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(p.noteSet!==noteSet&&SETS[p.noteSet]){notePrev=noteSet;setNotes(p.noteSet)}ampSet();rKey='';strKey='';$('k-on').checked=kOn;paintCtl();paintOut()}
-function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}
-function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();PL.push(plTake());plI=PL.length-1;paintRing();touch()}
-function plDrop(){if(PL.length<2)return;PL.splice(plI,1);plI=Math.min(plI,PL.length-1);plPut(PL[plI]);touch()}
-function plTick(){const n=ROAMS[plRoam],run=ctx&&playing&&ctx.state==='running';if(!run||!n||PL.length<2||rTouch){plSeg=null;return}const seg=Math.floor(beatPos(ctx.currentTime+.03)*hpNow()/16);
-  if(plSeg==null){plSeg=seg;return}if(seg===plSeg)return;plSeg=seg;if(Math.random()<4/n){let j=Math.floor(Math.random()*(PL.length-1));if(j>=plI)j++;plGoto(j)}}
-function paintPlaces(){const box=$('places');if(!PL.length)PL=[plTake()];const want=PL.length+'|'+plI;if(box.dataset.k===want)return;box.dataset.k=want;box.textContent='';
-  const mk=(t,lab,fn,on)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',lab);if(on!=null)b.setAttribute('aria-pressed',on);b.addEventListener('click',fn);box.appendChild(b)};
-  PL.forEach((p,i)=>mk(String(i+1),'Place '+(i+1),()=>plGoto(i),i===plI));if(PL.length<4)mk('+','Keep this as a new place',plAdd);if(PL.length>1)mk('\u00d7','Forget this place',plDrop)}
-function ringTick(){if(ringPoll)ringPoll();plTick();if(!texPost)return;smpTick();const q=ringP(),key=JSON.stringify([q,RG,KR,kKind]);if(key===rKey)return;rKey=key;texPost({rings:RG,krg:KR});texSend();
+function ringTick(){if(ringPoll)ringPoll();if(!texPost)return;smpTick();const q=ringP(),key=JSON.stringify([q,RG,kKind]);if(key===rKey)return;rKey=key;texPost({rings:RG});texSend();
   if(kickBus)kickBus.gain.setTargetAtTime(kKind===1?0:1,ctx.currentTime,.02)}
 function ringMsg(list){for(const m of list)if(m&&m.d!=null)rD=m.d;paintRing()}
-function paintRing(){paintPlaces();const q=rq();setT($('r-roam-o'),ROAMS[plRoam]?'about '+ROAMS[plRoam]+' bars':'Off');setT($('r-snd-o'),rSel===4?'Knock':q[3]>8?['Bass, the lowest tone','Bass, walking','Stab, the whole chord','Stab, one tone a hit'][q[3]-9]:q[3]?'Catch '+q[3]+', '+Math.round(Lib.BANDS[q[3]-1]*base)+' to '+Math.round(Lib.BANDS[q[3]]*base)+' Hz':RNAME[rSel]);setT($('r-grit-o'),Math.round(rGrit*100)+'%');setT($('r-tune-o'),Math.round(cTune*100)+'%');setT($('r-spread-o'),String(Math.round(cSpread*100)));
-  document.querySelectorAll('#rselc button').forEach((b,i)=>{if(i<4)setT(b,rShort(i))});setT($('r-hits-o'),q[1]+' of '+q[0]);setT($('r-steps-o'),q[0]+(q[0]%16?'':', '+q[0]/16+(q[0]===16?' bar':' bars')));setT($('r-turn-o'),String(q[2]));
+function paintRing(){const q=RG[rSel];setT($('r-snd-o'),q[3]?'Catch '+q[3]+', '+Math.round(Lib.BANDS[q[3]-1]*base)+' to '+Math.round(Lib.BANDS[q[3]]*base)+' Hz':RNAME[rSel]);setT($('r-grit-o'),Math.round(rGrit*100)+'%');setT($('r-tune-o'),Math.round(cTune*100)+'%');setT($('r-spread-o'),String(Math.round(cSpread*100)));
+  document.querySelectorAll('#rselc button').forEach((b,i)=>{if(i<4)setT(b,rName(i))});setT($('r-hits-o'),q[1]+' of '+q[0]);setT($('r-steps-o'),q[0]+(q[0]%16?'':', '+q[0]/16+(q[0]===16?' bar':' bars')));setT($('r-turn-o'),String(q[2]));
   setT($('r-eject-o'),Math.round(rEject*100)+'% a lap');setT($('r-pull-o'),Math.round(rPull*100)+'% in');setT($('r-swing-o'),Math.round(rSwing*100)+'%');setT($('r-lvl-o'),Math.round(rLvl*100)+'%'+(rOn?'':' out'));
   setT($('rstat'),!rOn?'The drums are switched out.':'In '+rName(rD)+(rMode?' \u00b7 alone':rD?' \u00b7 '+(rD+1)+' deep':' \u00b7 the giant ring')+(rHold?' \u00b7 held':''));
   setT($('rview'),rView?'Rings':'Lanes');$('rhold').setAttribute('aria-pressed',rHold)}
-function ringCtl(){const q=rq(),l=rList();for(const e of[$('r-snd'),$('r-snd-o'),document.querySelector('label[for=r-snd]')])e.hidden=rSel===4;$('r-roam').value=Math.round(250*plRoam);$('rmixA').hidden=rAll;$('rmixB').hidden=!rAll;$('r-snd').value=Math.round(1000*(q[3]||0)/12);$('r-grit').value=Math.round(rGrit*1000);$('r-tune').value=Math.round(cTune*1000);$('r-spread').value=Math.round((cSpread+1)*500);$('r-hits').value=Math.round(1000*q[1]/q[0]);$('r-steps').value=Math.round(1000*Math.max(0,l.indexOf(q[0]))/(l.length-1));$('r-turn').value=Math.round(1000*q[2]/Math.max(1,q[0]-1));
+function ringCtl(){const q=RG[rSel],l=rList();$('rmixA').hidden=rAll;$('rmixB').hidden=!rAll;$('r-snd').value=Math.round(1000*q[3]/8);$('r-grit').value=Math.round(rGrit*1000);$('r-tune').value=Math.round(cTune*1000);$('r-spread').value=Math.round((cSpread+1)*500);$('r-hits').value=Math.round(1000*q[1]/q[0]);$('r-steps').value=Math.round(1000*Math.max(0,l.indexOf(q[0]))/(l.length-1));$('r-turn').value=Math.round(1000*q[2]/Math.max(1,q[0]-1));
   $('r-eject').value=Math.round(rEject*1000);$('r-pull').value=Math.round(rPull*1000);$('r-swing').value=Math.round((rSwing-.5)*4000);$('r-lvl').value=Math.round(rLvl*1000)}
 /* The picture, and what a finger does on it. The four rings are drawn one inside the other, the giant one outermost, and they turn like records under one needle at the top:
    a hit sounds as its dot comes under the needle. The lit rings are the ones sounding. Lanes draws the same four as rows, the giant one on top, each with its own moving line.
    A finger on a ring strikes that ring's sound at once and brings the rhythm to it, where it stays while the finger is down. Sliding in or out goes from ring to ring.
    Winding round the centre (or, in lanes, sliding along the row) adds hits to the ring or takes them away, one for each step of the ring passed */
-const RB=[.84,.64,.44,.24],ringK=()=>ctx&&playing&&ctx.state==='running'?beatPos(ctx.currentTime)*hpNow():0;
+const RB=[1,.77,.54,.31],ringK=()=>ctx&&playing&&ctx.state==='running'?beatPos(ctx.currentTime)*hpNow():0;
 function ringAt(ev){const cv=$('ringc'),b=cv.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top,W=b.width,H=b.height;
-  if(rView){const i=Math.floor(5*y/H);return i<0||i>4||x<0||x>W?null:{i,u:x/W}}
-  const r=Math.hypot(x-W/2,y-H/2)/(Math.min(W,H)/2-4);if(r>1.06)return null;let i=3;if(r>RB[0])i=4;else for(let k=0;k<3;k++)if(r>RB[k+1]){i=k;break}return{i,u:Math.atan2(y-H/2,x-W/2)/6.283185307}}
-function ringGrab(q){rSel=q.i;rAll=false;if(q.i===4){if(texPost)texPost({tap:4})}else{rD=q.i;if(!rOn)rOn=true;if(texPost){texSend();texPost({go:q.i,tap:q.i})}}paintCtl();paintRing()}
+  if(rView){const i=Math.floor(4*y/H);return i<0||i>3||x<0||x>W?null:{i,u:x/W}}
+  const r=Math.hypot(x-W/2,y-H/2)/(Math.min(W,H)/2-4);if(r>1.06)return null;let i=3;for(let k=0;k<3;k++)if(r>RB[k+1]){i=k;break}return{i,u:Math.atan2(y-H/2,x-W/2)/6.283185307}}
+function ringGrab(q){rD=q.i;rSel=q.i;rAll=false;if(!rOn)rOn=true;if(texPost){texSend();texPost({go:q.i,tap:q.i})}paintCtl();paintRing()}
 function ringDown(ev){const q=ringAt(ev);if(!q)return;try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(e){}rTouch={id:ev.pointerId,i:q.i,u:q.u,acc:0};ringGrab(q);ev.preventDefault()}
 function ringDrag(ev){if(!rTouch||ev.pointerId!==rTouch.id)return;const q=ringAt(ev);if(!q)return;
   if(q.i!==rTouch.i){rTouch.i=q.i;rTouch.u=q.u;rTouch.acc=0;ringGrab(q);return}
   let du=q.u-rTouch.u;if(!rView){if(du>.5)du-=1;if(du<-.5)du+=1}rTouch.u=q.u;rTouch.acc+=du;
-  const g=q.i===4?KR:RG[q.i],per=Math.max(1/g[0],rView?.04:1/36),n=Math.trunc(rTouch.acc/per);if(!n)return;rTouch.acc-=n*per;const k=clamp(g[1]+n,0,g[0]);if(k!==g[1]){g[1]=k;if(q.i===4)kKind=1;paintCtl();paintRing();touch()}}
+  const g=RG[q.i],per=Math.max(1/g[0],rView?.04:1/36),n=Math.trunc(rTouch.acc/per);if(!n)return;rTouch.acc-=n*per;const k=clamp(g[1]+n,0,g[0]);if(k!==g[1]){g[1]=k;paintCtl();paintRing();touch()}}
 function ringUp(ev){if(rTouch&&ev.pointerId===rTouch.id){rTouch=null;if(texPost)texPost({stay:1});paintRing();touch()}}
 function ringDraw(){const cv=$('ringc');if(!cv||!cv.offsetParent)return;const r=cv.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),W=r.width,H=r.height,TAU=6.283185307;g.setTransform(dp,0,0,dp,0,0);g.globalAlpha=1;g.fillStyle=C.paper||'#fff';g.fillRect(0,0,W,H);
   const K=ringK(),run=K>0;g.font='11px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';
-  for(let i=0;i<5;i++){const Q=i===4?KR:RG[i],N=Q[0],k=Math.min(Q[1],N),rot=Q[2],live=i===4?kOn&&kKind===1:rOn&&(rMode?i===rD:i<=rD),here=i<4&&rOn&&i===rD,held=rTouch&&rTouch.i===i&&(here||i===4),pos=frac(4*K/N)*N,tint=held?.34:here?.2:live?.09:0;
-    if(rView){const y0=i*H/5,lh=H/5,cw=W/N;
+  for(let i=0;i<4;i++){const N=RG[i][0],k=Math.min(RG[i][1],N),rot=RG[i][2],live=rOn&&(rMode?i===rD:i<=rD),here=rOn&&i===rD,held=here&&rTouch&&rTouch.i===i,pos=frac(4*K/N)*N,tint=held?.34:here?.2:live?.09:0;
+    if(rView){const y0=i*H/4,lh=H/4,cw=W/N;
       if(tint){g.globalAlpha=tint;g.fillStyle=C.free;g.fillRect(0,y0+1,W,lh-2);g.globalAlpha=1}g.strokeStyle=live?C.ink:C.rule;g.lineWidth=here?2:1;g.strokeRect(.5,y0+1.5,W-1,lh-3);
       if(N<=32){g.fillStyle=C.rule;for(let j=0;j<N;j++){g.beginPath();g.arc((j+.5)*cw,y0+lh/2,1.2,0,TAU);g.fill()}}
       for(let j=0;j<k;j++){const st=(Math.floor(j*N/k)+rot)%N,on=run&&live&&st===Math.floor(pos);g.fillStyle=on?C.free:live?C.ink:C.dim;g.beginPath();g.arc((st+.5)*cw,y0+lh/2,on?7:j?3.2:4.6,0,TAU);g.fill()}
       if(run){g.strokeStyle=C.ink;g.globalAlpha=live?.9:.3;g.lineWidth=1.5;g.beginPath();g.moveTo(pos*cw,y0+3);g.lineTo(pos*cw,y0+lh-3);g.stroke();g.globalAlpha=1}
       g.textAlign='left';g.fillStyle=live?C.ink:C.dim;g.fillText(rName(i),6,y0+11);continue}
-    const cx=W/2,cy=H/2,M=Math.min(W,H)/2-4,ro=i===4?M:RB[i]*M,ri=i===4?RB[0]*M:i<3?RB[i+1]*M:0,rm=i===3?ro*.66:(ro+ri)/2;
+    const cx=W/2,cy=H/2,M=Math.min(W,H)/2-4,ro=RB[i]*M,ri=i<3?RB[i+1]*M:0,rm=i<3?(ro+ri)/2:ro*.66;
     if(tint){g.globalAlpha=tint;g.fillStyle=C.free;g.beginPath();g.arc(cx,cy,ro,0,TAU);if(ri)g.arc(cx,cy,ri,0,TAU,true);g.fill('evenodd');g.globalAlpha=1}
     g.strokeStyle=live?C.ink:C.rule;g.lineWidth=here?2:1;g.beginPath();g.arc(cx,cy,ro-.5,0,TAU);g.stroke();
     /* the ring turns clockwise under the needle: a step still to come sits to the needle's left */
     const ang=st=>-TAU/4-TAU*(((st-pos)%N+N)%N)/N;
     if(N<=32){g.fillStyle=C.rule;for(let j=0;j<N;j++){const a=ang(j);g.beginPath();g.arc(cx+rm*Math.cos(a),cy+rm*Math.sin(a),1.2,0,TAU);g.fill()}}
     for(let j=0;j<k;j++){const st=(Math.floor(j*N/k)+rot)%N,a=ang(st),on=run&&live&&st===Math.floor(pos);g.fillStyle=on?C.free:live?C.ink:C.dim;g.beginPath();g.arc(cx+rm*Math.cos(a),cy+rm*Math.sin(a),on?7:j?3.2:4.6,0,TAU);g.fill()}
-    g.textAlign='center';g.lineWidth=4;g.strokeStyle=C.paper||'#fff';g.strokeText(rName(i),cx,i===3?cy:cy+rm);g.fillStyle=live?C.ink:C.dim;g.fillText(rName(i),cx,i===3?cy:cy+rm)}
+    g.textAlign='center';g.lineWidth=4;g.strokeStyle=C.paper||'#fff';g.strokeText(rName(i),cx,i<3?cy+rm:cy);g.fillStyle=live?C.ink:C.dim;g.fillText(rName(i),cx,i<3?cy+rm:cy)}
   if(!rView){const cx=W/2,cy=H/2,M=Math.min(W,H)/2-4;g.strokeStyle=C.ink;g.globalAlpha=.75;g.lineWidth=1.5;g.beginPath();g.moveTo(cx,cy-M-3);g.lineTo(cx,cy-RB[3]*M*.42);g.stroke();g.globalAlpha=1;
     /* what a finger does, in the corners the rings leave free */
-    g.fillStyle=C.dim;g.textAlign='left';g.fillText('touch: strike',4,9);g.fillText('and hold',4,22);g.fillText('slide in:',4,H-22);g.fillText('more rings',4,H-9);g.textAlign='right';g.fillText('wind round:',W-4,9);g.fillText('more hits',W-4,22);if(rOn){g.fillText(rName(rD)+(rHold?', held':''),W-4,H-22);g.fillText(rMode?'alone':(rD+1)+' deep',W-4,H-9)}}}
+    g.fillStyle=C.dim;g.textAlign='left';g.fillText('touch: strike',4,9);g.fillText('and hold',4,22);g.fillText('slide in:',4,H-22);g.fillText('more rings',4,H-9);g.textAlign='right';g.fillText('wind round:',W-4,9);g.fillText('more hits',W-4,22)}}
 function build(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
@@ -1081,9 +1051,9 @@ $('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dot
 const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
 slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});slide('g-hits',x=>{gK=Math.round(x*gN)});slide('g-steps',x=>{gN=GSTEPS[Math.round(x*(GSTEPS.length-1))];gK=Math.min(gK,gN);gRot=Math.min(gRot,gN-1);fuzzCtl()});slide('g-turn',x=>{gRot=Math.round(x*(gN-1))});$('g-setA').addEventListener('click',()=>{gSet=0;fuzzCtl()});$('g-setB').addEventListener('click',()=>{gSet=1;fuzzCtl()});
 GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
-slide('r-snd',x=>{if(rSel<4)RG[rSel][3]=Math.round(x*12)});slide('r-roam',x=>{plRoam=Math.round(x*4);plSeg=null});slide('r-grit',x=>{rGrit=x});slide('r-tune',x=>{cTune=x});slide('r-spread',x=>{cSpread=2*x-1});
-slide('r-hits',x=>{const q=rq();q[1]=Math.round(x*q[0]);if(rSel===4)kKind=1});slide('r-steps',x=>{const q=rq(),l=rList();q[0]=l[Math.round(x*(l.length-1))];q[1]=Math.min(q[1],q[0]);q[2]=Math.min(q[2],q[0]-1);ringCtl()});
-slide('r-turn',x=>{const q=rq();q[2]=Math.round(x*(q[0]-1))});slide('r-eject',x=>{rEject=x});slide('r-pull',x=>{rPull=x});slide('r-swing',x=>{rSwing=.5+.25*x});slide('r-lvl',x=>{rLvl=x});
+slide('r-snd',x=>{RG[rSel][3]=Math.round(x*8)});slide('r-grit',x=>{rGrit=x});slide('r-tune',x=>{cTune=x});slide('r-spread',x=>{cSpread=2*x-1});
+slide('r-hits',x=>{const q=RG[rSel];q[1]=Math.round(x*q[0])});slide('r-steps',x=>{const q=RG[rSel],l=rList();q[0]=l[Math.round(x*(l.length-1))];q[1]=Math.min(q[1],q[0]);q[2]=Math.min(q[2],q[0]-1);ringCtl()});
+slide('r-turn',x=>{const q=RG[rSel];q[2]=Math.round(x*(q[0]-1))});slide('r-eject',x=>{rEject=x});slide('r-pull',x=>{rPull=x});slide('r-swing',x=>{rSwing=.5+.25*x});slide('r-lvl',x=>{rLvl=x});
 $('rhold').addEventListener('click',()=>{rHold=!rHold;paintRing()});$('rview').addEventListener('click',()=>{rView=rView?0:1;paintRing();touch()});
 {const cv=$('ringc');cv.addEventListener('pointerdown',ringDown);cv.addEventListener('pointermove',ringDrag);cv.addEventListener('pointerup',ringUp);cv.addEventListener('pointercancel',ringUp)}
 slide('base',x=>{base=baseTo(x);paintList();texSend()});slide('k-lvl',x=>{kLvl=x});slide('tones-lvl',x=>{tonesLvl=x;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05)});slide('depth',x=>{depth=x});slide('wander',x=>{wander=x});slide('fm',x=>{fm=x});slide('wob',x=>{wob=x});slide('hiss-lvl',x=>{hissLvl=x;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.05)});
@@ -1177,12 +1147,13 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftring.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,rOn,rMode,rLvl,rEject,rPull,rSwing,rSel,RG,kKind,rGrit,rView,KR,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cBright,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,rOn,rMode,rLvl,rEject,rPull,rSwing,rSel,RG,kKind,rGrit,rView,noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,cPat:cA,cD,cLen,cHist:cHist.slice(-30),cCond,cSpread,cTune,cDrone,cBright,cEvery,cReach,cHold,cKeeps,cOffers,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
   if(booted)return;booted=true;let s=data&&data.v===3?data:null;
   if(!s){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===3)s=x}catch(e){}}
+  try{const raw=localStorage.getItem('driftring.v1');if(raw&&raw.indexOf('PL')>0&&!localStorage.getItem('driftstrike.v1'))localStorage.setItem('driftstrike.v1',raw)}catch(e){}   /* places and the rest that the newer page saved under this name are handed on to Drift strike before this page saves over them */
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftfuzz.v1')||'null');if(x&&x.v===3)s=x}catch(e){}}   /* a first visit starts from Drift fuzz as it was left, where that page shares this site */
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftcatch.v1')||'null');if(x&&x.v===3)s=x}catch(e){}}   /* a first visit starts from Drift catch as it was left, bar and all, where that page shares this site */
   if(!s){try{const x=JSON.parse(localStorage.getItem('driftorigin.v1')||'null');if(x&&x.v===3){s=x;s.hiss=false}}catch(e){}}   /* a first visit starts from the tones and settings of Drift origin, where that page shares this site; its hiss stays out, since the bar brings its own */
@@ -1190,9 +1161,8 @@ function boot(data){
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
     else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
-    rOn=s.rOn!==false;rMode=s.rMode===1?1:0;rLvl=num('rLvl',0,1,rLvl);rEject=num('rEject',0,1,rEject);rPull=num('rPull',0,1,rPull);rSwing=num('rSwing',.5,.75,rSwing);rSel=idx('rSel',[0,1,2,3,4],rSel);plRoam=idx('plRoam',ROAMS,plRoam);if(Array.isArray(s.KR)&&s.KR.length===3&&s.KR.every(Number.isFinite)&&RSTEPS[1].includes(s.KR[0]))KR=[s.KR[0],clamp(Math.round(s.KR[1]),0,s.KR[0]),clamp(Math.round(s.KR[2]),0,s.KR[0]-1)];
-    if(Array.isArray(s.PL)&&s.PL.length&&s.PL.length<=4&&s.PL.every(p=>p&&Array.isArray(p.RG)&&p.RG.length===4&&p.RG.every(q=>Array.isArray(q)&&q.length===4)&&Array.isArray(p.KR)&&p.KR.length===3)){PL=s.PL;plI=clamp(Math.round(num('plI',0,3,0)),0,PL.length-1)}kKind=s.kKind===0?0:1;rGrit=num('rGrit',0,1,rGrit);rView=s.rView===1?1:0;
-    if(Array.isArray(s.RG)&&s.RG.length===4&&s.RG.every(q=>Array.isArray(q)&&q.length>=3&&q.every(Number.isFinite)))RG=s.RG.map((q,i)=>{const l=RSTEPS[i?1:0],N=l.includes(q[0])?q[0]:RG[i][0];return[N,clamp(Math.round(q[1]),0,N),clamp(Math.round(q[2]),0,N-1),q.length>3?clamp(Math.round(q[3]),0,12):RG[i][3]]});
+    rOn=s.rOn!==false;rMode=s.rMode===1?1:0;rLvl=num('rLvl',0,1,rLvl);rEject=num('rEject',0,1,rEject);rPull=num('rPull',0,1,rPull);rSwing=num('rSwing',.5,.75,rSwing);rSel=idx('rSel',RNAME,rSel);kKind=s.kKind===0?0:1;rGrit=num('rGrit',0,1,rGrit);rView=s.rView===1?1:0;
+    if(Array.isArray(s.RG)&&s.RG.length===4&&s.RG.every(q=>Array.isArray(q)&&q.length>=3&&q.every(Number.isFinite)))RG=s.RG.map((q,i)=>{const l=RSTEPS[i?1:0],N=l.includes(q[0])?q[0]:RG[i][0];return[N,clamp(Math.round(q[1]),0,N),clamp(Math.round(q[2]),0,N-1),q.length>3&&q[3]<=8?clamp(Math.round(q[3]),0,8):RG[i][3]]});
     vol=num('vol',0,1,vol);base=num('base',BLO,BHI,base);div=idx('div',DIVS,div);depth=num('depth',0,1,depth);wander=num('wander',0,1,wander);if(RESETS.includes(s.resetN))resetN=s.resetN;
     if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;fm=num('fm',0,1,fm);fmr=idx('fmr',FMR,fmr);wob=num('wob',0,1,wob);wobr=idx('wobr',WOBR,wobr);rev=s.rev!==false;hiss=s.hiss===true;hissLvl=num('hissLvl',0,1,hissLvl);tonesLvl=num('tonesLvl',0,1,tonesLvl);
     kOn=s.kOn!==false;kLvl=num('kLvl',0,1,kLvl);if([1,2,3,4].includes(s.kOct))kOct=s.kOct;kHpb=idx('kHpb',HPB,kHpb);
@@ -1213,7 +1183,7 @@ function boot(data){
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('clenc',LENB,x=>String(x),()=>cLen,i=>setLen(i)),chips('cevery',EVERY,x=>String(x),()=>cEvery,i=>{cEvery=i}),chips('creach',REACH,x=>String(x),()=>cReach,i=>{cReach=i}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=1}),
-    chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('rmodec',['Off','Nested','Alone'],x=>x,()=>rOn?rMode+1:0,i=>{if(i)rMode=i-1;rOn=!!i}),chips('rselc',RNAME.concat(['Kick','All']),x=>x,()=>rAll?5:rSel,i=>{if(i===5)rAll=true;else{rAll=false;rSel=i}}),
+    chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('rmodec',['Off','Nested','Alone'],x=>x,()=>rOn?rMode+1:0,i=>{if(i)rMode=i-1;rOn=!!i}),chips('rselc',RNAME.concat(['All']),x=>x,()=>rAll?4:rSel,i=>{if(i===4)rAll=true;else{rAll=false;rSel=i}}),
     chips('orgs',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===orgMode),i=>{orgMode=HEADS[i][0];orgSet()}),chips('orgns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(orgN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-orgB0)/orgN;orgN=HEADNS[i];orgB0=b-u*orgN}),
     chips('heads',HEADS,x=>x[1],()=>HEADS.findIndex(h=>h[0]===headMode),i=>{headMode=HEADS[i][0];headSet()}),chips('headns',HEADNS,x=>x+' beats',()=>HEADNS.indexOf(headN),i=>{const b=ctx?beatPos(ctx.currentTime):0,u=(b-headB0)/headN;headN=HEADNS[i];headB0=b-u*headN}));
   colors();paintCtl();paintList();paintPower();paintRec();paintTakes();paintEngine();
