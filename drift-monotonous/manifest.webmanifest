@@ -1,7 +1,7 @@
 {
   "name": "Drift monotonous",
   "short_name": "Monotonous",
-  "description": "Drone tones, two simulated guitars with an echo, and one drum figure for kick, snare, hat and bass that repeats until you change it, played by a drummer who listens.",
+  "description": "Drone tones, two simulated guitars with an echo, and one drum figure whose rows go round at their own lengths, played without fills by a drummer who listens.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

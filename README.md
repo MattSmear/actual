@@ -209,14 +209,15 @@ It installs to a home screen the same way, from `/drift-bliss-strike/`.
 
 ## Drift monotonous
 
-The drone, the guitars and one drum figure that does not change, in `drift-monotonous/`. After Jaki Liebezeit of Can, who was told "you must play monotonous" and did.
+The drone, the guitars and one drum figure that is never varied, in `drift-monotonous/`. After Jaki Liebezeit of Can, who was told "you must play monotonous" and did.
 
-- **One figure.** A row each for a kick, a snare, a hat and a bass, under the square, one column a step and four steps to a kick. It is built from groups of two and three steps, written along its top. It plays as it stands until it is changed. There are no fills, no scenes and no breaks.
-- **New figure** makes another: the cycle is cut into twos and threes, the kick takes the first step and some of the other group starts, the snare takes group starts the kick left free, the hat goes one of three ways, and the bass goes with the kick. **Back** returns to the figure before. New figures have 16 steps, or 12.
+- **One figure.** Six rows under the square: a kick, a skin, a block of wood, a snap, a shaker and a bass, four steps to a kick. It plays as it stands until it is changed. There are no fills, no scenes and no breaks.
+- **Every row goes round by itself.** A row is a cycle of its own length. Rows of different lengths slide against each other, so no two bars need be alike though no row ever changes, and the line under the figure says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn.
+- **New figure** makes another; **Back** returns to the one before. One bar: every row sixteen steps. Two bars: the second bar is the first with two or three things changed. Uneven: the kick, the snap and the bass keep to the bar and the skin, the wood and the shaker each get a length of their own. Mixed, the default, is two bars or uneven by chance.
 - **Touch a step** to change it: nothing, a hit, an accent, a ghost. In the bass row a touch steps through nothing, the lowest tone on the square and the next two up. Touch a row's name to hear its sound.
-- **Listen** (Beat window) is how much the drummer hears the rest. At nothing it is a sequencer. Turned up, the steps still never change, but the hat is played harder when the tones swell, when the guitars are up and just after the square is touched, and softer when things thin out. The ghost notes come and go the same way, and the kick and snare lean a little. A touch on the square is answered with a stronger first step of the next cycle.
-- **Kick, snare, hat.** The kick is the Knock: short, round and dry. The snare is a short tone under a burst of noise. The hat is a tick of high noise, and a new tick stops the last. Thump, the long soft kick on every beat, is still there.
-- **Bass and stab.** The bass is one voice between 55 and 110 Hz. The stab strikes the tones as one bell-like chord on the first step of every cycle, or every second or fourth, in a register of its own.
+- **The drums are Drift ring's.** The kick is the Knock. The skin and the wood are a few decaying partials each, tuned to the lowest and the highest tone on the square. The shaker and the snap are filtered noise. Grit puts the drums and the bass through an old sampler's coarser clock. Thump, the long soft kick on every beat, is still there.
+- **Listen** (Beat window) is how much the drummer hears the rest. At nothing it is a sequencer. Turned up, the steps still never change, but the shaker is played harder when the tones swell, when the guitars are up and just after the square is touched, and softer when things thin out. The ghost notes come and go the same way, and the rest lean a little. A touch on the square is answered with a stronger first step of the kick's next cycle.
+- **Bass and stab.** The bass is one voice between 55 and 110 Hz. The stab strikes the tones as one bell-like chord on the first step of every cycle of the kick, or every second or fourth, in a register of its own.
 - **Echo.** The stab and the guitars repeat 2, 3, 4 or 6 steps later, each repeat duller and quieter. It follows the tempo.
 - The square, the tones, the note sets with Change, the guitars with their icon on the square, the origin, the head and recording are as on Drift bliss strike.
 
