@@ -173,8 +173,8 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <section class="win" id="w-tones" hidden aria-label="Tones">
 <div class="win-h"><span>Tones</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>
 <div class="ctls">
-  <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
-  <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. The tones, the strings and the columns all go with it.</p></div>
+  <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Pentatonic Egyptian is 1 2 4 5 b7, Pentatonic Dorian 1 2 b3 5 6, and Blues minor 1 b3 4 b5 5 b7 with 7/5 for the blue note. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
+  <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. A bar is four kicks, counted from the start of the sound, and the line above counts down to the next change. The tones, the strings and the columns all go with it.</p></div>
   <div><span id="tune-l">Tuning</span><div class="chips" id="tunec" role="group" aria-labelledby="tune-l"></div><p class="dim hint">Just leaves each note on its ratio. Piano shifts each to the nearest of the piano's twelve equal steps, and the columns then show steps from the base. Fourths and fifths hardly shift. Thirds and sixths shift by about a seventh of a step, and the sevens by up to a third of one.</p></div>
 </div>
 <p class="dim hint">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
@@ -513,11 +513,13 @@ const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWor
 /* pitch columns, and swell rows as swells per beat */
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
-  ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]]];
-let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null;
+  ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]],
+  /* three from the ViSoND list of scales: 1 2 4 5 b7, 1 2 b3 5 6, and 1 b3 4 b5 5 b7. The flat seventh is 9/5 as in Minor pentatonic, so a change between these sets moves as few tones as it can; the blue note is 7/5 */
+  ['Pentatonic Egyptian',[[1,1],[9,8],[4,3],[3,2],[9,5],[2,1],[9,4],[8,3],[3,1]]],['Pentatonic Dorian',[[1,1],[9,8],[6,5],[3,2],[5,3],[2,1],[9,4],[12,5],[3,1]]],['Blues minor',[[1,1],[6,5],[4,3],[7,5],[3,2],[9,5],[2,1],[12,5],[8,3],[14,5],[3,1]]]];
+let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null,flipLeft=null;
 /* the guitars */
 let fz=true,gFeed=0,gMode=0,gK=16,gN=16,gRot=0,gSet=0,gGain=.8,gBlur=1,gGlide=.5,gTone=.6,gLvl=.45,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
-const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16],
+const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16,32,64],
   GSETS=[['Wall',{gFeed:0,gMode:0,gK:16,gN:16,gRot:0,gGain:.8,gBlur:1,gGlide:.5,gTone:.6}],['Haze',{gFeed:0,gMode:2,gGain:.3,gBlur:.6,gGlide:.25,gTone:.75}],['Tones in',{gFeed:1,gGain:.75,gBlur:.9,gGlide:.4,gTone:.55}]],
   GMK=[2.43,1.17,.81,.72,.7],TONEIN=2.2,gCents=()=>100*Math.pow(gGlide,1.5),gHz=()=>600*Math.pow(9,gTone),gDrive=()=>.25*Math.pow(240,gGain),gMake=()=>{const x=clamp(gGain,0,1)*4,i=Math.min(3,Math.floor(x));return GMK[i]+(GMK[i+1]-GMK[i])*(x-i)},
   gOut=()=>1.6*gLvl*gLvl,dotK=()=>Math.min(1,(PW/NC/2-1)/18);
@@ -702,8 +704,14 @@ function ampSet(){if(!ctx||!amps)return;const t=ctx.currentTime,tn=fz&&gFeed>0,b
 /* tell the strings what to play, when it has changed: a string for each tone, at its pitch and loudness, and the kick counts it is picked on.
    A strum picks them low string first on the way down and high string first on the way back, a few thousandths of a second apart. With Swells each string is picked once a swell of its own tone, where the swell is fullest */
 /* the change of notes: with a second set chosen and Change on, the square goes back and forth between the two sets, at the bar line, every so many bars. Each tone goes to the nearest note of the other set and comes back to where it was */
-function flipTick(run){if(!ctx||!run||!nFlip||notePrev<0||notePrev===noteSet||!SETS[notePrev]){flipSeg=null;return}const seg=Math.floor(beatPos(ctx.currentTime+.03)*hpNow()/4/FLIPS[nFlip]);
-  if(flipSeg==null){flipSeg=seg;return}if(seg===flipSeg)return;flipSeg=seg;const o=noteSet;setNotes(notePrev);notePrev=o;paintCtl();paintOut()}
+/* the change of chord. Bars are counted from the start of the sound, four kicks to a bar, and the two sets change places each time the count passes a multiple of the number chosen.
+   The count is never taken below nothing, and a change is made only when it has gone forward, so starting the sound or moving the clock cannot set one off */
+const flipOn=()=>nFlip>0&&notePrev>=0&&notePrev!==noteSet&&!!SETS[notePrev];
+function flipLabel(){setT($('flip-l'),notePrev>=0&&notePrev!==noteSet&&SETS[notePrev]?'Change to '+SETS[notePrev][0]+' and back'+(flipLeft!=null?' (next in '+flipLeft+(flipLeft===1?' bar)':' bars)'):'')+', every':'Change (choose a second set of notes first), every')}
+function flipTick(run){if(!ctx||!run||!flipOn()){flipSeg=null;if(flipLeft!=null){flipLeft=null;flipLabel()}return}
+  const n=FLIPS[nFlip],bars=Math.max(0,beatPos(ctx.currentTime+.03)*hpNow()/4),seg=Math.floor(bars/n),left=Math.max(1,Math.ceil((seg+1)*n-bars));
+  if(flipSeg==null||seg<flipSeg)flipSeg=seg;else if(seg>flipSeg){flipSeg=seg;const o=noteSet;setNotes(notePrev);notePrev=o;paintCtl();paintOut()}
+  if(left!==flipLeft){flipLeft=left;flipLabel()}}
 function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!==1,hp=hpNow(),fbk=(fbCur||fbeat())*hp,mode=PICKS[gMode][1],n=dots.length,pos=[];
   dots.map((d,i)=>[fOf(d),i]).sort((a,b)=>a[0]-b[0]).forEach((q,k)=>{pos[q[1]]=k});
   /* on a ring: its hits, so many spread over so many steps and turned; and how close the nearest two are, which sets how quickly a strum crosses the strings */
@@ -713,7 +721,7 @@ function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!=
   const key=on+'|'+gCents().toFixed(1)+'|'+JSON.stringify(ring)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2},str,ring,alt:false})}
 function paintFuzz(){const off=fz?'':' out';setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off);
   setT($('g-hits-o'),gK+' of '+gN);setT($('g-steps-o'),gN+(gN%16?'':', '+gN/16+(gN===16?' bar':' bars')));setT($('g-turn-o'),String(gRot));
-  setT($('flip-l'),notePrev>=0&&notePrev!==noteSet&&SETS[notePrev]?'Change to '+SETS[notePrev][0]+' and back, every':'Change (choose a second set of notes first), every')}
+  flipLabel()}
 function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl]])$(id).value=Math.round(v*1000);
   $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
   $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}

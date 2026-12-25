@@ -189,8 +189,8 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <section class="win" id="w-tones" hidden aria-label="Tones">
 <div class="win-h"><span>Tones</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>
 <div class="ctls">
-  <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
-  <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. The tones, the strings and the columns all go with it.</p></div>
+  <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Pentatonic Egyptian is 1 2 4 5 b7, Pentatonic Dorian 1 2 b3 5 6, and Blues minor 1 b3 4 b5 5 b7 with 7/5 for the blue note. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
+  <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. A bar is four kicks, counted from the start of the sound, and the line above counts down to the next change. The tones, the strings and the columns all go with it.</p></div>
   <div><span id="tune-l">Tuning</span><div class="chips" id="tunec" role="group" aria-labelledby="tune-l"></div><p class="dim hint">Just leaves each note on its ratio. Piano shifts each to the nearest of the piano's twelve equal steps, and the columns then show steps from the base. Fourths and fifths hardly shift. Thirds and sixths shift by about a seventh of a step, and the sevens by up to a third of one.</p></div>
 </div>
 <p class="dim hint">Across is pitch, as a ratio of the base. Up is swells per beat. The small square is the origin: drag it to any crossing. Left of it the ratios turn upside down. Below it the swells run in opposite phase, low on the kick where the others are high. Tap a dot to take it away. The thump is very low, so use headphones or speakers, or raise it an octave for a phone speaker.</p>
@@ -317,7 +317,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <label for="r3-swing">Swing</label><input id="r3-swing" type="range" min="0" max="1000" step="1"><output id="r3-swing-o" for="r3-swing"></output>
 </div>
 <p class="dim hint">Swing plays every second step late on all three rings: 50% is straight, 66% a triplet feel.</p>
-<p class="dim hint">Scenes are the buttons under the rows. A scene is everything as it is set now: the three rings, the kick, the guitars, the loop's level, speed, tone and bounce with its fade, duck and entries, the levels and the notes. + keeps the present setting as a new scene, a number switches to that scene at once, and each scene remembers how you left it. Roam, beside them, has the page switch scenes by itself at the bar line, staying in each about as many bars as it says. The tones and breaks on the square are not part of a scene; they stay where they are.</p>
+<p class="dim hint">Scenes are the buttons under the rows. A scene is everything as it is set now: the three rings, the kick, the guitars, the loop's level, speed, tone and bounce with its fade, duck and entries, the levels and the notes. + keeps the present setting as a new scene, a number switches to that scene at once, and each scene remembers how you left it. Roam, beside them, has the page switch scenes by itself at the bar line, staying in each for between half and one and a half times as many bars as it says. While Change in the Tones window is going back and forth between two sets of notes, scenes leave the notes alone. The tones and breaks on the square are not part of a scene; they stay where they are.</p>
 </section>
 <section class="win" id="w-takes" hidden aria-label="Takes">
 <div class="win-h"><span id="tk-l">Takes</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="takes">Close</button></div>
@@ -580,11 +580,13 @@ const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWor
 /* pitch columns, and swell rows as swells per beat */
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
-  ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]]];
-let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null;
+  ['Sevens',[[1,1],[8,7],[7,6],[9,7],[4,3],[3,2],[12,7],[7,4],[2,1],[7,3],[3,1]]],['Pentatonic',[[1,1],[9,8],[5,4],[3,2],[5,3],[2,1],[9,4],[5,2],[3,1]]],['Minor pentatonic',[[1,1],[6,5],[4,3],[3,2],[9,5],[2,1],[12,5],[8,3],[3,1]]],
+  /* three from the ViSoND list of scales: 1 2 4 5 b7, 1 2 b3 5 6, and 1 b3 4 b5 5 b7. The flat seventh is 9/5 as in Minor pentatonic, so a change between these sets moves as few tones as it can; the blue note is 7/5 */
+  ['Pentatonic Egyptian',[[1,1],[9,8],[4,3],[3,2],[9,5],[2,1],[9,4],[8,3],[3,1]]],['Pentatonic Dorian',[[1,1],[9,8],[6,5],[3,2],[5,3],[2,1],[9,4],[12,5],[3,1]]],['Blues minor',[[1,1],[6,5],[4,3],[7,5],[3,2],[9,5],[2,1],[12,5],[8,3],[14,5],[3,1]]]];
+let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null,flipLeft=null;
 /* the guitars */
 let fz=true,gFeed=0,gMode=1,gK=7,gN=16,gRot=0,gSet=0,gGain=.3,gBlur=.6,gGlide=.25,gTone=.75,gLvl=.5,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
-const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16],
+const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16,32,64],
   GSETS=[['Wall',{gFeed:0,gMode:0,gK:16,gN:16,gRot:0,gGain:.8,gBlur:1,gGlide:.5,gTone:.6}],['Haze',{gFeed:0,gMode:2,gGain:.3,gBlur:.6,gGlide:.25,gTone:.75}],['Tones in',{gFeed:1,gGain:.75,gBlur:.9,gGlide:.4,gTone:.55}]],
   GMK=[2.43,1.17,.81,.72,.7],TONEIN=2.2,gCents=()=>100*Math.pow(gGlide,1.5),gHz=()=>600*Math.pow(9,gTone),gDrive=()=>.25*Math.pow(240,gGain),gMake=()=>{const x=clamp(gGain,0,1)*4,i=Math.min(3,Math.floor(x));return GMK[i]+(GMK[i+1]-GMK[i])*(x-i)},
   gOut=()=>1.6*gLvl*gLvl,dotK=()=>Math.min(1,(PW/NC/2-1)/18);
@@ -764,8 +766,14 @@ function ampSet(){if(!ctx||!amps)return;const t=ctx.currentTime,tn=fz&&gFeed>0,b
 /* tell the strings what to play, when it has changed: a string for each tone, at its pitch and loudness, and the kick counts it is picked on.
    A strum picks them low string first on the way down and high string first on the way back, a few thousandths of a second apart. With Swells each string is picked once a swell of its own tone, where the swell is fullest */
 /* the change of notes: with a second set chosen and Change on, the square goes back and forth between the two sets, at the bar line, every so many bars. Each tone goes to the nearest note of the other set and comes back to where it was */
-function flipTick(run){if(!ctx||!run||!nFlip||notePrev<0||notePrev===noteSet||!SETS[notePrev]){flipSeg=null;return}const seg=Math.floor(beatPos(ctx.currentTime+.03)*hpNow()/4/FLIPS[nFlip]);
-  if(flipSeg==null){flipSeg=seg;return}if(seg===flipSeg)return;flipSeg=seg;const o=noteSet;setNotes(notePrev);notePrev=o;paintCtl();paintOut()}
+/* the change of chord. Bars are counted from the start of the sound, four kicks to a bar, and the two sets change places each time the count passes a multiple of the number chosen.
+   The count is never taken below nothing, and a change is made only when it has gone forward, so starting the sound or moving the clock cannot set one off */
+const flipOn=()=>nFlip>0&&notePrev>=0&&notePrev!==noteSet&&!!SETS[notePrev];
+function flipLabel(){setT($('flip-l'),notePrev>=0&&notePrev!==noteSet&&SETS[notePrev]?'Change to '+SETS[notePrev][0]+' and back'+(flipLeft!=null?' (next in '+flipLeft+(flipLeft===1?' bar)':' bars)'):'')+', every':'Change (choose a second set of notes first), every')}
+function flipTick(run){if(!ctx||!run||!flipOn()){flipSeg=null;if(flipLeft!=null){flipLeft=null;flipLabel()}return}
+  const n=FLIPS[nFlip],bars=Math.max(0,beatPos(ctx.currentTime+.03)*hpNow()/4),seg=Math.floor(bars/n),left=Math.max(1,Math.ceil((seg+1)*n-bars));
+  if(flipSeg==null||seg<flipSeg)flipSeg=seg;else if(seg>flipSeg){flipSeg=seg;const o=noteSet;setNotes(notePrev);notePrev=o;paintCtl();paintOut()}
+  if(left!==flipLeft){flipLeft=left;flipLabel()}}
 function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!==1,hp=hpNow(),fbk=(fbCur||fbeat())*hp,mode=PICKS[gMode][1],ds=dots.filter(d=>!d.k),n=ds.length,pos=[];
   ds.map((d,i)=>[fOf(d),i]).sort((a,b)=>a[0]-b[0]).forEach((q,k)=>{pos[q[1]]=k});
   /* on a ring: its hits, so many spread over so many steps and turned; and how close the nearest two are, which sets how quickly a strum crosses the strings */
@@ -775,7 +783,7 @@ function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!=
   const key=on+'|'+gCents().toFixed(1)+'|'+JSON.stringify(ring)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2},str,ring,alt:false})}
 function paintFuzz(){const off=fz?'':' out';setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off);
   setT($('g-hits-o'),gK+' of '+gN);setT($('g-steps-o'),gN+(gN%16?'':', '+gN/16+(gN===16?' bar':' bars')));setT($('g-turn-o'),String(gRot));
-  setT($('flip-l'),notePrev>=0&&notePrev!==noteSet&&SETS[notePrev]?'Change to '+SETS[notePrev][0]+' and back, every':'Change (choose a second set of notes first), every')}
+  flipLabel()}
 function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl]])$(id).value=Math.round(v*1000);
   $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
   $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}
@@ -796,7 +804,8 @@ const R3NAME=['Kick','Bass','Stab'],R3STEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32,
 function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+x.toFixed(1));
   return{on:!!playing,kick:!!playing&&kOn&&kKind===1,klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,slev:2.2*sLvl*sLvl,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3)}}
 /* Scenes. A scene is how the three rings, the kick, the guitars, the loop, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
-   A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, often enough that it stays about as many bars as Roam says */
+   A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
+   While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
 const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
@@ -804,15 +813,17 @@ function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFin
   fz=q.fz!==false;gFeed=ix(q.gFeed,FEEDS,gFeed);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
   gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);lGrav=n(q.lGrav,lGrav,0,1);lSnip=ix(q.lSnip,SNIPS,lSnip);lFade=n(q.lFade,lFade,0,1);lDuck=n(q.lDuck,lDuck,0,1);if(q.lStag===0||q.lStag===1)lStag=q.lStag;
-  if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
+  if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(!flipOn()&&q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
 function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}
 function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();PL.push(plTake());plI=PL.length-1;rngPaint();touch()}
 function plDrop(){if(PL.length<2)return;PL.splice(plI,1);plI=Math.min(plI,PL.length-1);plPut(PL[plI]);touch()}
-function plTick(){const n=ROAMS[plRoam],run=ctx&&playing&&ctx.state==='running';if(!run||!n||PL.length<2||r3Touch){plSeg=null;return}const seg=Math.floor(beatPos(ctx.currentTime+.03)*hpNow()/16);
-  if(plSeg==null){plSeg=seg;return}if(seg===plSeg)return;plSeg=seg;if(Math.random()<4/n){let j=Math.floor(Math.random()*(PL.length-1));if(j>=plI)j++;plGoto(j)}}
+function plTick(){const n=ROAMS[plRoam],run=ctx&&playing&&ctx.state==='running';if(!run||!n||PL.length<2||r3Touch){plSeg=null;return}
+  /* plSeg is the four-bar line at which the next throw falls. A stay is drawn afresh each time: 4 bars for Roam 4; 4, 8 or 12 for Roam 8; 8 to 24 for 16; 16 to 48 for 32 */
+  const seg=Math.floor(Math.max(0,beatPos(ctx.currentTime+.03)*hpNow())/16),lo=Math.max(1,Math.floor(n/8)),hi=Math.max(lo,Math.floor(3*n/8)),stay=()=>lo+Math.floor(Math.random()*(hi-lo+1));
+  if(plSeg==null||plSeg-seg>hi){plSeg=seg+stay();return}if(seg<plSeg)return;plSeg=seg+stay();let j=Math.floor(Math.random()*(PL.length-1));if(j>=plI)j++;plGoto(j)}
 function paintPlaces(){const box=$('places');if(!PL.length)PL=[plTake()];const want=PL.length+'|'+plI;if(box.dataset.k===want)return;box.dataset.k=want;box.textContent='';
   const mk=(t,lab,fn,on)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',lab);if(on!=null)b.setAttribute('aria-pressed',on);b.addEventListener('click',fn);box.appendChild(b)};
-  PL.forEach((q,i)=>mk(i?String(i+1):'Scene 1','Scene '+(i+1),()=>plGoto(i),i===plI));if(PL.length<4)mk('+','Keep how everything is set now as a new scene',plAdd);if(PL.length>1)mk('\u00d7','Forget this scene',plDrop)}
+  PL.forEach((q,i)=>mk(i?String(i+1):'Scene 1','Scene '+(i+1),()=>{plSeg=null;plGoto(i)},i===plI));if(PL.length<4)mk('+','Keep how everything is set now as a new scene',plAdd);if(PL.length>1)mk('\u00d7','Forget this scene',plDrop)}
 function rngTick(){plTick();if(!rngPost)return;const q=rngP(),key=JSON.stringify([q,R3]);if(key===rngKey)return;rngKey=key;rngPost({rings:R3,p:q});
   if(kickBus)kickBus.gain.setTargetAtTime(kKind===1?0:1,ctx.currentTime,.02)}
 function rngPaint(){paintPlaces();const i=r3Sel,q=R3[i],lv=[kLvl,bLvl,sLvl][i];setT($('rroam'),ROAMS[plRoam]?'Roam '+ROAMS[plRoam]:'Roam off');$('rroam').setAttribute('aria-pressed',!!ROAMS[plRoam]);
