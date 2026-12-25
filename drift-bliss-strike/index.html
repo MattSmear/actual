@@ -223,7 +223,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </section>
 <section class="win" id="w-fuzz" hidden aria-label="Guitars">
 <div class="win-h"><span>Guitars</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="fuzz">Close</button></div>
-<p class="dim hint">Two guitars, one to each side, with a string for each tone on the square, tuned to it. Each goes through a backwards reverb, then an overdriven amplifier, then a speaker, in that order. The amplifier is handed a smear of notes that are not quite in tune, and what it makes of them never settles. Their level is in the Levels window.</p>
+<p class="dim hint">Two guitars, one to each side, with a string for each tone on the square, tuned to it. Each goes through a backwards reverb, then an overdriven amplifier, then a speaker, in that order. The amplifier is handed a smear of notes that are not quite in tune, and what it makes of them never settles. Their level is in the Levels window. The guitar on the square is these two guitars. Slide it across to put them to the left or the right. Slide it up for more Gain, Blur and Glide and a darker Tone, down for a cleaner, drier, brighter sound. The sliders here follow it and can be set one by one afterwards; its height is the Gain slider. A touch on it without sliding switches the amplifier off and on.</p>
 <div class="gz">
   <button type="button" class="lab" id="g-setA" aria-pressed="true" aria-label="Amp: show its sliders">Amp</button><div class="chips" id="feedc" role="group" aria-label="What goes into the amplifier"></div>
   <button type="button" class="lab" id="g-setB" aria-pressed="false" aria-label="Pick: show its sliders">Pick</button><div class="chips" id="pickc" role="group" aria-label="How the strings are picked"></div>
@@ -759,9 +759,29 @@ function irSet(fbk){if(!ctx||!amps||!(fbk>0))return;let len=1/fbk;while(len>.42)
   const sr=ctx.sampleRate,n=Math.round(len*sr);
   for(const a of amps){const b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);let e=0;for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*x*x*Math.min(1,(n-i)/(sr*.004));e+=d[i]*d[i]}const g=1/Math.sqrt(e);for(let i=0;i<n;i++)d[i]*=g;a.cv.buffer=b}
   glLfo.frequency.setTargetAtTime(fbk/8,ctx.currentTime,.05)}
+/* ---------- the guitar on the square ---------- */
+/* up the square: gain, then blur, arm and tone at four heights. The second is the sound the page starts with */
+const GV=[[0,.3,0,.85],[2/9,.6,.25,.75],[7/9,1,.5,.45],[1,1,.7,.4]];
+let gPan=.5,gtrHl=0;
+const GL=16,GR=28,GT=TOP+36,GB=16,gtrV=()=>clamp((gGain-.1)/.9,0,1),gtrXY=()=>({x:GL+gPan*(PW-GL-GR),y:GT+(1-gtrV())*(PH-BOTPAD-GT-GB)});
+function gtrPut(x,y){gPan=clamp((x-GL)/(PW-GL-GR),0,1);const v=clamp(1-(y-GT)/(PH-BOTPAD-GT-GB),0,1);let k=1;while(k<GV.length-1&&v>GV[k][0])k++;const A=GV[k-1],B=GV[k],f=(v-A[0])/(B[0]-A[0]),m=i=>A[i]+(B[i]-A[i])*f;gGain=.1+.9*v;gBlur=m(1);gGlide=m(2);gTone=m(3);gtrHl=performance.now();ampSet();fuzzCtl();paintOut();touch()}
+function gtrDraw(g){const q=gtrXY(),paper=C.paper||'#fff',ink=C.ink||'#111',E=(y,rx,ry)=>{g.beginPath();g.ellipse(0,y,rx,ry,0,0,6.2832)};
+  g.save();g.translate(q.x,q.y);g.rotate(.6);g.scale(1.25,1.25);g.lineJoin='round';
+  /* a paper edge all round, so the guitar shows over a tone or a line */
+  g.strokeStyle=paper;g.fillStyle=paper;g.lineWidth=5;g.strokeRect(-1.8,-26,3.6,18);g.strokeRect(-3.3,-32,6.6,7);E(7,9.5,8.5);g.stroke();g.fill();E(-4,7,6.5);g.stroke();g.fill();
+  /* the neck and the head, then the body: two rounds, filled when the amplifier is on and hollow when it is off, then the sound hole */
+  g.fillStyle=ink;g.strokeStyle=ink;g.lineWidth=1.6;g.fillRect(-1.8,-26,3.6,18);g.fillRect(-3.3,-32,6.6,7);
+  if(fz){E(7,9.5,8.5);g.fill();E(-4,7,6.5);g.fill();g.fillStyle=paper;g.beginPath();g.arc(0,2,2.6,0,6.2832);g.fill()}
+  else{E(7,9.5,8.5);g.stroke();E(-4,7,6.5);g.stroke();g.fillStyle=paper;E(7,8.7,7.7);g.fill();E(-4,6.2,5.7);g.fill();g.fillStyle=ink;g.beginPath();g.arc(0,2,2.2,0,6.2832);g.fill()}
+  g.restore();
+  /* for a moment after a touch, what its place means */
+  if(performance.now()-gtrHl<1600){const t=(gPan<.47?'left '+Math.round((.5-gPan)*200)+'%':gPan>.53?'right '+Math.round((gPan-.5)*200)+'%':'centre')+' \u00b7 '+(fz?'gain '+Math.round(gGain*100)+'%':'off');
+    g.font='11px '+(C.mono||'monospace');g.textAlign='center';g.textBaseline='middle';const hw=g.measureText(t).width/2+6,tx=clamp(q.x,hw,PW-hw),ty=q.y<TOP+84?q.y+30:q.y-52;g.lineWidth=4;g.strokeStyle=paper;g.strokeText(t,tx,ty);g.fillStyle=ink;g.fillText(t,tx,ty);g.lineWidth=1}}
 function ampSet(){if(!ctx||!amps)return;const t=ctx.currentTime,tn=fz&&gFeed>0,b=gBlur*Math.PI/2,hz=Math.min(gHz(),.45*ctx.sampleRate);
   fzDry.gain.setTargetAtTime(tn?0:1,t,.02);gTon.gain.setTargetAtTime(tn?TONEIN:0,t,.02);gBus.gain.setTargetAtTime(fz?gOut():0,t,.03);glG.gain.setTargetAtTime(tn?gCents()/2:0,t,.05);
   for(const a of amps){a.dry.gain.setTargetAtTime(Math.cos(b),t,.03);a.wetg.gain.setTargetAtTime(Math.sin(b),t,.03);a.drv.gain.setTargetAtTime(gDrive(),t,.03);a.lpT.frequency.setTargetAtTime(hz,t,.03);a.out.gain.setTargetAtTime(gMake(),t,.03)}
+  /* where the guitars sit: one to the left of the place chosen and one to the right, each shared between the two sides at equal power. In the middle this is the sound as it was, .9 to its own side and .3 to the other; towards an edge the two close up */
+  {const sp=.2952*(1-.5*Math.abs(2*gPan-1));amps.forEach((a,c)=>{const u=clamp(gPan+(c?sp:-sp),0,1)*Math.PI/2,own=c?Math.sin(u):Math.cos(u),oth=c?Math.cos(u):Math.sin(u);a.near.gain.setTargetAtTime(.9487*own,t,.03);a.far.gain.setTargetAtTime(.9487*oth,t,.03)})}
   strKey=''}
 /* tell the strings what to play, when it has changed: a string for each tone, at its pitch and loudness, and the kick counts it is picked on.
    A strum picks them low string first on the way down and high string first on the way back, a few thousandths of a second apart. With Swells each string is picked once a swell of its own tone, where the swell is fullest */
@@ -806,12 +826,12 @@ function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+
 /* Scenes. A scene is how the three rings, the kick, the guitars, the loop, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
    While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
-const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
+const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,gPan,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
   kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2,3],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
   fz=q.fz!==false;gFeed=ix(q.gFeed,FEEDS,gFeed);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
-  gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
+  gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);gPan=n(q.gPan,gPan,0,1);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);lGrav=n(q.lGrav,lGrav,0,1);lSnip=ix(q.lSnip,SNIPS,lSnip);lFade=n(q.lFade,lFade,0,1);lDuck=n(q.lDuck,lDuck,0,1);if(q.lStag===0||q.lStag===1)lStag=q.lStag;
   if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(!flipOn()&&q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
 function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}
@@ -886,7 +906,7 @@ function build(){
     amps=[0,1].map(c=>{const pre=bq('highpass',110,.7),dry=gn(0),cv=ctx.createConvolver(),wetg=gn(1),drv=gn(1),lpT=bq('lowpass',2000,.7),out=gn(0),near=gn(.9),far=gn(.3);
       cv.normalize=false;spS.connect(pre,c);spT.connect(pre,c);pre.connect(dry);pre.connect(cv);cv.connect(wetg);dry.connect(drv);wetg.connect(drv);
       chain(drv,sh(u=>Math.tanh(2.5*u+.3)-Math.tanh(.3)),bq('highpass',60,.7),bq('lowpass',5200,.7),gn(.6),sh(u=>Math.tanh(1.5*u)),lpT,bq('highpass',85,1),bq('peaking',2600,1.2,3),bq('lowpass',4600,.8),bq('lowpass',6000,.6),out);
-      out.connect(near);near.connect(mix,0,c);out.connect(far);far.connect(mix,0,1-c);return{dry,cv,wetg,drv,lpT,out}})}
+      out.connect(near);near.connect(mix,0,c);out.connect(far);far.connect(mix,0,1-c);return{dry,cv,wetg,drv,lpT,out,near,far}})}
   /* when the tones go through the amplifier they get the arm as well: a slow bend either side of their pitch, once in two bars */
   glLfo=ctx.createOscillator();glLfo.frequency.value=.1;glG=ctx.createGain();glG.gain.value=0;glLfo.connect(glG);glG.connect(wobSum);glLfo.start();
   irKey='';irSet((fbCur||fbeat())*hpNow());ampSet();
@@ -992,6 +1012,7 @@ function draw(){
     if(d.k){g.fillStyle=C.free;g.globalAlpha=pOn?.85:.3;g.fillRect(x-10,y-10,20,20);g.globalAlpha=1;if(d.sg){g.fillStyle=C.paper||'#fff';g.fillRect(x-6,y-1.5,12,3);if(d.sg>0)g.fillRect(x-1.5,y-6,3,12)}g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(x-17,y-17,34,34)}
     else{g.fillStyle=C.free;g.globalAlpha=.2+.8*d.env;g.beginPath();g.arc(x,y,rad,0,6.2832);g.fill();g.globalAlpha=1;g.strokeStyle=C.free;g.lineWidth=1.5;g.beginPath();g.arc(x,y,18*dotK(),0,6.2832);g.stroke()}
     if(performance.now()-d.hl<1200){g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.arc(x,y,24,0,6.2832);g.stroke()}g.lineWidth=1}
+  gtrDraw(g);
   if(orgMode==='circle'){g.strokeStyle=C.ink;g.globalAlpha=.5;g.setLineDash([2,6]);g.beginPath();g.arc(.5*W,gridMidY()*H,oR*W,0,6.2832);g.stroke();g.setLineDash([]);g.globalAlpha=1}
   if(orgMode==='loop'){const pp=orgRec||orgPath;if(pp.length>1){g.strokeStyle=C.ink;g.globalAlpha=.5;g.setLineDash([2,6]);g.beginPath();pp.forEach((q,i)=>i?g.lineTo(q.x*W,q.y*H):g.moveTo(q.x*W,q.y*H));g.stroke();g.setLineDash([]);g.globalAlpha=1}}
   /* the origin's handle, drawn over any tone that sits on it */
@@ -1047,16 +1068,18 @@ $('org-clear').addEventListener('click',()=>{orgPath=[];orgRec=null;orgSet();pai
 pad.addEventListener('pointerdown',ev=>{ev.preventDefault();try{pad.setPointerCapture(ev.pointerId)}catch(e){}
   const p=at(ev);if(space&&Math.hypot(p.x-(hx*PW+Math.sin(ha)*30),p.y-(hy*PH-Math.cos(ha)*30))<18){if(face){face=false;paintCtl()}drags.set(ev.pointerId,{turn:true});return}
   if(space&&Math.hypot(p.x-hx*PW,p.y-hy*PH)<24){headDrag=true;if(headMode==='loop'){rec=[{t:0,x:hx,y:hy}];recT0=performance.now()}drags.set(ev.pointerId,{head:true});return}
+  {const q=gtrXY(),dG=Math.hypot(p.x-q.x,p.y-q.y),dn=near(p.x,p.y,26);if(dG<24&&(!dn||dG<=Math.hypot(p.x-dn.px,p.y-dn.py))){gtrHl=performance.now();drags.set(ev.pointerId,{gtr:true,x:p.x,y:p.y,ox:p.x-q.x,oy:p.y-q.y,t:performance.now(),moved:false});return}}
   let d=near(p.x,p.y,26),fresh=false;
   /* the origin's handle: a drag from it moves the origin, a tap on it is a tap on that crossing. A tone on a neighbouring crossing keeps its own touch */
   {const dO=Math.hypot(p.x-orgX,p.y-orgY);if(dO<(orgMode==='loop'&&orgPath.length>1?34:22)&&(!d||(d.c===ox&&d.r===oy)||dO<=Math.hypot(p.x-d.px,p.y-d.py))){if(orgMode==='loop'){orgRec=[{t:0,x:clamp(p.x/PW,0,1),y:clamp(p.y/PH,0,1)}];orgRecT0=performance.now()}drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});return}}
   if(!d){if(room(putK)){d=mkDot(p.c,p.r,null,putK);dots.push(d);if(ctx)attach(d,ctx.currentTime+.03);for(const x of dots)x.mx=0}else{d=nearK(p.x,p.y,putK);place(d,p.c,p.r)}fresh=true}
   d.drag=true;drags.set(ev.pointerId,{d,x:p.x,y:p.y,t:performance.now(),fresh,moved:false});touch();paintList()});
-pad.addEventListener('pointermove',ev=>{const s=drags.get(ev.pointerId);if(!s)return;const p=at(ev);if(s.turn){ha=Math.atan2(p.x-hx*PW,-(p.y-hy*PH));touch();return}
+pad.addEventListener('pointermove',ev=>{const s=drags.get(ev.pointerId);if(!s)return;const p=at(ev);if(s.gtr){if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved)gtrPut(p.x-s.ox,p.y-s.oy);return}if(s.turn){ha=Math.atan2(p.x-hx*PW,-(p.y-hy*PH));touch();return}
   if(s.head){hx=clamp(p.x/PW,0,1);hy=clamp(p.y/PH,0,1);if(rec&&rec.length<800)rec.push({t:(performance.now()-recT0)/1000,x:hx,y:hy});touch();return}
   if(s.org){if(Math.hypot(p.x-s.x,p.y-s.y)>8){s.moved=true;orgDrag=true}if(s.moved){setOrigin(p.c,p.r);if(orgRec&&orgRec.length<800)orgRec.push({t:(performance.now()-orgRecT0)/1000,x:clamp(p.x/PW,0,1),y:clamp(p.y/PH,0,1)})}return}
   if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved||s.fresh){place(s.d,p.c,p.r);touch()}});
 function endDrag(ev,cancel){const s=drags.get(ev.pointerId);if(!s)return;drags.delete(ev.pointerId);const go=()=>{if(!cancel&&!playing&&!userStopped)start()};
+  if(s.gtr){if(!cancel&&!s.moved&&performance.now()-s.t<450){fz=!fz;gtrHl=performance.now();ampSet();paintCtl();paintOut()}touch();go();return}
   if(s.turn){touch();go();return}
   if(s.org){orgDrag=false;if(orgRec){if(!cancel&&s.moved&&orgRec.length>=3&&orgRec[orgRec.length-1].t>.25)orgPath=orgRec;orgRec=null}orgSet();paintCtl();if(!cancel&&!s.moved){const d=near(s.x,s.y,26);if(d)removeDot(d);else if(room(putK)){const n=mkDot(ox,oy,null,putK);dots.push(n);if(ctx)attach(n,ctx.currentTime+.03);for(const x of dots)x.mx=0}}go();touch();paintList();return}
   if(s.head){headDrag=false;if(rec){if(!cancel&&rec.length>=3&&rec[rec.length-1].t>.25)path=rec;rec=null}headSet();paintCtl();touch();go();return}
@@ -1207,7 +1230,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftblissstrike.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,gPan,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1219,7 +1242,7 @@ function boot(data){
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
-    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gLvl=num('gLvl',0,1,gLvl);
+    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);gLvl=num('gLvl',0,1,gLvl);
     kKind=s.kKind===0?0:1;bLvl=num('bLvl',0,1,bLvl);sLvl=num('sLvl',0,1,sLvl);sOct=idx('sOct',[0,1,2,3],sOct);sLen=num('sLen',0,1,sLen);r3Swing=num('r3Swing',.5,.75,r3Swing);r3Sel=idx('r3Sel',[0,1,2],r3Sel);plRoam=idx('plRoam',ROAMS,plRoam);
     if(Array.isArray(s.R3)&&s.R3.length===3&&s.R3.every(q=>Array.isArray(q)&&q.length>=3&&q.slice(0,3).every(Number.isFinite)))R3=s.R3.map((q,i)=>{const N=R3STEPS.includes(q[0])?q[0]:R3[i][0];return[N,clamp(Math.round(q[1]),0,N),clamp(Math.round(q[2]),0,N-1),q[3]?1:0]});
     if(Array.isArray(s.PL)&&s.PL.length&&s.PL.length<=4&&s.PL.every(q=>q&&Array.isArray(q.R3)&&q.R3.length===3&&q.R3.every(r=>Array.isArray(r)&&r.length>=3&&r.slice(0,3).every(Number.isFinite)))){PL=s.PL;plI=clamp(Math.round(num('plI',0,3,0)),0,PL.length-1)}
