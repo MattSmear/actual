@@ -262,10 +262,16 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </section>
 <section class="win" id="w-pads" hidden aria-label="Loop">
 <div class="win-h"><span>Loop</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="pads">Close</button></div>
-<p class="dim hint">One recording, read by every break on the square at once. Set Place a to Break, above the picture of the loop, then touch the square: up to four breaks. A break on 1/1 is the loop locked to the kick, slowed the way tape is. Any other column plays the same loop faster and higher, or slower and lower, by that ratio, so the breaks are in tune with each other and in polyrhythm at once.</p>
+<p class="dim hint">One recording, read by every break on the square. Set Place a to Break, above the picture of the loop, then touch the square: up to four breaks. A break on 1/1 is the loop locked to the kick, slowed the way tape is. Any other column plays the same loop faster and higher, or slower and lower, by that ratio.</p>
 <p class="dim hint">A break that is not on 1/1 runs ahead of the locked loop or falls behind it. Its row says how often it snaps back to where the locked loop is. On the bottom row of the grid it runs free until the tones' phase reset, set in the Beat window. The picture shows where each break is reading.</p>
 <div><label class="chk"><input type="checkbox" id="p-on" checked> Loop</label></div>
 <div id="bounce">
+<div class="brow"><span id="ltry-l">Try</span><div class="chips" id="ltryc" role="group" aria-labelledby="ltry-l"></div></div>
+<p class="dim hint">Four ways for the breaks to play, to start from. Chop: one break at a time and no bounce. Gaps: the same, each break keeping the drummer for half its period, with rests between. Fills: one at a time, the last snap of every four dropping a bounce. Pile: all at once with a bounce on every snap, as this page was.</p>
+<div class="brow"><span id="lone-l">Breaks</span><div class="chips" id="lonec" role="group" aria-labelledby="lone-l"></div></div>
+<p class="dim hint">One at a time, the breaks are one drummer cut between places. At each snap a break takes the drummer, from where the locked loop has got to, and keeps it until another break snaps. If two snap on the same instant, the one that snaps less often takes it, and breaks on the same row take it in turn. The break that has the drummer is drawn solid, on the square and on the picture of the loop, and the others faint. All at once, every break sounds together, as this page was, and they share the loop's level.</p>
+<div class="mix" id="lholdm" role="group" aria-label="Hold"><label for="lhold">Hold</label><input type="range" id="lhold" min="0" max="4" step="1"><output id="lhold-o" for="lhold"></output></div>
+<p class="dim hint">Hold is how much of its period a break keeps the drummer after a snap. At whole there is always a break playing. Below that there are rests. A break on the bottom row has no period: it plays in the rests, and with two of them there, a kick each in turn.</p>
 <div class="mix" role="group" aria-label="Bounce">
   <label for="lgrav">Gravity</label><input type="range" id="lgrav" min="0" max="1000" step="1"><output id="lgrav-o" for="lgrav"></output>
   <label for="lsnip">Snippet</label><input type="range" id="lsnip" min="0" max="6" step="1"><output id="lsnip-o" for="lsnip"></output>
@@ -275,7 +281,9 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <p class="dim hint">Gravity is the bounce from your MATLAB pieces. At nothing, a break reads on between its snaps as before. Up from there, every snap drops a snippet like a ball: it plays, then again and again from its start, each repeat cut shorter by the same ratio and quieter, until a repeat is too short or too quiet to hear, or the drop has run three of the break's periods. The number is how many repeats it takes for the length to halve. Low Gravity is a roll of nearly equal repeats; high Gravity collapses fast. The row a break sits on is how often it is dropped, and each of the four breaks shrinks at its own rate. Cuts land on the loop's zero crossings. A break on the bottom row has no period and plays as before.</p>
 <p class="dim hint">Snippet is how much of the period between two snaps the snippet takes. Varies uses the sums from the scripts, a different one for each break: the first takes a half, a third, a quarter, the whole, by mod(now^bar,4)+1.</p>
 <p class="dim hint">Fade and Duck keep the drops from piling up. Fade is how fast a drop's repeats grow quiet: at the bottom slowly, as your lead did, so a drop stays loud to its end; in the middle as your drums did; at the top one repeat or two and it is gone. Duck is how far a break's new drop pushes its earlier drops down: none leaves three drops sounding at full, cut leaves only the newest. And whatever these are set to, the pieces of one break together are held to the loudness of that break played plain.</p>
-<div class="brow"><span id="lstag-l">Entries</span><div class="chips" id="lstagc" role="group" aria-labelledby="lstag-l"></div></div>
+<div class="brow" id="leveryrow"><span id="levery-l">Bounce on</span><div class="chips" id="leveryc" role="group" aria-labelledby="levery-l"></div></div>
+<p class="dim hint">Which snaps drop a bounce, when Gravity is up. Every snap is the bounce all the time. 2nd, 4th or 8th leaves the breaks reading on and drops a bounce only on the last snap of each two, four or eight, as a fill. A break on a higher row snaps more often, so its fills come round sooner.</p>
+<div class="brow" id="lstagrow"><span id="lstag-l">Entries</span><div class="chips" id="lstagc" role="group" aria-labelledby="lstag-l"></div></div>
 <p class="dim hint">Together, every break drops on its snap, so several can land on the same instant. Staggered, the second break's drops come in an eighth of a kick late, the third's two eighths, the fourth's three, as the lead, side and bass did in your scripts.</p>
 <div class="brow"><span id="lsign-l">Sign</span><div class="chips" id="lsignc" role="group" aria-labelledby="lsign-l"></div><output id="lsign-o"></output></div>
 <p class="dim hint">Touch a break here to change its sign: plain, minus, plus. Minus takes each repeat's own reversal, left and right swapped, away from it, as bouncey-fliplr(flipud(bouncey)) did. Plus adds it. Either way a hit gains a reversed swell at the far end of its piece. With Gravity at nothing, a signed break treats each stretch between two snaps as one piece. The sign shows inside the break's square.</p>
@@ -354,10 +362,16 @@ const setT=(el,s)=>{if(el.textContent!==s)el.textContent=s};
    drums, a few repeats and gone. Duck: each new drop of a voice pushes that voice's earlier drops down. Entries: each voice's drops come in an eighth
    of a kick after the voice before it, as the scripts' lead, side and bass did, so the voices do not all land on one instant. And the hold: however many
    of a voice's pieces sound at once, together they are no louder than the voice played plain.
+   One at a time. Layered, the voices are several drummers at several speeds. With `one` set they are one drummer, cut between places: at each snap a voice
+   takes the drummer, from the place the locked loop has reached, and keeps it until another voice snaps or its hold runs out (`hold`, the share of its period
+   it keeps). When two snap on one instant the one with the longer period takes it, so the rarer event is heard; voices with the same period take it in turn.
+   While nobody holds it, the voices with no period sound, a kick each in turn; with none of those there is a rest. A voice's own drops cut each other too.
+   `every`: with Gravity up, only the last snap of every so many drops a bounce and the rest read on, so a bounce is a fill and not a state.
+   Layered, the voices share the level: however many there are, together they come to about the strength of one.
    The same class runs on the audio thread and, where that will not load, on the page thread. It keeps the name the page's loader expects. */
 class Pads{
-  constructor(sr){this.sr=sr;this.p={on:false,level:.35,beats:16,bpk:1,tone:1,grit:0,wow:0,grav:0,snip:0,fade:.5,duck:0,stag:0};this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;
-    this.bL=null;this.bR=null;this.qL=null;this.qR=null;this.bN=0;this.bsr=44100;this.zc=null;this.vs=[];this.anc=0;this.ancOld=0;this.ancAt=-1e9;this.ancN=null;this.lp=[0,0,0,0];this.hold=[0,0];this.hc=0;this.out=[]}
+  constructor(sr){this.sr=sr;this.p={on:false,level:.35,beats:16,bpk:1,tone:1,grit:0,wow:0,grav:0,snip:0,fade:.5,duck:0,stag:0,one:0,hold:1,every:1};this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;
+    this.bL=null;this.bR=null;this.qL=null;this.qR=null;this.bN=0;this.bsr=44100;this.zc=null;this.vs=[];this.anc=0;this.ancOld=0;this.ancAt=-1e9;this.ancN=null;this.lp=[0,0,0,0];this.hold=[0,0];this.hc=0;this.out=[];this.ow=null;this.cand=new Int8Array(8);this.sh=1}
   /* q: speed against the locked loop. per: kicks between snaps, 0 for none. ph: 0, or .5 to snap half a period late. g, gl, gr: level, and left and right.
      sg: the sign, -1, 0 or 1. vi: which of the four voices it is, for the sums */
   set(o){if(o.clock)this.pend=o.clock;if(o.p)for(const k in o.p)this.p[k]=o.p[k];
@@ -370,7 +384,7 @@ class Pads{
     if(o.voices){const seen=new Set();
       for(const w of o.voices){let v=this.vs.find(x=>!x.die&&x.id===w.id);
         if(v&&v.q===w.q&&v.per===w.per&&v.ph===w.ph){v.g=w.g;v.gl=w.gl;v.gr=w.gr;v.sg=w.sg|0;v.vi=w.vi|0}
-        else{if(v)v.die=true;this.vs.push({id:w.id,q:w.q,per:w.per,ph:w.ph,g:w.g,gl:w.gl,gr:w.gr,sg:w.sg|0,vi:w.vi|0,cg:w.g,cl:w.gl,cr:w.gr,a:0,die:false,ch:[],ver:'',hs:1})}seen.add(w.id)}
+        else{if(v)v.die=true;this.vs.push({id:w.id,q:w.q,per:w.per,ph:w.ph,g:w.g,gl:w.gl,gr:w.gr,sg:w.sg|0,vi:w.vi|0,cg:w.g,cl:w.gl,cr:w.gr,a:0,die:false,ch:[],ver:'',hs:1,gt:this.p.one?0:1,oi:-99})}seen.add(w.id)}
       for(const v of this.vs)if(!seen.has(v.id))v.die=true;
       if(this.vs.length>10)this.vs=this.vs.filter(v=>!v.die).concat(this.vs.filter(v=>v.die).slice(-4))}}
   /* the zero crossing nearest a place in the loop, if there is one within 12 ms of it */
@@ -380,8 +394,9 @@ class Pads{
   /* one drop: the pieces a voice plays from its snap number j on. Times are in kicks from the snap, places in samples of the loop */
   chain(v,j,K,fb,dl){const p=this.p,per=v.per,fr=(j+v.ph)*per,Kq=K*v.q,sg=v.sg,g=p.grav,c={j,fr:fr+dl,p0:K*fr,st:[],ln:[],am:[],sg:[],sw:[],end:0,k:0},
       push=(len,a,s,w)=>{c.st.push(c.end);c.ln.push(len);c.am.push(a);c.sg.push(s);c.sw.push(w);c.end+=len};
-    if(!(g>0)){push(per,1,sg,0);return c}
-    const md=(a,b)=>((a%b)+b)%b,now=md(j,96)+1,bar=md(Math.floor(fr/4),8)+1,beat=md(j,4)+1,vi=v.vi&3;
+    const md=(a,b)=>((a%b)+b)%b,ev=p.every|0;
+    if(!(g>0)||(ev>1&&md(j,ev)!==ev-1)){push(per,1,sg,0);return c}
+    const now=md(j,96)+1,bar=md(Math.floor(fr/4),8)+1,beat=md(j,4)+1,vi=v.vi&3;
     /* the snippet is the period over m: spb/(mod(now^bar,2^fill)+1) for the first voice, and the other voices' divisors for the others, which are not whole numbers */
     let m=p.snip;if(!(m>0))m=vi===0?(Math.pow(now,bar)%4)+1:vi===1?(Math.pow(now,bar)%4.5369)+1:vi===2?(Math.pow(now,5)%1.44)+1:((11*now)%1.050625)+1;if(!(m>=1))m=1;
     const p0=this.nz(K*fr),want0=Kq*per/m;let Ls=this.nz(p0+want0)-p0;if(!(Ls>8))Ls=want0;
@@ -401,15 +416,25 @@ class Pads{
     const N=this.bN,bL=this.bL,bR=this.bR,fb=this.fb,tref=this.tref,K=p.bpk/p.beats*N,xk=.004*fb,da=1/(.008*sr),sm=1-Math.exp(-1/(.012*sr)),wowA=p.wow*N*fb*p.bpk/p.beats;
     {const f0=(t0-tref)*fb;if(this.ancN!=null&&f0>=this.ancN){this.ancOld=this.anc;this.anc=this.ancN;this.ancAt=f0;this.ancN=null}}
     const anc=this.anc,ancOld=this.ancOld,ancAt=this.ancAt,grav=p.grav>0;
+    /* one at a time: for every sample of the block, which voice has the drummer. 0 and up is a voice with a period, -1 and down a voice without one, -100 a rest */
+    const one=!!p.one,gUp=1-Math.exp(-1/(.0004*sr)),gDn=1-Math.exp(-1/(.003*sr));let ow=null;   /* a voice comes in at once, so the hit on its snap keeps its front, and goes out over a few thousandths of a second */
+    if(one){const live=this.vs.filter(v=>!v.die).sort((a,b)=>a.vi-b.vi),pv=live.filter(v=>v.per>0),fv=live.filter(v=>!(v.per>0)),np=pv.length,nf=fv.length,hold=Math.max(.02,Math.min(1,p.hold>0?p.hold:1)),cand=this.cand;
+      for(const v of this.vs)v.oi=-99;pv.forEach((v,a)=>{v.oi=a});fv.forEach((v,a)=>{v.oi=-1-a});
+      if(!this.ow||this.ow.length<n)this.ow=new Int8Array(n);ow=this.ow;
+      for(let i=0;i<n;i++){const f=(t0+i/sr-tref)*fb;let bs=-1e18,bp=0,m=0,jb=0;
+        for(let a=0;a<np;a++){const v=pv[a],js=Math.floor(f/v.per-v.ph),ls=(js+v.ph)*v.per;if(f-ls>=hold*v.per)continue;
+          if(ls>bs+1e-7||(ls>bs-1e-7&&v.per>bp+1e-7)){bs=ls;bp=v.per;m=0;cand[m++]=a;jb=js}else if(ls>bs-1e-7&&v.per>bp-1e-7&&m<8)cand[m++]=a}
+        ow[i]=m?cand[((jb%m)+m)%m]:nf?-1-((Math.floor(f)%nf+nf)%nf):-100}}
     const rd=(buf,x)=>{x-=Math.floor(x/N)*N;const i=Math.floor(x),f=x-i,a=buf[(i-1+N)%N],b=buf[i],c=buf[(i+1)%N],d=buf[(i+2)%N];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))};
     for(const v of this.vs){const q=v.q,per=v.per,ph=v.ph;
       if(per>0&&(grav||v.sg)){
         /* pieces: the drops that can still be sounding are those of this snap and, with Gravity up, the three before it */
-        const dl=p.stag?(v.vi&3)/8:0,ver=p.grav+'|'+p.snip+'|'+p.fade+'|'+dl+'|'+v.sg+'|'+v.vi+'|'+K+'|'+fb,f0=(t0-tref)*fb,j1=Math.floor((f0-dl+n/sr*fb)/per-ph),j0=Math.floor((f0-dl)/per-ph)-(grav?3:0);
+        if(ow&&!v.die&&v.gt<1e-4){let any=false;const oi=v.oi;for(let i=0;i<n;i++)if(ow[i]===oi){any=true;break}if(!any){v.gt=0;v.a=1;v.cg=v.g;v.cl=v.gl;v.cr=v.gr;continue}}
+        const dl=p.stag&&!one?(v.vi&3)/8:0,ver=p.grav+'|'+p.snip+'|'+p.fade+'|'+dl+'|'+v.sg+'|'+v.vi+'|'+K+'|'+fb+'|'+(p.every|0),f0=(t0-tref)*fb,j1=Math.floor((f0-dl+n/sr*fb)/per-ph),j0=Math.floor((f0-dl)/per-ph)-(grav?(one?1:3):0);
         if(v.ver!==ver){v.ver=ver;v.ch=[]}v.ch=v.ch.filter(c=>c.j>=j0&&c.j<=j1);for(let j=j0;j<=j1;j++)if(!v.ch.some(c=>c.j===j))v.ch.push(this.chain(v,j,K,fb,dl));
         const Kq=K*q,edge=sr/fb/24,qL=this.qL,qR=this.qR,mono=qL===qR,df=fb/sr,   /* edge: every piece fades in and out over 24 samples, half a millisecond */
           /* Duck: a drop is turned down once for each later drop of its voice, over 8 ms at that drop's start */
-          dk=grav?1-Math.max(0,Math.min(1,p.duck||0)):1,pw=[1,dk,dk*dk,dk*dk*dk,0],rmp=1/(.008*fb),hc=1-Math.exp(-1/(.006*sr)),
+          dk=grav?(one?0:1-Math.max(0,Math.min(1,p.duck||0))):1,pw=[1,dk,dk*dk,dk*dk*dk,0],rmp=1/(.008*fb),hc=1-Math.exp(-1/(.006*sr)),
           lv=grav?.8:1;   /* a drop keeps replaying the front of a hit, which is the loud part, so the bounce is turned down a little to sit where the plain break sat */
         if(!this.tl||this.tl.length<n){this.tl=new Float32Array(n);this.tr=new Float32Array(n);this.tw=new Float32Array(n);this.tp=new Float32Array(n)}
         const tl=this.tl,tr=this.tr,tw=this.tw,tp=this.tp;for(let i=0;i<n;i++){tl[i]=0;tr[i]=0;tp[i]=0}
@@ -428,20 +453,23 @@ class Pads{
             else{tl[i]+=a*fl;tr[i]+=a*fr2}}
           c.k=k}
         /* the hold: the voice's pieces together are kept to the strength of one */
-        for(let i=0;i<n;i++){v.a=v.die?Math.max(0,v.a-da):Math.min(1,v.a+da);v.cg+=sm*(v.g-v.cg);v.cl+=sm*(v.gl-v.cl);v.cr+=sm*(v.gr-v.cr);const P=tp[i];v.hs+=hc*((P>1?1/Math.sqrt(P):1)-v.hs);const g=v.a*v.cg*v.hs*lv;L[i]+=tl[i]*g*v.cl;R[i]+=tr[i]*g*v.cr}
+        for(let i=0;i<n;i++){v.a=v.die?Math.max(0,v.a-da):Math.min(1,v.a+da);v.cg+=sm*(v.g-v.cg);v.cl+=sm*(v.gl-v.cl);v.cr+=sm*(v.gr-v.cr);const P=tp[i];v.hs+=hc*((P>1?1/Math.sqrt(P):1)-v.hs);{const tg=ow&&!v.die?(ow[i]===v.oi?1:0):ow?v.gt:1;v.gt+=(tg>v.gt?gUp:gDn)*(tg-v.gt)}const g=v.a*v.cg*v.hs*lv*v.gt;L[i]+=tl[i]*g*v.cl;R[i]+=tr[i]*g*v.cr}
         continue}
+      if(ow&&!v.die&&v.gt<1e-4){let any=false;const oi=v.oi;for(let i=0;i<n;i++)if(ow[i]===oi){any=true;break}if(!any){v.gt=0;v.a=1;v.cg=v.g;v.cl=v.gl;v.cr=v.gr;continue}}
       for(let i=0;i<n;i++){const t=t0+i/sr,f=(t-tref)*fb,w=wowA?wowA*(.0035*Math.sin(2.325*t)+.002*Math.sin(7.1*t+1.3)+.0012*Math.sin(18.2*t+.4)):0;let pos,old=0,mix=1;
         if(per>0){const u=f/per-ph,fr=(Math.floor(u)+ph)*per,s=f-fr;pos=K*(fr+q*s);if(s<xk&&q!==1){mix=s/xk;old=K*(fr-per+q*(s+per))}}
         else{const s=f-ancAt;pos=K*(anc+q*(f-anc));if(s<xk&&q!==1){mix=Math.max(0,s/xk);old=K*(ancOld+q*(f-ancOld))}}
         v.a=v.die?Math.max(0,v.a-da):Math.min(1,v.a+da);v.cg+=sm*(v.g-v.cg);v.cl+=sm*(v.gl-v.cl);v.cr+=sm*(v.gr-v.cr);
         let l=rd(bL,pos+w),r=rd(bR,pos+w);if(mix<1){l=l*mix+rd(bL,old+w)*(1-mix);r=r*mix+rd(bR,old+w)*(1-mix)}
-        const g=v.a*v.cg;L[i]+=l*g*v.cl;R[i]+=r*g*v.cr}}
+        {const tg=ow&&!v.die?(ow[i]===v.oi?1:0):ow?v.gt:1;v.gt+=(tg>v.gt?gUp:gDn)*(tg-v.gt)}const g=v.a*v.cg*v.gt;L[i]+=l*g*v.cl;R[i]+=r*g*v.cr}}
+    /* layered, the voices share the level */
+    let nl=0;for(const v of this.vs)if(!v.die)nl++;const share=one||nl<2?1:1/Math.sqrt(nl),sc=1-Math.exp(-1/(.03*sr));
     this.vs=this.vs.filter(v=>!(v.die&&v.a<=0));
     /* the sampler and the tape, for all the voices together: a coarser clock and fewer bits as Grit rises, then a little drive, then the tone filter */
     const lev=p.level,tone=1-Math.exp(-6.2832*Math.min(.45*sr,500*Math.pow(36,p.tone))/sr),gr=p.grit,hn=1+Math.floor(gr*6),qz=Math.pow(2,15-9*gr),dg=1+2.5*gr,dn=1/Math.tanh(dg),z=this.lp;
     for(let i=0;i<n;i++){let l=L[i],r=R[i];
       if(gr>0){if(this.hc<=0){this.hold[0]=Math.round(l*qz)/qz;this.hold[1]=Math.round(r*qz)/qz;this.hc=hn}this.hc--;l=Math.tanh(this.hold[0]*dg)*dn;r=Math.tanh(this.hold[1]*dg)*dn}
-      z[0]+=tone*(l-z[0]);z[1]+=tone*(z[0]-z[1]);z[2]+=tone*(r-z[2]);z[3]+=tone*(z[2]-z[3]);L[i]=z[1]*lev;R[i]=z[3]*lev}
+      z[0]+=tone*(l-z[0]);z[1]+=tone*(z[0]-z[1]);z[2]+=tone*(r-z[2]);z[3]+=tone*(z[2]-z[3]);this.sh+=sc*(share-this.sh);L[i]=z[1]*lev*this.sh;R[i]=z[3]*lev*this.sh}
   }
 }
 /*>PADS*/
@@ -633,7 +661,7 @@ let ctx=null,Kref=0,Tref=0,fbCur=0,K0=0,nextResetK=0,aBase=0,aDiv=-1,aOct=-1,aHp
 const beatPos=t=>fbCur?Kref+(t-Tref)*fbCur:0,beatTime=k=>Tref+(k-Kref)/fbCur;
 /* the textures count kicks, not beats: kick position is beat position times hits per beat */
 /* the loop's level slider tops out at half of full strength */
-const texP=()=>({p:{on:playing&&pOn,level:pLvl*.5,beats:BEATS[lBeats],bpk:BPKS[lBpk][0]/BPKS[lBpk][1],tone:lTone,grit:lGrit,wow:lWow,grav:lGrav,snip:SNIPS[lSnip],fade:lFade,duck:lDuck,stag:lStag}});
+const texP=()=>({p:{on:playing&&pOn,level:pLvl,beats:BEATS[lBeats],bpk:BPKS[lBpk][0]/BPKS[lBpk][1],tone:lTone,grit:lGrit,wow:lWow,grav:lGrav,snip:SNIPS[lSnip],fade:lFade,duck:lDuck,stag:lStag,one:lOne,hold:HOLDS[lHold],every:EVERY[lEvery]}});
 const bufSend=()=>{if(texPost&&srcL)texPost({buf:{L:srcL,R:srcR,sr:srcSR}})};
 const hpNow=()=>aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb();
 const cnt=k=>dots.reduce((n,d)=>n+(!!d.k===!!k?1:0),0),room=k=>cnt(k)<(k?MAXB:MAXD);
@@ -641,13 +669,13 @@ function nearK(x,y,k){let best=null,bd=1e18;for(const d of dots){if(!!d.k!==!!k)
 /* a break as the engine wants it: speed, kicks between snaps, whether it snaps half a period late, and how loud in each ear.
    With Space on, the ears are the head's. With it off, a break sits a little to the side its column is on, so two breaks can be told apart */
 function voiceOf(d,vi){const q=ratOf(d.c),w=rowOf(d.r),per=w.a[0]?hpNow()*w.a[1]/w.a[0]:0;let gl=1,gr=1;
-  if(space){const xy=dotXY(d),e=ears(xy.x/PW*ROOM,xy.y/PW*ROOM,hx*ROOM,hy*PH/PW*ROOM,ha);gl=e.gl;gr=e.gr}
+  if(space){const xy=dotXY(d),e=ears(xy.x/PW*ROOM,xy.y/PW*ROOM,hx*ROOM,hy*PH/PW*ROOM,ha),gd=(e.gl+e.gr)/2,k=gd>0?.8*Math.cbrt(gd/.8)/gd:1;gl=e.gl*k;gr=e.gr*k}
   else{const u=(.3+.4*(d.c+.5)/NC)*Math.PI/2;gl=Math.SQRT2*Math.cos(u);gr=Math.SQRT2*Math.sin(u)}
   return{id:d.id,sg:d.sg|0,vi:(vi|0)&3,q:q[0]/q[1],per,ph:w.neg?.5:0,g:+Math.pow(d.vol/.75,2).toFixed(3),gl:+gl.toFixed(3),gr:+gr.toFixed(3)}}
 let voiceKey='';
 function voiceSend(force){if(!texPost)return;const vs=dots.filter(d=>d.k).map(voiceOf),key=JSON.stringify(vs);if(force||key!==voiceKey){voiceKey=key;texPost({voices:vs})}}
 /* where in the loop a break is reading, 0 to 1, at kick position f: the same sum the engine does */
-function voicePos(d,f){const v=voiceOf(d),K=BPKS[lBpk][0]/BPKS[lBpk][1]/BEATS[lBeats];if(v.per>0){const fr=(Math.floor(f/v.per-v.ph)+v.ph)*v.per;return frac(K*(fr+(lGrav>0?0:v.q*(f-fr))))}return frac(K*(ancCur+v.q*(f-ancCur)))}
+function voicePos(d,f){const v=voiceOf(d),K=BPKS[lBpk][0]/BPKS[lBpk][1]/BEATS[lBeats];if(v.per>0){const j=Math.floor(f/v.per-v.ph),fr=(j+v.ph)*v.per,ev=EVERY[lEvery],bn=lGrav>0&&(ev<2||((j%ev)+ev)%ev===ev-1);return frac(K*(fr+(bn?0:v.q*(f-fr))))}return frac(K*(ancCur+v.q*(f-ancCur)))}
 /* the loop's sound. Until the player loads a recording of their own, a stand-in: a plain break the page plays once into memory, drums in one small room, a little squashed */
 function standIn(){const sr=44100,bpm=132,spb=60/bpm,N=Math.round(16*spb*sr),m=new Float32Array(N);let z=0x9e3779b9;const rnd=()=>{z^=z<<13;z^=z>>>17;z^=z<<5;return(z>>>0)/4294967296};
   const hit=(t,kind,vel)=>{let i0=Math.round(t*sr);if(i0<0)i0=0;const dur=Math.round((kind===0?.3:kind===1?.22:kind===3?.3:.06)*sr);let ph=0,lp=0,hp=0,pv=0;
@@ -811,7 +839,18 @@ function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide
 let R3=[[16,4,0,0],[16,3,0,0],[16,2,4,0]],kKind=1,bLvl=.6,sLvl=.6,sOct=2,sLen=.6,r3Swing=.5,r3Sel=1,r3All=false,r3Touch=null,rngNode=null,rngPost=null,rngKey='',rngBus=null,stabBus=null,PL=[],plI=0,plRoam=0,plSeg=null;
 /* bounce and sign, for the breaks. lGrav: 0 is no bounce. lSnip: which part of a break's period its snippet takes, 0 for the scripts' own sums. A break's sign is kept on its dot */
 /* against the pile: lFade, how fast a drop's repeats grow quiet; lDuck, how far a new drop pushes a break's earlier drops down; lStag, whether each break's drops come in an eighth of a kick after the last break's */
-let lGrav=.6,lSnip=0,lFade=.5,lDuck=.6,lStag=1;const SNIPS=[0,1,2,3,4,6,8],gravK=()=>48*Math.pow(1/24,lGrav);
+let lGrav=.6,lSnip=0,lFade=.5,lDuck=.6,lStag=1;
+/* lOne: the breaks play one at a time, one drummer cut between places, or all at once. lHold: how much of its period a break keeps the drummer. lEvery: which snaps drop a bounce */
+let lOne=1,lHold=0,lEvery=2;const HOLDS=[1,.75,.5,.25,.125],HOLDN=['whole','3/4','1/2','1/4','1/8'],EVERY=[1,2,4,8],
+  LTRY=[['Chop',{lOne:1,lHold:0,lGrav:0}],['Gaps',{lOne:1,lHold:2,lGrav:0}],['Fills',{lOne:1,lHold:0,lGrav:.7,lSnip:6,lEvery:2,lFade:.5}],['Pile',{lOne:0,lGrav:.6,lSnip:0,lEvery:0,lFade:.5,lDuck:.6,lStag:1}]];
+function loopTry(i){const o=LTRY[i][1];if(o.lOne!=null)lOne=o.lOne;if(o.lHold!=null)lHold=o.lHold;if(o.lGrav!=null)lGrav=o.lGrav;if(o.lSnip!=null)lSnip=o.lSnip;if(o.lEvery!=null)lEvery=o.lEvery;if(o.lFade!=null)lFade=o.lFade;if(o.lDuck!=null)lDuck=o.lDuck;if(o.lStag!=null)lStag=o.lStag;texSend()}
+const loopTryNow=()=>{const cur={lOne,lHold,lGrav,lSnip,lEvery,lFade,lDuck,lStag};return LTRY.findIndex(q=>Object.keys(q[1]).every(k=>Math.abs(q[1][k]-cur[k])<.006))};
+/* who has the drummer at kick position f when the breaks play one at a time: the break, or null for a rest. The engine works out the same thing by the same rule */
+function ownerAt(f){const bs=dots.filter(d=>d.k);if(!bs.length)return null;const vs=bs.map(voiceOf),hold=HOLDS[lHold];let b0=-1e18,bp=0,cand=[],jb=0;
+  vs.forEach((v,a)=>{if(!(v.per>0))return;const js=Math.floor(f/v.per-v.ph),ls=(js+v.ph)*v.per;if(f-ls>=hold*v.per)return;
+    if(ls>b0+1e-7||(ls>b0-1e-7&&v.per>bp+1e-7)){b0=ls;bp=v.per;cand=[a];jb=js}else if(ls>b0-1e-7&&v.per>bp-1e-7)cand.push(a)});
+  if(cand.length)return bs[cand[((jb%cand.length)+cand.length)%cand.length]];
+  const fr=bs.filter((d,a)=>!(vs[a].per>0));return fr.length?fr[((Math.floor(f)%fr.length)+fr.length)%fr.length]:null}const SNIPS=[0,1,2,3,4,6,8],gravK=()=>48*Math.pow(1/24,lGrav);
 function signPaint(){const box=$('lsignc');if(!box)return;const bs=dots.filter(d=>d.k),key=bs.map(d=>d.id+':'+d.c+':'+d.r+':'+d.sg).join('|')||'none';if(box.dataset.k===key)return;box.dataset.k=key;box.textContent='';
   setT($('lsign-o'),bs.length?'':'no breaks on the square');
   for(const d of bs){const q=ratOf(d.c),b=document.createElement('button'),free=!rowOf(d.r).a[0];b.type='button';b.textContent=q[0]+'/'+q[1]+' '+(d.sg<0?'minus':d.sg>0?'plus':'plain');b.setAttribute('aria-pressed',d.sg!==0);
@@ -826,12 +865,12 @@ function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+
 /* Scenes. A scene is how the three rings, the kick, the guitars, the loop, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
    While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
-const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,gPan,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
+const plTake=()=>({R3:R3.map(q=>q.slice()),kKind,kOn,kLvl,bLvl,sLvl,sOct,sLen,r3Swing,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,gPan,lOne,lHold,lEvery,tonesLvl,noteSet,pOn,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
   kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2,3],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
   fz=q.fz!==false;gFeed=ix(q.gFeed,FEEDS,gFeed);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
-  gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);gPan=n(q.gPan,gPan,0,1);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
+  gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);gPan=n(q.gPan,gPan,0,1);if(q.lOne===0||q.lOne===1)lOne=q.lOne;lHold=ix(q.lHold,HOLDS,lHold);lEvery=ix(q.lEvery,EVERY,lEvery);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);lGrav=n(q.lGrav,lGrav,0,1);lSnip=ix(q.lSnip,SNIPS,lSnip);lFade=n(q.lFade,lFade,0,1);lDuck=n(q.lDuck,lDuck,0,1);if(q.lStag===0||q.lStag===1)lStag=q.lStag;
   if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(!flipOn()&&q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
 function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}
@@ -1008,8 +1047,9 @@ function draw(){
   orgX=Math.round((ox+.5)*cw)+.5;orgY=Math.round(bot-(oy+.5)*rh)+.5;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(orgX,TOP);g.lineTo(orgX,bot);g.moveTo(0,orgY);g.lineTo(W,orgY);g.stroke();g.lineWidth=1;
   /* the beat: the floor line thickens on every beat, and turns blue on a reset beat */
   g.fillStyle=onBeat&&resetN&&Math.floor(bp)%resetN===0?C.free:C.ink;g.fillRect(0,bot+2,W,onBeat?7:1);
+  const own=lOne&&playing&&pOn&&ctx?ownerAt(beatPos(ctx.currentTime)*hpNow()):undefined;
   for(const d of dots){measure(d);const p=dotXY(d),x=p.x,y=p.y,rad=(8+10*d.env)*dotK();d.px=x;d.py=y;
-    if(d.k){g.fillStyle=C.free;g.globalAlpha=pOn?.85:.3;g.fillRect(x-10,y-10,20,20);g.globalAlpha=1;if(d.sg){g.fillStyle=C.paper||'#fff';g.fillRect(x-6,y-1.5,12,3);if(d.sg>0)g.fillRect(x-1.5,y-6,3,12)}g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(x-17,y-17,34,34)}
+    if(d.k){g.fillStyle=C.free;g.globalAlpha=pOn&&(own===undefined||own===d)?.85:.25;g.fillRect(x-10,y-10,20,20);g.globalAlpha=1;if(d.sg){g.fillStyle=C.paper||'#fff';g.fillRect(x-6,y-1.5,12,3);if(d.sg>0)g.fillRect(x-1.5,y-6,3,12)}g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(x-17,y-17,34,34)}
     else{g.fillStyle=C.free;g.globalAlpha=.2+.8*d.env;g.beginPath();g.arc(x,y,rad,0,6.2832);g.fill();g.globalAlpha=1;g.strokeStyle=C.free;g.lineWidth=1.5;g.beginPath();g.arc(x,y,18*dotK(),0,6.2832);g.stroke()}
     if(performance.now()-d.hl<1200){g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.arc(x,y,24,0,6.2832);g.stroke()}g.lineWidth=1}
   gtrDraw(g);
@@ -1038,7 +1078,7 @@ function drawStrip(run){
   for(let v=0;v<4;v++){const pk=padPeaks[v];if(!pk)continue;const n=pk.length,bw=Math.max(1,W/(4*n)-.3);for(let i=0;i<n;i++){const hh=Math.max(.5,pk[i]*amp);c.fillRect((v+i/n)/4*W,mid-hh,bw,2*hh)}}
   c.strokeStyle=C.rule;c.lineWidth=1;for(let i=1;i<4;i++){const x=Math.round(W*i/4)+.5;c.beginPath();c.moveTo(x,top);c.lineTo(x,H);c.stroke()}
   c.font='10px '+C.mono;c.textBaseline='top';const f=ctx?beatPos(ctx.currentTime)*hpNow():0;if(ancNext!=null&&f>=ancNext){ancCur=ancNext;ancNext=null}
-  let any=0;for(const d of dots){if(!d.k)continue;const x=(live?voicePos(d,f):0)*W,q=ratOf(d.c),right=x>W-30;c.globalAlpha=dimA*(live?1:.5);c.fillStyle=C.free;c.fillRect(x-1,top-2,2,H-top+2);c.fillRect(x-1,any%2?12:1,2,top);c.textAlign=right?'right':'left';c.fillText(q[0]+'/'+q[1]+(d.sg<0?' \u2212':d.sg>0?' +':''),x+(right?-3:3),any%2?12:1);any++}
+  const own=lOne&&live?ownerAt(f):undefined;let any=0;for(const d of dots){if(!d.k)continue;const x=(live?voicePos(d,f):0)*W,q=ratOf(d.c),right=x>W-30;c.globalAlpha=dimA*(live?(own===undefined||own===d?1:.3):.5);c.fillStyle=C.free;c.fillRect(x-1,top-2,2,H-top+2);c.fillRect(x-1,any%2?12:1,2,top);c.textAlign=right?'right':'left';c.fillText(q[0]+'/'+q[1]+(d.sg<0?' \u2212':d.sg>0?' +':''),x+(right?-3:3),any%2?12:1);any++}
   if(!any){c.globalAlpha=dimA;c.fillStyle=C.ink;c.textAlign='center';c.fillText('No breaks on the square. Set Place a to Break, then touch it.',W/2,1)}
   c.globalAlpha=1}
 function at(ev){const r=pad.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,bot=r.height-BOTPAD;return{x,y,c:clamp(Math.floor(x/(r.width/NC)),0,NC-1),r:clamp(Math.floor((bot-y)/((bot-TOP)/NR)),0,NR-1)}}
@@ -1104,10 +1144,12 @@ function paintPads(){
     setT($('lbeats-o'),own.toFixed(1)+' beats a minute as recorded');
     setT($('lbpk-o'),'at 1/1 it plays at '+r.toFixed(2)+' of its speed, '+(Math.abs(st)<.05?'at pitch':Math.abs(st).toFixed(1)+' semitones '+(st<0?'down':'up')));
     setT($('loopline'),lOwn?lName:'stand-in break')}
-  setT($('ltone-o'),lTone>.995?'open':Math.round(500*Math.pow(36,lTone))+' Hz');setT($('lgrit-o'),lGrit<.005?'clean':Math.round(lGrit*100)+'%');setT($('lwow-o'),lWow<.005?'steady':Math.round(lWow*100)+'%');{const k=gravK();setT($('lgrav-o'),lGrav<.005?'off':'half in '+(k<10?k.toFixed(1):Math.round(k)));const m=SNIPS[lSnip];setT($('lsnip-o'),!m?'varies':m===1?'whole':'1/'+m);setT($('lfade-o'),Math.round(lFade*100)+'%');setT($('lduck-o'),lDuck<.005?'none':lDuck>.995?'cut':'−'+(-20*Math.log10(1-lDuck)).toFixed(0)+' dB')}
+  setT($('ltone-o'),lTone>.995?'open':Math.round(500*Math.pow(36,lTone))+' Hz');setT($('lgrit-o'),lGrit<.005?'clean':Math.round(lGrit*100)+'%');setT($('lwow-o'),lWow<.005?'steady':Math.round(lWow*100)+'%');{const k=gravK();setT($('lgrav-o'),lGrav<.005?'off':'half in '+(k<10?k.toFixed(1):Math.round(k)));const m=SNIPS[lSnip];setT($('lsnip-o'),!m?'varies':m===1?'whole':'1/'+m);setT($('lfade-o'),Math.round(lFade*100)+'%');setT($('lduck-o'),lDuck<.005?'none':lDuck>.995?'cut':'−'+(-20*Math.log10(1-lDuck)).toFixed(0)+' dB');setT($('lhold-o'),HOLDN[lHold]);
+    /* one at a time there is nothing to duck or stagger; all at once nothing holds the drummer */
+    $('lholdm').hidden=!lOne;$('lstagrow').hidden=!!lOne;for(const e of[$('lduck'),$('lduck-o'),document.querySelector('label[for=lduck]')])if(e)e.hidden=!!lOne;$('leveryrow').style.opacity=lGrav<.005?.5:1}
   $('standin').hidden=!lOwn;putHint()}
 function putHint(){signPaint();setT($('put-h'),putK?cnt(1)+' of '+MAXB+' breaks':cnt(0)+' of '+MAXD+' tones')}
-function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ltone').value=Math.round(lTone*1000);$('lgrit').value=Math.round(lGrit*1000);$('lwow').value=Math.round(lWow*1000);$('lgrav').value=Math.round(lGrav*1000);$('lsnip').value=lSnip;$('lfade').value=Math.round(lFade*1000);$('lduck').value=Math.round(lDuck*1000)}
+function padCtl(){$('p-lvl').value=Math.round(pLvl*1000);$('p-on').checked=pOn;$('ltone').value=Math.round(lTone*1000);$('lgrit').value=Math.round(lGrit*1000);$('lwow').value=Math.round(lWow*1000);$('lgrav').value=Math.round(lGrav*1000);$('lsnip').value=lSnip;$('lfade').value=Math.round(lFade*1000);$('lduck').value=Math.round(lDuck*1000);$('lhold').value=lHold}
 function paintEngine(){const pg='on the page thread, because the audio thread will not load it here. It may stutter while the screen is off.';
   setT($('engine'),engine==='audio'?'The loop runs on the audio thread.':engine==='page'?'The loop runs '+pg:canThread===true?'The loop is ready to run on the audio thread.':canThread===false?'The loop will run '+pg:'')}
 /* ask, before any sound, whether the audio thread will take the code */
@@ -1152,7 +1194,7 @@ $('rev').addEventListener('change',ev=>{rev=ev.target.checked;if(ctx)wet.gain.se
 $('hiss').addEventListener('change',ev=>{hiss=ev.target.checked;if(ctx)hissG.gain.setTargetAtTime(hissGain(),ctx.currentTime,.15);paintOut();touch()});
 const pslide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch();texSend()});
 pslide('p-lvl',x=>{pLvl=x});
-pslide('ltone',x=>{lTone=x});pslide('lgrit',x=>{lGrit=x});pslide('lwow',x=>{lWow=x});pslide('lgrav',x=>{lGrav=x});pslide('lfade',x=>{lFade=x});pslide('lduck',x=>{lDuck=x});$('lsnip').addEventListener('input',ev=>{lSnip=clamp(Math.round(+ev.target.value),0,SNIPS.length-1);paintOut();touch();texSend()});
+pslide('ltone',x=>{lTone=x});pslide('lgrit',x=>{lGrit=x});pslide('lwow',x=>{lWow=x});$('lhold').addEventListener('input',ev=>{lHold=clamp(Math.round(+ev.target.value),0,HOLDS.length-1);paintOut();touch();texSend()});pslide('lgrav',x=>{lGrav=x});pslide('lfade',x=>{lFade=x});pslide('lduck',x=>{lDuck=x});$('lsnip').addEventListener('input',ev=>{lSnip=clamp(Math.round(+ev.target.value),0,SNIPS.length-1);paintOut();touch();texSend()});
 $('loopfile').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';loadFile(f)});
 $('standin').addEventListener('click',()=>{loopKeep(null);setLoop(standIn(),'',false);loopSay('');paintCtl();touch()});
 $('p-on').addEventListener('change',ev=>{pOn=ev.target.checked;paintOut();touch();texSend()});
@@ -1230,7 +1272,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftblissstrike.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,gPan,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1242,7 +1284,7 @@ function boot(data){
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
-    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);gLvl=num('gLvl',0,1,gLvl);
+    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);if(s.lOne===0||s.lOne===1)lOne=s.lOne;lHold=Math.round(num('lHold',0,HOLDS.length-1,lHold));lEvery=Math.round(num('lEvery',0,EVERY.length-1,lEvery));gLvl=num('gLvl',0,1,gLvl);
     kKind=s.kKind===0?0:1;bLvl=num('bLvl',0,1,bLvl);sLvl=num('sLvl',0,1,sLvl);sOct=idx('sOct',[0,1,2,3],sOct);sLen=num('sLen',0,1,sLen);r3Swing=num('r3Swing',.5,.75,r3Swing);r3Sel=idx('r3Sel',[0,1,2],r3Sel);plRoam=idx('plRoam',ROAMS,plRoam);
     if(Array.isArray(s.R3)&&s.R3.length===3&&s.R3.every(q=>Array.isArray(q)&&q.length>=3&&q.slice(0,3).every(Number.isFinite)))R3=s.R3.map((q,i)=>{const N=R3STEPS.includes(q[0])?q[0]:R3[i][0];return[N,clamp(Math.round(q[1]),0,N),clamp(Math.round(q[2]),0,N-1),q[3]?1:0]});
     if(Array.isArray(s.PL)&&s.PL.length&&s.PL.length<=4&&s.PL.every(q=>q&&Array.isArray(q.R3)&&q.R3.length===3&&q.R3.every(r=>Array.isArray(r)&&r.length>=3&&r.slice(0,3).every(Number.isFinite)))){PL=s.PL;plI=clamp(Math.round(num('plI',0,3,0)),0,PL.length-1)}
@@ -1264,6 +1306,7 @@ function boot(data){
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=1}),
+    chips('ltryc',LTRY,x=>x[0],loopTryNow,loopTry),chips('lonec',['One at a time','All at once'],x=>x,()=>lOne?0:1,i=>{lOne=i?0:1;texSend()}),chips('leveryc',['Every snap','2nd','4th','8th'],x=>x,()=>lEvery,i=>{lEvery=i;texSend()}),
     chips('lstagc',['Together','Staggered'],x=>x,()=>lStag,i=>{lStag=i;texSend()}),
     chips('r3selc',R3NAME.concat(['All']),x=>x,()=>r3All?3:r3Sel,i=>{if(i===3)r3All=true;else{r3All=false;r3Sel=i}}),chips('r3kickc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),
     chips('r3bassc',['Lowest tone','Walking'],x=>x,()=>R3[1][3]?1:0,i=>{R3[1][3]=i}),chips('r3stabc',['Whole chord','One tone a hit'],x=>x,()=>R3[2][3]?1:0,i=>{R3[2][3]=i}),
