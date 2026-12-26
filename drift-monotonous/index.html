@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift monotonous</title>
-<meta name="description" content="Drone tones, two simulated guitars with an echo, and one drum figure whose rows go round at their own lengths, played without fills by a drummer who listens.">
+<meta name="description" content="One figure in two rings, drums cut from a loop you load, a bass line, twangy guitars, over the drone.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -205,6 +205,9 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <label for="m-grit">Grit</label><input id="m-grit" type="range" min="0" max="1000" step="1"><output id="m-grit-o" for="m-grit"></output>
 </div>
 <p class="dim hint">Listen is how much the drummer hears the rest. At nothing it is a sequencer. Turned up, the steps still never change, but the shaker is played harder when the tones swell, when the guitars are up and just after you touch the square, and softer when things thin out; the ghost notes come and go the same way, and the rest lean a little. A touch on the square is answered with a stronger first step of the kick's next cycle. The drums are Drift ring's: the skin is tuned to your lowest tone and the wood to your highest. Grit puts the drums and the bass through an old sampler's coarser clock.</p>
+<p class="sub">Bass</p>
+<div class="brow"><span id="m-boct-l">Bass</span><div class="chips" id="m-boctc" role="group" aria-labelledby="m-boct-l"></div></div>
+<p class="dim hint">As it is, the bass's lowest note is your lowest tone brought down to between 55 and 110 Hz. Octave down puts the whole line an octave lower, its lowest note between 27.5 and 55 Hz: felt more than heard, and a phone's own speaker will give only its overtones, so it wants headphones or real speakers. Octave up puts it an octave higher.</p>
 <p class="sub">Stab and echo</p>
 <div class="brow" id="m-sevrow" hidden><span id="m-sev-l">Stab on</span><div class="chips" id="m-sevc" role="group" aria-labelledby="m-sev-l"></div></div>
 <div class="mix" role="group" aria-label="The stab">
@@ -655,7 +658,9 @@ class Rings{
         for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+1.9*pe)/sr;pe*=KP;const env=t<at?t/at:t<hold?1:(en*=KE),y=Math.tanh(1.7*Math.sin(ph)*env)*1.07*v.a;L[i]+=y;R[i]+=y}
         v.ph=ph;v.pe=pe;v.en=en;dead=en<2e-4}
       else if(v.k===1){const at=.004*sr,dc=v.rel?this.BR:this.BD,dp=this.KP;let ph=v.ph,en=v.en,pe=v.pe;
-        for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+.02*pe)/sr;pe*=dp;const env=(t<at?t/at:1)*(en*=dc),y=Math.tanh(1.6*(Math.sin(ph)+.35*Math.sin(2*ph))*env)*v.a;L[i]+=y;R[i]+=y}
+        /* under 60 Hz the note is given more of its second harmonic and some of its third, so that a bass set an octave down can still be made out on small speakers */
+        const lo=v.f<60?Math.min(1,(60-v.f)/30):0,h2=.35+.25*lo,h3=.2*lo;
+        for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+.02*pe)/sr;pe*=dp;const env=(t<at?t/at:1)*(en*=dc),y=Math.tanh(1.6*(Math.sin(ph)+h2*Math.sin(2*ph)+(h3?h3*Math.sin(3*ph):0))*env)*v.a;L[i]+=y;R[i]+=y}
         v.ph=ph;v.en=en;v.pe=pe;dead=en<3e-4}
       else if(v.k===2){const x=(v.pan+1)*.7853981634,gl=Math.cos(x)*1.4142,gr=Math.sin(x)*1.4142,at=.003*sr,dc=v.rel?this.RL:v.dc,di=this.SI,ph=v.ph,pm=v.pm,nt=ph.length,f=v.f,T=this.T;let en=v.en,ei=v.ei;
         /* phases are kept in turns, not radians, so the table can be read straight off them */
@@ -995,6 +1000,7 @@ const R3NAME=['Kick','Bass','Stab'],R3STEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32,
    in the bass row 0 is nothing and 1, 2, 3 are the lowest tone on the square and the next two up. Each row is cut into groups of two and three steps (p). It is played as it stands until it is changed: there are no fills. */
 const FROWS=['Kick','Skin','Wood','Snap','Shaker','Stab','Fuzz','Bass'];
 const FIG0={r:[[3,0,0,2,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,3,0,0,0,0,0,2,1,0],[0,0,1,0,0,2,0,0,1,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0],[3,1,2,1,2,1],[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],[1,0,0,1,0,0,0,0,1,0,0,5,0,0,8,0]],p:[[3,3,2,3,3,2],[3,3,3,3],[2,3,3,2],[3,3,2,3,3,2],[3,3],[3,3,2,3,3,2],[3,3,2,3,3,2],[3,3,2,3,3,2]]};
+const BOCT=[.5,1,2];let bOct=1;   /* the bass an octave down, as it is, or an octave up */
 let FIG=JSON.parse(JSON.stringify(FIG0)),FIGH=[],figEdited=false,figView=0,dLvl=.55,mGrit=.3,mListen=.5,sEvery=1,eLvl=.5,eTime=1,figKind=0,touchAt=-1e9,earN=0,echoIn=null,echoD=null,echoOut=null;
 const SEV=[0,1,2,4],ETIMES=[2,3,4,6];
 let figOld=null;const figRows=(F,N)=>!!F&&Array.isArray(F.r)&&F.r.length===N&&Array.isArray(F.p)&&F.p.length===N&&F.r.every((a,q)=>Array.isArray(a)&&a.length>=2&&a.length<=64&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=(q===N-1?9:3))&&Array.isArray(F.p[q])&&F.p[q].every(x=>x===2||x===3)&&F.p[q].reduce((u,x)=>u+x,0)===a.length),figOk=F=>figRows(F,8),figTwos=n=>{const p=[];let l=n;while(l>0){const c=l===3?3:2;p.push(c);l-=c}return p};
@@ -1034,7 +1040,7 @@ function figRoll(kind){const R=Math.random,pick=l=>l[Math.floor(R()*l.length)],A
   return{r,p}}
 /* the bass's notes, low to high: its lowest note, which is the lowest tone on the square (the base, with none) brought down by whole octaves until it lies between 55 and 110 Hz;
    every other pitch the columns hold, brought into the octave above it; and that octave. Eight and the octave at most */
-function bassNotes(){const ts=dots.filter(d=>!d.k).map(fOf),r0=ts.length?Math.min(...ts):base;let rf=r0;while(rf>=110)rf/=2;while(rf<55)rf*=2;const rs=[1];
+function bassNotes(){const ts=dots.filter(d=>!d.k).map(fOf),r0=ts.length?Math.min(...ts):base;let rf=r0;while(rf>=110)rf/=2;while(rf<55)rf*=2;rf*=BOCT[bOct];const rs=[1];
   for(let c=0;c<NC;c++){let r=Math.pow(2,((Math.log2(base*valOf(c)/r0)%1)+1)%1);if(r>1.985)r=1;if(!rs.some(x=>Math.abs(Math.log2(x/r))<.012))rs.push(r)}
   rs.sort((a,b)=>a-b);const out=rs.slice(0,8);out.push(2);return out.map(r=>+(rf*r).toFixed(2))}
 /* the band: a stab, the guitars' picks and a bass. The bass is a line of a few notes: its lowest note on the first step and on most of the kick's steps, and two or three other notes, the fifth and the octave among them, on the rest, on steps the kick leaves free and on the step before a kick. The stab is sparse, one to three strikes in a cycle of its own. The guitars pick little: one to three times in a cycle, on the starts of their own twos and threes */
@@ -1567,7 +1573,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftmonotonous.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,figView,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,figView,bOct,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1579,7 +1585,7 @@ function boot(data){
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
-    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);dLvl=num('dLvl',0,1,dLvl);mGrit=num('mGrit',0,1,mGrit);mListen=num('mListen',0,1,mListen);eLvl=num('eLvl',0,1,eLvl);sEvery=Math.round(num('sEvery',0,3,sEvery));eTime=Math.round(num('eTime',0,3,eTime));figKind=Math.round(num('figKind',0,3,figKind));figView=s.figView===1?1:0;
+    else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);dLvl=num('dLvl',0,1,dLvl);mGrit=num('mGrit',0,1,mGrit);mListen=num('mListen',0,1,mListen);eLvl=num('eLvl',0,1,eLvl);sEvery=Math.round(num('sEvery',0,3,sEvery));eTime=Math.round(num('eTime',0,3,eTime));figKind=Math.round(num('figKind',0,3,figKind));figView=s.figView===1?1:0;bOct=Math.round(num('bOct',0,2,bOct));
     gTw=num('gTw',0,1,gTw);gTrem=num('gTrem',0,1,gTrem);gSlap=num('gSlap',0,1,gSlap);gSp=num('gSp',0,1,gSp);kitOn=s.kitOn===1?1:0;kitSpd=num('kitSpd',0,1,kitSpd);kitLen=num('kitLen',.1,1,kitLen);kitDraw=s.kitDraw===1?1:0;if(Array.isArray(s.kitPools)&&typeof s.kitFor==='string'){kitWant=s.kitPools;kitWantFor=s.kitFor;if(KIT&&KIT.id===kitWantFor){const P=kitWant;if(P.length===5&&P.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=4&&a.every(i=>Number.isInteger(i)&&i>=0&&i<KIT.sl.length))){kitPools=P.map(a=>a.slice());kitVer++}}}
     if(figOk(s.fig))FIG=s.fig;else if(figRows(s.fig,6))figOld=s.fig;if(Array.isArray(s.figh))FIGH=s.figh.filter(x=>typeof x==='string'&&x.length<6000).slice(-8);if(s.lOne===0||s.lOne===1)lOne=s.lOne;lHold=Math.round(num('lHold',0,HOLDS.length-1,lHold));lEvery=Math.round(num('lEvery',0,EVERY.length-1,lEvery));gLvl=num('gLvl',0,1,gLvl);
     kKind=s.kKind===0?0:1;bLvl=num('bLvl',0,1,bLvl);sLvl=num('sLvl',0,1,sLvl);sOct=idx('sOct',[0,1,2,3],sOct);sLen=num('sLen',0,1,sLen);r3Swing=num('r3Swing',.5,.75,r3Swing);r3Sel=idx('r3Sel',[0,1,2],r3Sel);plRoam=idx('plRoam',ROAMS,plRoam);
@@ -1606,7 +1612,7 @@ function boot(data){
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=0}),
     chips('ltryc',LTRY,x=>x[0],loopTryNow,loopTry),chips('lonec',['One at a time','All at once'],x=>x,()=>lOne?0:1,i=>{lOne=i?0:1;texSend()}),chips('leveryc',['Every snap','2nd','4th','8th'],x=>x,()=>lEvery,i=>{lEvery=i;texSend()}),
     chips('kitsrcc',['Ring','Loop'],x=>x,()=>kitOn,i=>{kitOn=i}),chips('kitdrawc',['Keeps its hit','Draws again'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
-    chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Drums','Band'],x=>x,()=>figView,i=>{figView=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),
+    chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Drums','Band'],x=>x,()=>figView,i=>{figView=i}),chips('m-boctc',['Octave down','As it is','Octave up'],x=>x,()=>bOct,i=>{bOct=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),
     chips('lstagc',['Together','Staggered'],x=>x,()=>lStag,i=>{lStag=i;texSend()}),
     chips('r3selc',R3NAME.concat(['All']),x=>x,()=>r3All?3:r3Sel,i=>{if(i===3)r3All=true;else{r3All=false;r3Sel=i}}),chips('r3kickc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),
     chips('r3bassc',['Lowest tone','Walking'],x=>x,()=>R3[1][3]?1:0,i=>{R3[1][3]=i}),chips('r3stabc',['Whole chord','One tone a hit'],x=>x,()=>R3[2][3]?1:0,i=>{R3[2][3]=i}),
