@@ -196,7 +196,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 
 <p class="sub">The figure</p>
-<p class="dim hint">One figure, shown under the square, in two rings. The drums: a kick, a skin, a block of wood, a snap and a shaker. The band: the stab, the guitars' picks (Fuzz) and the bass. Drums and Band, under the figure, choose which ring's lanes show; both go on playing. Four steps to a kick. Every row is a cycle of its own length and goes round by itself, so rows of different lengths slide against each other, and the line beside the buttons says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn. It plays as it stands, with no fills, until you change it. New makes another set of the lanes that are showing and leaves the other ring alone; for the band it writes the bass to go with the kick as it stands, and gives the guitars one to three picks. Back returns to the figure before. Touch a step to change it: nothing, a hit, an accent, a ghost. The bass row is taller, and a note sits higher in it the higher it sounds. Touch an empty step to put a note there, touch a note to take it away, and slide up or down on a step to change its pitch; you hear it as you slide. Its notes are its lowest note, which is your lowest tone brought down to between 55 and 110 Hz, then every pitch the columns hold in the octave above that, then the octave. Touch a row's name to hear its sound.</p>
+<p class="dim hint">One figure, shown under the square, in two rings. The drums: a kick, a skin, a block of wood, a snap and a shaker. The band: the stab, the guitars' picks (Fuzz) and the bass. Drums and Band, under the figure, choose which ring's lanes show; both go on playing. Four steps to a kick. Every row is a cycle of its own length and goes round by itself, so rows of different lengths slide against each other, and the line beside the buttons says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn. It plays as it stands, with no fills, until you change it. New makes another set of the lanes that are showing and leaves the other ring alone; for the band it writes the bass to go with the kick as it stands, and gives the guitars one to three picks. Back returns to the figure before. Touch a step to change it: nothing, a hit, an accent, a ghost. Every step is a column standing on the floor of its lane: a stub where there is nothing, a short column for a ghost, a taller one for a hit, the whole height of the lane for an accent. The bass row is taller, and a note's column is taller the higher it sounds. Touch an empty step to put a note there, touch a note to take it away, and slide up or down on a step to change its pitch; you hear it as you slide. Its notes are its lowest note, which is your lowest tone brought down to between 55 and 110 Hz, then every pitch the columns hold in the octave above that, then the octave. Touch a row's name to hear its sound.</p>
 <div class="brow"><span id="m-steps-l">New figures</span><div class="chips" id="m-stepsc" role="group" aria-labelledby="m-steps-l"></div></div>
 <p class="dim hint">One bar: every row sixteen steps, so each bar is the same. Two bars: the second bar is the first with two or three things changed. Uneven: the kick, the snap and the bass keep to the bar, and the skin, the wood, the shaker, the stab and the guitars each get a length of their own, so no two bars are alike for a long while though no row ever changes. Mixed is two bars or uneven, by chance.</p>
 <div class="mix" role="group" aria-label="The drummer">
@@ -1064,7 +1064,7 @@ function earNow(){let t=0;for(const d of dots)if(!d.k)t+=(d.env==null?1:d.env)*M
 function echoTick(){if(!echoD||!ctx)return;const kps=fbCur*hpNow();if(spPost&&spAmt!==(fz?gSp:0)){spAmt=fz?gSp:0;spPost({amt:spAmt})}
   if(kps>0&&gTrL){let f=3*kps;while(f>9)f/=2;while(f<3)f*=2;if(Math.abs(f-gTrL.frequency.value)>.01)gTrL.frequency.setTargetAtTime(f,ctx.currentTime,.1);let d=.25/kps;while(d>.16)d/=2;while(d<.07)d*=2;if(Math.abs(d-gSlD.delayTime.value)>5e-4)gSlD.delayTime.setTargetAtTime(d,ctx.currentTime,.05)}
   if(kps>0){const t=clamp(ETIMES[eTime]/(4*kps),.03,1.9);if(Math.abs(t-echoD.delayTime.value)>2e-4)echoD.delayTime.setTargetAtTime(t,ctx.currentTime,.05)}echoOut.gain.setTargetAtTime(1.4*eLvl*eLvl,ctx.currentTime,.05)}
-const fcv=$('figc'),FX0=48,FTOP=2;
+const fcv=$('figc'),FX0=48,FTOP=2,FBMIN=10;
 /* where row q lies. Only one ring shows at a time, so each lane is tall enough for a thumb: the five drums, or the stab, the guitars and the bass, the bass with one and six tenths of a lane so its line has room to rise and fall. A row that is not showing has no place */
 const figGeo=(H,q)=>{const T=H-FTOP-2;if(figView){if(q<5)return null;const u=T/3.6;return[FTOP+u*(q-5),q===7?1.6*u:u]}if(q>4)return null;const u=T/5;return[FTOP+u*q,u]};
 function figDraw(run){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -1077,13 +1077,12 @@ function figDraw(run){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)ret
     if(cur>=0){c.globalAlpha=.18;c.fillStyle=C.free;c.fillRect(FX0+cur*cw,y0,cw,rh);c.globalAlpha=1}
     if(q&&q!==5){c.strokeStyle=C.rule;c.lineWidth=1;const yy=Math.round(y0)+.5;c.beginPath();c.moveTo(0,yy);c.lineTo(W,yy);c.stroke()}
     c.globalAlpha=on[q]?1:.35;c.fillStyle=C.ink;c.textAlign='left';c.textBaseline='middle';c.font='11px '+C.mono;c.fillText(FROWS[q],4,y);
-    for(let i=0;i<n;i++){const v=row[i],x=FX0+(i+.5)*cw;
-      if(!v){c.fillStyle=C.dim;c.fillRect(x-.75,y-.75,1.5,1.5);continue}
-      c.fillStyle=i===cur?C.free:C.ink;c.strokeStyle=c.fillStyle;
-      if(q===7){/* a bass note: a dash, higher in the row the higher the note */
-        const bw=Math.max(1.5,Math.min(9,cw*.4)),yy=y0+rh-6-(Math.min(v,NB)-1)/Math.max(1,NB-1)*(rh-12);c.fillRect(x-bw,yy-2.5,2*bw,5)}
-      else if(v===1){c.lineWidth=1.4;c.beginPath();c.arc(x,y,Math.max(1.6,Math.min(4.2,cw*.28)),0,6.2832);c.stroke()}
-      else{c.beginPath();c.arc(x,y,Math.max(1.8,v===3?Math.min(9,cw*.46,rh*.3):Math.min(5.5,cw*.32,rh*.2)),0,6.2832);c.fill()}}
+    /* every step is a column standing on the lane's floor: a stub where there is nothing, a third of the lane for a ghost, two thirds for a hit, the whole lane for an accent; a bass note's column is taller the higher the note */
+    const gap=Math.max(1.5,Math.min(6,cw*.18)),bw=cw-gap,fl=y0+rh-2,top=rh-5;
+    for(let i=0;i<n;i++){const v=row[i],x=FX0+i*cw+gap/2;
+      if(!v){c.fillStyle=C.dim;c.fillRect(x,fl-2,bw,2);continue}
+      c.fillStyle=i===cur?C.free:C.ink;
+      const hh=q===7?FBMIN+(Math.min(v,NB)-1)/Math.max(1,NB-1)*(top-FBMIN):top*[0,.34,.67,1][v];c.fillRect(x,fl-hh,bw,hh)}
     c.globalAlpha=1});
   c.globalAlpha=1}
 let bassDrag=null,bassLast=1;
@@ -1091,7 +1090,7 @@ fcv.addEventListener('pointerdown',ev=>{ev.preventDefault();const r=fcv.getBound
   if(x<FX0){if(rngPost&&q!==6)rngPost({tap:q<5?q:q===5?6:5});return}
   const row=FIG.r[q],n=row.length,i=clamp(Math.floor((x-FX0)/((r.width-FX0-4)/n)),0,n-1);if(!figEdited){figKeep();figEdited=true}
   if(q===7){/* the bass: a touch on an empty step puts the last note used there, a touch on a note takes it away, and a slide up or down changes its pitch, heard as it goes */
-    const was=row[i],v0=clamp(was||bassLast,1,bassNotes().length);row[i]=v0;bassDrag={i,y:ev.clientY,v0,was,moved:false,id:ev.pointerId,px:Math.max(7,(figGeo(r.height,7)[1]-12)/Math.max(1,bassNotes().length-1))};try{fcv.setPointerCapture(ev.pointerId)}catch(e){}if(rngPost&&!was)rngPost({tap:5,x:v0-1});rngKey='';paintOut();return}
+    const was=row[i],v0=clamp(was||bassLast,1,bassNotes().length);row[i]=v0;bassDrag={i,y:ev.clientY,v0,was,moved:false,id:ev.pointerId,px:Math.max(7,(figGeo(r.height,7)[1]-5-FBMIN)/Math.max(1,bassNotes().length-1))};try{fcv.setPointerCapture(ev.pointerId)}catch(e){}if(rngPost&&!was)rngPost({tap:5,x:v0-1});rngKey='';paintOut();return}
   row[i]=[2,0,3,1][row[i]]||0;if(q===0&&row[i]===1)row[i]=0;   /* nothing, a hit, an accent, a ghost, nothing; the kick has no ghost */
   rngKey='';paintOut();touch()});
 fcv.addEventListener('pointermove',ev=>{const d=bassDrag;if(!d||d.id!==ev.pointerId)return;const row=FIG.r[7];if(d.i>=row.length)return;const v=clamp(d.v0+Math.round((d.y-ev.clientY)/d.px),1,bassNotes().length);if(v!==row[d.i]){row[d.i]=v;d.moved=true;if(rngPost)rngPost({tap:5,x:v-1});rngKey=''}});
