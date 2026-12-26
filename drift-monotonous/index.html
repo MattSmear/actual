@@ -71,7 +71,7 @@ h1{font-size:26px;line-height:1.1;margin-top:12px}
 <div class="pm" id="putrow"><span class="put"><span id="put-l">Place a</span><span class="chips" id="putk" role="group" aria-labelledby="put-l"></span></span><span class="dim" id="put-h"></span></div>
 <canvas id="strip" role="img" aria-label="The loop's sound from start to end, with a line where each break on the square is reading it."></canvas>
 <canvas id="r3c" tabindex="0" role="button" aria-label="The three rings as three rows: kick, bass and stab. Touch a row to strike its sound. Slide along a row for more hits, or back for fewer."></canvas>
-<canvas id="figc" tabindex="0" role="button" aria-label="The figure: the lanes of the drums, or of the band, each a cycle of its own length. Touch a step to change it. Touch a lane's name to strike its sound."></canvas>
+<canvas id="figc" tabindex="0" role="button" aria-label="The figure: the lanes of the drums, or of the band, each a cycle of its own length. Touch a lane to open its row as pads. Touch a lane's name to strike its sound."></canvas>
 <div class="pm" id="figrow"><span class="chips" id="figviewc" role="group" aria-label="Which lanes show"></span><span class="cbtn"><button type="button" id="fig-new">New</button><button type="button" id="fig-back">Back</button></span><span class="chips" id="figfourc" role="group" aria-label="The kick on every beat"></span><span class="dim" id="fig-t"></span></div>
 <div class="pm" id="scrow"><span class="cbtn" id="places" role="group" aria-label="Scenes"></span><span class="cbtn"><button type="button" id="rroam" aria-pressed="false">Roam off</button></span></div>
 <style>
@@ -156,6 +156,9 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 .krow{display:flex;align-items:center;gap:6px}.krow .chips{margin:0}.krow .chk{margin-right:8px}
 #r3w{display:block;width:100%;height:66px;margin-top:6px;border:1px solid var(--ink);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #w-rings,#w-levels,#w-pads,#w-kit{max-height:56vh;max-height:56dvh}
+#w-edit{max-height:72vh;max-height:72dvh}#b-edit{display:none!important}
+#edc{display:block;width:100%;height:230px;height:min(230px,max(176px,calc(100dvh - 430px)));margin-top:8px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#edrowdc,#edrowbc,#edrow2{margin-top:8px}#edrowdc[hidden],#edrowbc[hidden],#edpagec[hidden],#edpagec button[hidden]{display:none}#edrowdc button,#edrowbc button{padding:6px 7px;min-height:38px}#build{margin-top:14px;font-size:13px}
 #kitc{display:block;width:100%;height:74px;margin-top:8px;border:1px solid var(--ink)}#kit-msg{margin-left:10px}#kitrow{margin-top:6px}#kitsnc button[hidden],#kitkkrow[hidden]{display:none}#kit-t{text-align:right;font-family:var(--mono,monospace);font-size:12px;line-height:1.2}
 #w-rings{padding-bottom:10px}#w-rings .mix{margin-top:6px}#w-rings .mix input{height:29px}
 @media (max-height:680px){#w-rings .mix input{height:24px}#w-rings{padding-bottom:6px}}
@@ -180,6 +183,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk"><input type="checkbox" id="hiss" checked> Hiss</label></div>
 
+<p class="dim" id="build">This copy was built 26 Dec, 04:34.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -191,13 +195,13 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <p class="sub">Kick</p>
 <div class="ctls">
   <div class="krow"><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label><span class="chips" id="kkindc" role="group" aria-label="The kick's sound"></span></div><p class="dim hint">Thump is the long, soft, low one of the first pages. Knock is short, round and dry. Both are tuned to the base, and either plays the kick row of the figure, or every beat. With a kit cut from a loop, the Kit window says whether the kick is this one, the loop's, or both.</p>
-  <div class="brow"><span id="kfour-l">Kick plays</span><div class="chips" id="kfourc" role="group" aria-labelledby="kfour-l"></div></div><p class="dim hint">Four on the floor puts the kick on every beat, all four alike. The figure's own kick row is kept underneath and comes back when you switch to The figure. Floor, under the figure, is the same switch. Touch a step in the kick's lane while it is on and the four become the figure's own kick row, with your change in it.</p>
+  <div class="brow"><span id="kfour-l">Kick plays</span><div class="chips" id="kfourc" role="group" aria-labelledby="kfour-l"></div></div><p class="dim hint">Four on the floor puts the kick on every beat, all four alike. The figure's own kick row is kept underneath and comes back when you switch to The figure. Floor, under the figure, is the same switch. Change a step of the kick's row while it is on and the four become the figure's own kick row, with your change in it.</p>
   <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
   <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
 </div>
 
 <p class="sub">The figure</p>
-<p class="dim hint">One figure, shown under the square, in two rings. The drums: a kick, a skin, a block of wood, a snare (or a snap: the Kit window chooses) and a shaker. The band: the stab, the guitars' picks (Fuzz) and the bass. Drums and Band, under the figure, choose which ring's lanes show; both go on playing. Four steps to a kick. Every row is a cycle of its own length and goes round by itself, so rows of different lengths slide against each other, and the line beside the buttons says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn; a row all in twos is a straight bar and is shaded a beat at a time, beats two and four. It plays as it stands, with no fills, until you change it. New makes another set of the lanes that are showing and leaves the other ring alone; for the band it writes the bass to go with the kick as it stands, and gives the guitars one to three picks. Back returns to the figure before. Touch a step to change it: nothing, a hit, an accent, a ghost. Every step is a column standing on the floor of its lane: a stub where there is nothing, a short column for a ghost, a taller one for a hit, the whole height of the lane for an accent. The bass row is taller, and a note's column is taller the higher it sounds. Touch an empty step to put a note there, touch a note to take it away, and slide up or down on a step to change its pitch; you hear it as you slide. Its notes are its lowest note, which is your lowest tone brought down to between 55 and 110 Hz, then every pitch the columns hold in the octave above that, then the octave. Touch a row's name to hear its sound.</p>
+<p class="dim hint">One figure, shown under the square, in two rings. The drums: a kick, a skin, a block of wood, a snare (or a snap: the Kit window chooses) and a shaker. The band: the stab, the guitars' picks (Fuzz) and the bass. Drums and Band, under the figure, choose which ring's lanes show; both go on playing. Four steps to a kick. Every row is a cycle of its own length and goes round by itself, so rows of different lengths slide against each other, and the line beside the buttons says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn; a row all in twos is a straight bar and is shaded a beat at a time, beats two and four. It plays as it stands, with no fills, until you change it. New makes another set of the lanes that are showing and leaves the other ring alone; for the band it writes the bass to go with the kick as it stands, and gives the guitars one to three picks. Back returns to the figure before. Touch a lane and its row opens as sixteen big pads, a beat to a line: touch a pad to put a hit there or take it away, and slide up or down on it for how strong. Every step is a column standing on the floor of its lane: a stub where there is nothing, a short column for a ghost, a taller one for a hit, the whole height of the lane for an accent. The bass row is taller, and a note's column is taller the higher it sounds. On the bass's pads a slide up or down changes the pitch, and you hear it as you slide. Its notes are its lowest note, which is your lowest tone brought down to between 55 and 110 Hz, then every pitch the columns hold in the octave above that, then the octave. Touch a row's name to hear its sound.</p>
 <div class="brow"><span id="m-steps-l">New figures</span><div class="chips" id="m-stepsc" role="group" aria-labelledby="m-steps-l"></div></div>
 <p class="dim hint">Backbeat, the default, is a bar of sixteen steps drawn from the usual odds of a drum kit. The snare is on two and four. The kick is on one and in one to three other places, most often three, the half-beat after three and the half-beat after two. The shaker plays eighths, sixteenths, the offbeats or the beats. The skin and the wood are extras and are often left out. Sometimes a second bar follows with one thing changed. The other four are the figures as they were.</p>
 <div class="mix" role="group" aria-label="How far a backbeat strays">
@@ -222,6 +226,13 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 <div class="brow"><span id="m-et-l">Echo, steps later</span><div class="chips" id="m-etc" role="group" aria-labelledby="m-et-l"></div></div>
 <p class="dim hint">The stab is your tones struck as one bell-like chord, on the steps of its row in the figure. The echo repeats the stab and the guitars a set number of steps later, each repeat duller and quieter; its level is in the Levels window.</p>
+</section>
+<section class="win" id="w-edit" hidden aria-label="Edit a row">
+<div class="win-h"><span id="ed-h">Edit</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="edit">Close</button></div>
+<div class="chips" id="edrowdc" role="group" aria-label="Which drum"></div><div class="chips" id="edrowbc" role="group" aria-label="Which of the band"></div>
+<canvas id="edc" role="img" aria-label="The row as pads, four to a line, a line for each beat. Touch a pad to put a hit there or take it away; slide up or down on it for how strong."></canvas>
+<div class="pm" id="edrow2"><span class="chips" id="edpagec" role="group" aria-label="Which bar"></span><span class="cbtn"><button type="button" id="ed-clear">Clear</button><button type="button" id="ed-back">Back</button></span></div>
+<p class="dim hint">One row, opened up. Each line is a beat, numbered down the side, and holds its four steps, so a backbeat is the first pad of lines 2 and 4. A row longer than a bar has a button for each bar. Touch a pad to put a hit there. Touch a hit to take it away. Slide up or down on a pad for how strong: a ghost, a hit, an accent, and all the way down is nothing. In the bass the slide is the pitch, and you hear it as you go. The small letters in a pad are what else falls on that step: K kick, Sk skin, W wood, Sn snare, Sh shaker, St stab, Fz guitars, B bass. They show for the rows whose cycle goes into this one a whole number of times. The pad being played is outlined. The buttons along the top choose another row. Clear empties the row. Back undoes the last touch.</p>
 </section>
 <section class="win" id="w-kit" hidden aria-label="Kit">
 <div class="win-h"><span>Kit</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="kit">Close</button></div>
@@ -399,7 +410,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 
 </section>
 </div>
-<nav id="bar" aria-label="Controls"><button type="button" id="b-levels" data-win="levels" aria-pressed="false" aria-controls="w-levels">Levels</button><button type="button" id="b-beat" data-win="beat" aria-pressed="false" aria-controls="w-beat">Beat</button><button type="button" id="b-tones" data-win="tones" aria-pressed="false" aria-controls="w-tones">Tones</button><button type="button" id="b-fuzz" data-win="fuzz" aria-pressed="false" aria-controls="w-fuzz">Fuzz</button><button type="button" id="b-origin" data-win="origin" aria-pressed="false" aria-controls="w-origin">Origin</button><button type="button" id="b-space" data-win="space" aria-pressed="false" aria-controls="w-space">Space</button><button type="button" id="b-pads" data-win="pads" aria-pressed="false" aria-controls="w-pads">Loop</button><button type="button" id="b-rings" data-win="rings" aria-pressed="false" aria-controls="w-rings">Rings</button><button type="button" id="b-kit" data-win="kit" aria-pressed="false" aria-controls="w-kit">Kit</button><button type="button" id="b-takes" data-win="takes" aria-pressed="false" aria-controls="w-takes">Takes</button></nav>
+<nav id="bar" aria-label="Controls"><button type="button" id="b-levels" data-win="levels" aria-pressed="false" aria-controls="w-levels">Levels</button><button type="button" id="b-beat" data-win="beat" aria-pressed="false" aria-controls="w-beat">Beat</button><button type="button" id="b-tones" data-win="tones" aria-pressed="false" aria-controls="w-tones">Tones</button><button type="button" id="b-fuzz" data-win="fuzz" aria-pressed="false" aria-controls="w-fuzz">Fuzz</button><button type="button" id="b-origin" data-win="origin" aria-pressed="false" aria-controls="w-origin">Origin</button><button type="button" id="b-space" data-win="space" aria-pressed="false" aria-controls="w-space">Space</button><button type="button" id="b-pads" data-win="pads" aria-pressed="false" aria-controls="w-pads">Loop</button><button type="button" id="b-rings" data-win="rings" aria-pressed="false" aria-controls="w-rings">Rings</button><button type="button" id="b-edit" data-win="edit" aria-pressed="false" aria-controls="w-edit">Edit</button><button type="button" id="b-kit" data-win="kit" aria-pressed="false" aria-controls="w-kit">Kit</button><button type="button" id="b-takes" data-win="takes" aria-pressed="false" aria-controls="w-takes">Takes</button></nav>
 
 <script>
 (()=>{'use strict';
@@ -1144,19 +1155,53 @@ function figDraw(run){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)ret
       const hh=q===7?FBMIN+(Math.min(v,NB)-1)/Math.max(1,NB-1)*(top-FBMIN):top*[0,.34,.67,1][v];c.fillRect(x,fl-hh,bw,hh)}
     c.globalAlpha=1});
   c.globalAlpha=1}
-let bassDrag=null,bassLast=1;
+let bassLast=1;
+/* a touch on a lane opens its row in the editor, at the bar that was touched; a touch on a lane's name strikes its sound */
 fcv.addEventListener('pointerdown',ev=>{ev.preventDefault();const r=fcv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let q=figView?7:4;for(let k=figView?5:0;k<(figView?8:5);k++){const g=figGeo(r.height,k);if(y<g[0]+g[1]){q=k;break}}
   if(x<FX0){if(rngPost&&q!==6)rngPost({tap:q<5?q:q===5?6:5});return}
-  /* a touch in the kick's lane while four on the floor is on: the four become the figure's own kick row, and the touch changes that */
-  if(!q&&kFour){figKeep();figEdited=true;FIG.r[0]=K4.slice();FIG.p[0]=K4P.slice();kFour=0;paintCtl()}
-  const row=FIG.r[q],n=row.length,i=clamp(Math.floor((x-FX0)/((r.width-FX0-4)/n)),0,n-1);if(!figEdited){figKeep();figEdited=true}
-  if(q===7){/* the bass: a touch on an empty step puts the last note used there, a touch on a note takes it away, and a slide up or down changes its pitch, heard as it goes */
-    const was=row[i],v0=clamp(was||bassLast,1,bassNotes().length);row[i]=v0;bassDrag={i,y:ev.clientY,v0,was,moved:false,id:ev.pointerId,px:Math.max(7,(figGeo(r.height,7)[1]-5-FBMIN)/Math.max(1,bassNotes().length-1))};try{fcv.setPointerCapture(ev.pointerId)}catch(e){}if(rngPost&&!was)rngPost({tap:5,x:v0-1});rngKey='';paintOut();return}
-  row[i]=[2,0,3,1][row[i]]||0;if(q===0&&row[i]===1)row[i]=0;   /* nothing, a hit, an accent, a ghost, nothing; the kick has no ghost */
-  rngKey='';paintOut();touch()});
-fcv.addEventListener('pointermove',ev=>{const d=bassDrag;if(!d||d.id!==ev.pointerId)return;const row=FIG.r[7];if(d.i>=row.length)return;const v=clamp(d.v0+Math.round((d.y-ev.clientY)/d.px),1,bassNotes().length);if(v!==row[d.i]){row[d.i]=v;d.moved=true;if(rngPost)rngPost({tap:5,x:v-1});rngKey=''}});
-const bassEnd=ev=>{const d=bassDrag;if(!d||d.id!==ev.pointerId)return;bassDrag=null;const row=FIG.r[7];if(d.i<row.length){if(!d.moved&&d.was)row[d.i]=0;else bassLast=row[d.i]}rngKey='';paintOut();touch()};
-fcv.addEventListener('pointerup',bassEnd);fcv.addEventListener('pointercancel',bassEnd);
+  const n=(q?FIG.r[q]:kRow()).length;edOpen(q,clamp(Math.floor((x-FX0)/((r.width-FX0-4)/n)),0,n-1))});
+/* ---- the editor: one row, opened up as pads ----
+   A line is a beat, four steps, numbered down the side; a page is a bar. A touch on a pad puts a hit there, or takes away the one that is there. A slide up or down on a pad sets how strong
+   (nothing, a ghost, a hit, an accent; the kick has no ghost) or, in the bass, how high. Every touch or slide is one entry for Back.
+   The small letters in a pad are the other rows that fall on that step, for the rows whose cycle goes into this one a whole number of times, so that the letters stay true every time round */
+let edQ=3,edPage=0,edDrag=null;const edLast=[2,2,2,2,2,3,2],ecv=$('edc'),EDX0=24,EDGAP=6,EDL=['K','Sk','W','Sn','Sh','St','Fz','B'];
+const edRow=()=>edQ?FIG.r[edQ]:kRow(),edPart=()=>edQ?FIG.p[edQ]:kPart();
+function edOpen(q,i){edQ=q;edPage=Math.floor(i/16);edDrag=null;setWin('edit');paintCtl();paintOut()}
+/* the first change a touch makes keeps the figure for Back; in the kick's row with Floor on, the four first become the figure's own row */
+function edSet(d,v){if(!d.did){d.did=true;figKeep();figEdited=true;if(!edQ&&kFour){FIG.r[0]=K4.slice();FIG.p[0]=K4P.slice();kFour=0;paintCtl()}}
+  const row=FIG.r[edQ];if(d.i>=row.length||row[d.i]===v)return false;row[d.i]=v;rngKey='';return true}
+/* which step a touch is on: the gaps between pads belong to the nearest pad */
+const edAt=ev=>{const r=ecv.getBoundingClientRect(),pw=(r.width-EDX0-3*EDGAP)/4,ph=(r.height-3*EDGAP)/4,x=ev.clientX-r.left-EDX0,y=ev.clientY-r.top;if(x<-EDGAP/2)return-1;
+  const c=clamp(Math.floor((x+EDGAP/2)/(pw+EDGAP)),0,3),l=clamp(Math.floor((y+EDGAP/2)/(ph+EDGAP)),0,3),i=edPage*16+l*4+c;return i<edRow().length?i:-1};
+ecv.addEventListener('pointerdown',ev=>{ev.preventDefault();const i=edAt(ev);if(i<0)return;edDrag={i,y:ev.clientY,v0:edRow()[i],moved:false,did:false,id:ev.pointerId};try{ecv.setPointerCapture(ev.pointerId)}catch(e){}});
+ecv.addEventListener('pointermove',ev=>{const d=edDrag;if(!d||d.id!==ev.pointerId)return;const dy=d.y-ev.clientY;if(!d.moved&&Math.abs(dy)<12)return;d.moved=true;
+  let v;if(edQ===7)v=clamp(d.v0+Math.round(dy/14),0,bassNotes().length);else{const L=edQ?[0,1,2,3]:[0,2,3];v=L[clamp(Math.max(0,L.indexOf(d.v0))+Math.round(dy/18),0,L.length-1)]}
+  if(edSet(d,v)&&edQ===7&&v&&rngPost)rngPost({tap:5,x:v-1})});
+const edEnd=ev=>{const d=edDrag;if(!d||d.id!==ev.pointerId)return;edDrag=null;
+  if(!d.moved){if(ev.type==='pointerup'){const v=d.v0?0:edQ===7?clamp(bassLast,1,bassNotes().length):edLast[edQ];
+    /* a hit that is put down is heard there and then, unless the figure is playing, when it is heard as it comes round; a bass note is always heard */
+    if(edSet(d,v)&&v&&rngPost&&edQ!==6&&(edQ===7||!playing))rngPost({tap:edQ<5?edQ:edQ===5?6:5,x:v-1})}}
+  else{const v=FIG.r[edQ][d.i];if(v){if(edQ===7)bassLast=v;else edLast[edQ]=v}}
+  rngKey='';paintOut();touch()};
+ecv.addEventListener('pointerup',edEnd);ecv.addEventListener('pointercancel',edEnd);
+$('ed-clear').addEventListener('click',()=>{figKeep();figEdited=true;if(!edQ&&kFour){FIG.r[0]=new Array(16).fill(0);FIG.p[0]=K4P.slice();kFour=0;paintCtl()}else FIG.r[edQ].fill(0);rngKey='';paintOut();touch()});
+$('ed-back').addEventListener('click',figBack);
+function edDraw(run){if(winOpen!=='edit')return;const cv=ecv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getContext('2d'),W=r.width,H=r.height,pw=(W-EDX0-3*EDGAP)/4,ph=(H-3*EDGAP)/4,row=edRow(),n=row.length,pages=Math.ceil(n/16);if(edPage>=pages)edPage=pages-1;
+  c.setTransform(dp,0,0,dp,0,0);c.globalAlpha=1;c.fillStyle=C.paper||'#fff';c.fillRect(0,0,W,H);
+  const live=!!run&&playing&&ctx,st=live?Math.floor(beatPos(ctx.currentTime)*hpNow()*4):-1,cur=live?((st%n)+n)%n:-1,bn=bassNotes(),NB=bn.length;
+  const part=edPart(),grp=[];part.forEach((g,k)=>{for(let j=0;j<g;j++)grp.push(k)});const straight=n%4===0&&part.every(x=>x===2);
+  const others=[];for(const q of(edQ<5?[0,1,2,3,4]:[0,5,6,7])){if(q===edQ)continue;const o=q?FIG.r[q]:kRow();if(n%o.length===0)others.push([q,o])}
+  c.textBaseline='middle';c.textAlign='left';
+  for(let l=0;l<4;l++){const y=l*(ph+EDGAP),i0=edPage*16+l*4;if(i0>=n)break;
+    c.fillStyle=C.dim;c.font='13px '+C.mono;c.fillText(String(l+1),5,y+ph/2);
+    for(let k=0;k<4;k++){const i=i0+k;if(i>=n)break;const x=EDX0+k*(pw+EDGAP),v=row[i],on=i===cur,fr=!v?0:edQ===7?.34+.66*(Math.min(v,NB)-1)/Math.max(1,NB-1):[0,.34,.67,1][v],hh=fr*(ph-2);
+      if(!straight&&grp[i]%2){c.globalAlpha=.07;c.fillStyle=C.ink;c.fillRect(x,y,pw,ph);c.globalAlpha=1}
+      if(v){c.fillStyle=on?C.free:C.ink;c.fillRect(x+1,y+ph-1-hh,pw-2,hh)}
+      c.lineWidth=on?3:1;c.strokeStyle=on?C.free:C.ink;c.strokeRect(x+(on?1.5:.5),y+(on?1.5:.5),pw-(on?3:1),ph-(on?3:1));
+      let m='';for(const[q,o]of others)if(o[i%o.length])m+=(m?' ':'')+EDL[q];
+      if(m){c.font='9px '+C.mono;c.fillStyle=fr>.75?(C.paper||'#fff'):C.dim;c.fillText(m,x+5,y+9)}
+      if(v){c.font='11px '+C.mono;c.fillStyle=C.paper||'#fff';c.fillText(edQ===7?Math.round(bn[Math.min(v,NB)-1])+' Hz':['','ghost','hit','accent'][v],x+5,y+ph-9)}}}}
 $('fig-new').addEventListener('click',()=>{if(figView)figNewB();else figNew()});$('fig-back').addEventListener('click',figBack);
 /* ---------- a kit cut from a loop ----------
    The loop is searched for its hits: the places where its loudness jumps. Each hit is the stretch from one jump to the next, 0.45 s at most, and is measured over its first eighth of a second:
@@ -1423,7 +1468,7 @@ function draw(){
     g.fillStyle=C.paper;g.beginPath();g.arc(x+fx*30,y+fy*30,6,0,6.2832);g.fill();g.stroke();g.lineWidth=1}
   const fb=fbeat(),k=Math.floor(bp);
   setT($('beatline'),(fb*60).toFixed(1)+' a minute');
-  drawStrip(run);rngDraw();figDraw(run);kitPic(run);requestAnimationFrame(draw);
+  drawStrip(run);rngDraw();figDraw(run);kitPic(run);edDraw(run);requestAnimationFrame(draw);
 }
 /* the loop's sound from start to end, with a line where each break is reading it. Breaks at other speeds run ahead of the locked one or fall behind, and jump back to it when they snap */
 const scv=$('strip'),calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1503,7 +1548,9 @@ function paintPads(){
   setT($('ltone-o'),lTone>.995?'open':Math.round(500*Math.pow(36,lTone))+' Hz');setT($('lgrit-o'),lGrit<.005?'clean':Math.round(lGrit*100)+'%');setT($('lwow-o'),lWow<.005?'steady':Math.round(lWow*100)+'%');{const k=gravK();setT($('lgrav-o'),lGrav<.005?'off':'half in '+(k<10?k.toFixed(1):Math.round(k)));const m=SNIPS[lSnip];setT($('lsnip-o'),!m?'varies':m===1?'whole':'1/'+m);setT($('lfade-o'),Math.round(lFade*100)+'%');setT($('lduck-o'),lDuck<.005?'none':lDuck>.995?'cut':'−'+(-20*Math.log10(1-lDuck)).toFixed(0)+' dB');setT($('lhold-o'),HOLDN[lHold]);
     {const pc=x=>Math.round(x*100)+'%',bars=figSpan()/16;setT($('d-lvl-o'),pc(dLvl));setT($('e-lvl-o'),eLvl<.005?'off':pc(eLvl));setT($('m-listen-o'),mListen<.005?'a sequencer':pc(mListen));setT($('m-swing-o'),Math.round(r3Swing*100)+'%');setT($('m-grit-o'),mGrit<.005?'none':pc(mGrit));setT($('m-stray-o'),mStray<.03?'by the book':Math.abs(mStray-.5)<.03?'the usual odds':mStray>.97?'anywhere':pc(mStray));setT($('m-soct-o'),SREG[sOct]);setT($('kit-spd-o'),(.5+kitSpd).toFixed(2)+'×');setT($('kit-len-o'),Math.round(kitLen*100)+'%');setT($('kit-msg'),lOwn?lName:'the stand-in break');$('kit-back').disabled=!KITH.length;
       setT($('kit-t'),KIT?KIT.sl.length+(KIT.even?' even cuts':' hits found'):'no hits found');setT($('m-slen-o'),sLenS().toFixed(2)+' s');
-      setT($('fig-t'),'round in\n'+(bars===1?'1 bar':(Number.isInteger(bars)?bars:bars.toFixed(1))+' bars'));$('fig-back').disabled=!FIGH.length;$('kitkkrow').hidden=!kitOn;{const c3=$('kitsnc').children[2];if(c3)c3.hidden=!kitOn}}
+      setT($('fig-t'),'round in\n'+(bars===1?'1 bar':(Number.isInteger(bars)?bars:bars.toFixed(1))+' bars'));$('fig-back').disabled=!FIGH.length;$('ed-back').disabled=!FIGH.length;
+      {const pg=Math.ceil(edRow().length/16);if(edPage>=pg)edPage=pg-1;$('edrowdc').hidden=edQ>4;$('edrowbc').hidden=edQ<5;$('edpagec').hidden=pg<2;[...$('edpagec').children].forEach((b,i)=>{b.hidden=i>=pg;b.setAttribute('aria-pressed',i===edPage)});const s3=$('edrowdc').children[3];if(s3)s3.textContent=snKind===1?'Snap':'Snare';
+        setT($('ed-h'),(edQ===3&&snKind===1?'Snap':FROWS[edQ])+(edQ===0&&kFour?', every beat':', '+edRow().length+' steps'))}$('kitkkrow').hidden=!kitOn;{const c3=$('kitsnc').children[2];if(c3)c3.hidden=!kitOn}}
     /* one at a time there is nothing to duck or stagger; all at once nothing holds the drummer */
     $('lholdm').hidden=!lOne;$('lstagrow').hidden=!!lOne;for(const e of[$('lduck'),$('lduck-o'),document.querySelector('label[for=lduck]')])if(e)e.hidden=!!lOne;$('leveryrow').style.opacity=lGrav<.005?.5:1}
   $('standin').hidden=!lOwn;putHint()}
@@ -1516,7 +1563,7 @@ function paintEngine(){const pg='on the page thread, because the audio thread wi
 (async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
   await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
 /* each aspect's controls live in a window; a button in the bottom bar opens and closes it, one at a time */
-const WINS=['levels','beat','tones','fuzz','origin','space','pads','rings','kit','takes'];let winOpen='',hints=false;
+const WINS=['levels','beat','tones','fuzz','origin','space','pads','rings','kit','edit','takes'];let winOpen='',hints=false;
 function paintWins(){for(const id of WINS){const on=winOpen===id;$('w-'+id).hidden=!on;$('b-'+id).setAttribute('aria-pressed',on)}$('wins').classList.toggle('hints',hints);for(const q of document.querySelectorAll('.win-q'))q.setAttribute('aria-pressed',hints);document.documentElement.style.setProperty('--barh',$('bar').offsetHeight+'px')}
 function setWin(id){winOpen=id;paintWins();if(id)$('w-'+id).scrollTop=0;touch()}
 function paintCtl(){fuzzCtl();rngCtl();
@@ -1674,7 +1721,7 @@ function boot(data){
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',AMPS,x=>x,()=>fz?gFeed+1:0,i=>{if(i)gFeed=i-1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=0}),
     chips('ltryc',LTRY,x=>x[0],loopTryNow,loopTry),chips('lonec',['One at a time','All at once'],x=>x,()=>lOne?0:1,i=>{lOne=i?0:1;texSend()}),chips('leveryc',['Every snap','2nd','4th','8th'],x=>x,()=>lEvery,i=>{lEvery=i;texSend()}),
-    chips('kitsrcc',['Ring','Loop'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;snKind=i?2:snKind===2?0:snKind}paintOut()}),chips('kitkkc',['Tuned','Loop\'s','Both'],x=>x,()=>kitKick,i=>{kitKick=i}),chips('kitsnc',['Snare','Snap','Loop\'s'],x=>x,()=>snKind,i=>{snKind=i}),chips('kitdrawc',['Keeps its hit','Draws again'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
+    chips('edrowdc',['Kick','Skin','Wood','Snare','Shaker'],x=>x,()=>edQ,i=>{edQ=i;edPage=0;paintOut()}),chips('edrowbc',['Stab','Fuzz','Bass'],x=>x,()=>edQ-5,i=>{edQ=5+i;edPage=0;paintOut()}),chips('edpagec',['Bar 1','Bar 2','Bar 3','Bar 4'],x=>x,()=>edPage,i=>{edPage=i}),chips('kitsrcc',['Ring','Loop'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;snKind=i?2:snKind===2?0:snKind}paintOut()}),chips('kitkkc',['Tuned','Loop\'s','Both'],x=>x,()=>kitKick,i=>{kitKick=i}),chips('kitsnc',['Snare','Snap','Loop\'s'],x=>x,()=>snKind,i=>{snKind=i}),chips('kitdrawc',['Keeps its hit','Draws again'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
     chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Drums','Band'],x=>x,()=>figView,i=>{figView=i}),chips('m-boctc',['Octave down','As it is','Octave up'],x=>x,()=>bOct,i=>{bOct=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Backbeat','Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),chips('kfourc',['The figure','Four on the floor'],x=>x,()=>kFour,i=>{kFour=i;if(i){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),chips('figfourc',['Floor'],x=>x,()=>kFour?0:-1,()=>{kFour=kFour?0:1;if(kFour){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),
     chips('lstagc',['Together','Staggered'],x=>x,()=>lStag,i=>{lStag=i;texSend()}),
     chips('r3selc',R3NAME.concat(['All']),x=>x,()=>r3All?3:r3Sel,i=>{if(i===3)r3All=true;else{r3All=false;r3Sel=i}}),chips('r3kickc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),
