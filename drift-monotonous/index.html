@@ -189,7 +189,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 27 Dec, 20:30.</p>
+<p class="dim" id="build">This copy was built 27 Dec, 22:00.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -227,11 +227,13 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 <p class="sub">Stab and echo</p>
 <div class="brow" id="m-sevrow" hidden><span id="m-sev-l">Stab on</span><div class="chips" id="m-sevc" role="group" aria-labelledby="m-sev-l"></div></div>
 <div class="mix" role="group" aria-label="The stab">
-  <label for="m-soct">Register</label><input id="m-soct" type="range" min="0" max="3" step="1"><output id="m-soct-o" for="m-soct"></output>
+  <label for="m-soct">Octave</label><input id="m-soct" type="range" min="0" max="3" step="1"><output id="m-soct-o" for="m-soct"></output>
   <label for="m-slen">Length</label><input id="m-slen" type="range" min="0" max="1000" step="1"><output id="m-slen-o" for="m-slen"></output>
+  <label for="s-shim">Shimmer</label><input id="s-shim" type="range" min="0" max="1000" step="1"><output id="s-shim-o" for="s-shim"></output>
+  <label for="s-soft">Soft</label><input id="s-soft" type="range" min="0" max="1000" step="1"><output id="s-soft-o" for="s-soft"></output>
 </div>
 <div class="brow"><span id="m-et-l">Echo, steps later</span><div class="chips" id="m-etc" role="group" aria-labelledby="m-et-l"></div></div>
-<p class="dim hint">The stab is your tones struck as one bell-like chord, on the steps of its row in the figure. The echo repeats the stab and the guitars a set number of steps later, each repeat duller and quieter; its level is in the Levels window.</p>
+<p class="dim hint">The stab is your tones struck as one bell-like chord, on the steps of its row in the figure. Octave is which octave the chord sits in: as the tones, or with its lowest note from 110, 220 or 440 Hz. Length runs to 8 s. Shimmer gives every partial a twin a little higher, so the two beat slowly. Soft is a slower strike with less of the bell's clang. The echo repeats the stab and the guitars a set number of steps later, each repeat duller and quieter; its level is in the Levels window.</p>
 </section>
 <section class="win" id="w-form" hidden aria-label="Form">
 <div class="win-h"><span>Form</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="form">Close</button></div>
@@ -420,8 +422,6 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <label for="r3-lvl">Level</label><input id="r3-lvl" type="range" min="0" max="1000" step="1"><output id="r3-lvl-o" for="r3-lvl"></output>
   <label for="r3-oct">Octave</label><input id="r3-oct" type="range" min="0" max="1000" step="1"><output id="r3-oct-o" for="r3-oct"></output>
   <label for="r3-len">Length</label><input id="r3-len" type="range" min="0" max="1000" step="1"><output id="r3-len-o" for="r3-len"></output>
-  <label for="s-shim">Shimmer</label><input id="s-shim" type="range" min="0" max="1000" step="1"><output id="s-shim-o" for="s-shim"></output>
-  <label for="s-soft">Soft</label><input id="s-soft" type="range" min="0" max="1000" step="1"><output id="s-soft-o" for="s-soft"></output>
   <label for="r3-hits">Hits</label><input id="r3-hits" type="range" min="0" max="1000" step="1"><output id="r3-hits-o" for="r3-hits"></output>
   <label for="r3-steps">Steps</label><input id="r3-steps" type="range" min="0" max="1000" step="1"><output id="r3-steps-o" for="r3-steps"></output>
   <label for="r3-turn">Turn</label><input id="r3-turn" type="range" min="0" max="1000" step="1"><output id="r3-turn-o" for="r3-turn"></output>

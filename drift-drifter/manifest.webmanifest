@@ -1,0 +1,25 @@
+{
+  "name": "Drift drifter",
+  "short_name": "Drifter",
+  "description": "Drone tones, one drum figure whose rows go round at their own lengths, a bass line, scenes, and an amplifier to put the tones through. Nothing else.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
