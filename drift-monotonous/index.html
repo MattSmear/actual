@@ -187,7 +187,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 27 Dec, 15:54.</p>
+<p class="dim" id="build">This copy was built 27 Dec, 16:02.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -320,7 +320,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 </div>
 <p class="dim hint">Amp is what goes into the amplifier. Strings adds the guitars and leaves the tones as they are. Tones sends the tones through in place of the strings, and bends them with the arm. Both does both.</p>
 <p class="dim hint">Pick is how the strings are picked. Strum and Arp pick on the Fuzz row of the figure under the square: Strum picks every string at each step of the row, down strokes on the even steps and up strokes on the odd ones, harder on an accent and softer on a ghost; Arp picks one string at each step, up through the strings and back, the second guitar starting from the top. Swells leaves the row aside and picks each string once a swell of its own tone.</p>
-<p class="dim hint">Try sets everything here to one of three places to start. Twang: a clean amplifier, a bright string picked near the bridge, tremolo, a slap and the sampler. Wall: strummed, all of it through the backwards reverb, the amplifier hard on. Haze: each string picked with its swell, the amplifier close to clean. Tones in: no strings; the tones go through the reverb and the amplifier.</p>
+<p class="dim hint">Ring is how long the strings ring after each pick before the hand stops them: at the top they ring on, as they always did; lower down they are cut short, down to a clipped chop at the bottom, which is what a skank wants. Try sets everything here to one of three places to start, and sets Ring back to the top. Twang: a clean amplifier, a bright string picked near the bridge, tremolo, a slap and the sampler. Wall: strummed, all of it through the backwards reverb, the amplifier hard on. Haze: each string picked with its swell, the amplifier close to clean. Tones in: no strings; the tones go through the reverb and the amplifier.</p>
 <div class="mix" id="gmixB" role="group" aria-label="The picking ring" hidden>
   <label for="g-hits">Hits</label><input id="g-hits" type="range" min="0" max="1000" step="1"><output id="g-hits-o" for="g-hits"></output>
   <label for="g-steps">Steps</label><input id="g-steps" type="range" min="0" max="1000" step="1"><output id="g-steps-o" for="g-steps"></output>
@@ -334,6 +334,7 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
   <label for="g-tone">Tone</label><input id="g-tone" type="range" min="0" max="1000" step="1"><output id="g-tone-o" for="g-tone"></output>
 </div>
 <div class="mix" id="gmixC" role="group" aria-label="Twang, tremolo, slap and sampler">
+  <label for="g-ring">Ring</label><input id="g-ring" type="range" min="0" max="1000" step="1"><output id="g-ring-o" for="g-ring"></output>
   <label for="g-tw">Twang</label><input id="g-tw" type="range" min="0" max="1000" step="1"><output id="g-tw-o" for="g-tw"></output>
   <label for="g-trem">Tremolo</label><input id="g-trem" type="range" min="0" max="1000" step="1"><output id="g-trem-o" for="g-trem"></output>
   <label for="g-slap">Slap</label><input id="g-slap" type="range" min="0" max="1000" step="1"><output id="g-slap-o" for="g-slap"></output>
@@ -579,10 +580,10 @@ class Pads{
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Strings{
   constructor(sr){this.sr=sr;this.on=false;this.spec=null;this.alt=false;this.cents=0;this.gper=2;this.tref=0;this.fb=1.72;this.clocked=false;this.pend=null;this.fresh=false;
-    this.ring=null;this.tw=0;this.seed=[0x9e3779b9,0x51ed270b];this.gs=[[],[]];this.tmp=new Float32Array(8192);this.gl=[1,1]}
+    this.ring=null;this.tw=0;this.rg=1;this.holdS=Infinity;this.seed=[0x9e3779b9,0x51ed270b];this.gs=[[],[]];this.tmp=new Float32Array(8192);this.gl=[1,1]}
   rnd(g){let x=this.seed[g];x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed[g]=x;return x/2147483648-1}
   set(o){if(o.clock)this.pend=o.clock;
-    if(o.p){if(o.p.on!=null){if(o.p.on&&!this.on)this.fresh=true;this.on=o.p.on}if(o.p.cents!=null)this.cents=o.p.cents;if(o.p.gper!=null)this.gper=o.p.gper;if(o.p.tw!=null&&o.p.tw!==this.tw){this.tw=Math.max(0,Math.min(1,+o.p.tw||0));this.fresh=true}}
+    if(o.p){if(o.p.on!=null){if(o.p.on&&!this.on)this.fresh=true;this.on=o.p.on}if(o.p.cents!=null)this.cents=o.p.cents;if(o.p.gper!=null)this.gper=o.p.gper;if(o.p.rg!=null){this.rg=Math.max(0,Math.min(1,+o.p.rg));this.holdS=this.rg>=.995?Infinity:this.sr*.03*Math.pow(100,this.rg)}if(o.p.tw!=null&&o.p.tw!==this.tw){this.tw=Math.max(0,Math.min(1,+o.p.tw||0));this.fresh=true}}
     if(o.str){this.spec=o.str;this.alt=!!o.alt;this.ring=o.ring||null;this.fresh=true}}
   /* the kick count at which string s of guitar g is next picked: every P kicks, a down stroke at off and, where strokes alternate, an up stroke at up */
   kAt(s,g){const r=this.ring;if(r){const st=this.stepOf(s.j);return st/4+(st&1?s.up:s.off)+g*.007*this.fb}return s.j*s.P+(this.alt&&(s.j&1)?s.up:s.off)+g*.007*this.fb}
@@ -601,7 +602,7 @@ class Strings{
     /* the pick is a quarter of the way along the string, toward the neck, which takes out every fourth harmonic and leaves the low ones full */
     let e=0;for(let k=N-1;k>=0;k--){t[k]=(t[k]-m)-(t[(k-pos+N)%N]-m);e+=t[k]*t[k]}
     const sc=.4*vel/Math.sqrt(e/N+1e-12),w=s.w;for(let k=0;k<N;k++){const i=(w-N+k)&M;b[i]=b[i]*.3+t[k]*sc}
-    s.z=b[(w-N-1)&M];s.pk=1}
+    s.z=b[(w-N-1)&M];s.pk=1;s.age=0}
   render(L,R,n,t0){
     const sr=this.sr;
     if(this.pend&&t0>=this.pend.at-1e-4){this.tref=this.pend.tref;this.fb=this.pend.fb;this.pend=null;this.clocked=true;this.fresh=true}
@@ -610,8 +611,8 @@ class Strings{
     const K0=(t0-this.tref)*this.fb,dK=this.fb/sr;
     if(this.fresh){this.fresh=false;
       for(let g=0;g<2;g++){const a=this.gs[g];a.length=Math.min(a.length,this.spec.length);
-        this.spec.forEach((q,i)=>{let s=a[i];if(!s)s=a[i]={b:new Float32Array(8192),w:0,z:0,fc:q[0],pk:0,j:0};
-          s.f=Math.max(12,q[0]);s.vol=q[1];s.P=Math.max(.01,q[2]);s.off=q[3];s.up=q[4];s.rank=q[5]|0;s.rho=Math.pow(10,-3/(s.f*(6-1.5*this.tw)));
+        this.spec.forEach((q,i)=>{let s=a[i];if(!s)s=a[i]={b:new Float32Array(8192),w:0,z:0,fc:q[0],pk:0,j:0,age:1e9};
+          s.f=Math.max(12,q[0]);s.vol=q[1];s.P=Math.max(.01,q[2]);s.off=q[3];s.up=q[4];s.rank=q[5]|0;s.rho=Math.pow(10,-3/(s.f*(6-1.5*this.tw)));s.rhoD=Math.pow(10,-3/(s.f*.045));
           this.sync(s,g,K0)})}}
     for(let g=0;g<2;g++){const out=g?R:L,r0=this.arm(g,K0),dr=(this.arm(g,K0+n*dK)-r0)/n;this.gl[g]=r0;
       for(const s of this.gs[g]){let i=0;
@@ -619,11 +620,11 @@ class Strings{
           if(this.on&&!(this.ring&&!this.ring.hs.length)){const m=Math.ceil((this.kAt(s,g)-K0)/dK);
             if(m<i-4096){this.sync(s,g,K0+i*dK);continue}   /* far behind the clock: skip to now sooner than pick the lot */
             if(m<=i){if(this.mine(s,g))this.pick(s,g);s.j++;continue}if(m<n)end=m}
-          if(s.pk>1e-5){const b=s.b,M=b.length-1,sh=.3+.08*this.tw,rho=s.rho,vol=s.vol*.4,ft=s.f;let w=s.w,z=s.z,fc=s.fc,pk=s.pk;
+          if(s.pk>1e-5){const b=s.b,M=b.length-1,sh=.3+.08*this.tw,rho=s.rho,rhoD=s.rhoD,hold=this.holdS,vol=s.vol*.4,ft=s.f;let w=s.w,z=s.z,fc=s.fc,pk=s.pk,age=s.age;
             for(;i<end;i++){fc+=(ft-fc)*.0015;
-              const x=w-sr/(fc*(r0+dr*i))+sh,xi=Math.floor(x),v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*(x-xi),y=rho*(v+(z-v)*sh);
+              const x=w-sr/(fc*(r0+dr*i))+sh,xi=Math.floor(x),v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*(x-xi),y=(age<hold?rho:rhoD)*(v+(z-v)*sh);age++;
               z=v;b[w&M]=y;w++;out[i]+=y*vol;const ay=y<0?-y:y;pk=ay>pk?ay:pk*.99995}
-            s.w=w&M;s.z=z;s.fc=fc;s.pk=pk;if(pk<=1e-5){b.fill(0);s.z=0}}
+            s.w=w&M;s.z=z;s.fc=fc;s.pk=pk;s.age=age;if(pk<=1e-5){b.fill(0);s.z=0}}
           else{s.fc=s.f;s.w=(s.w+end-i)&8191;i=end}}}}
   }
 }
@@ -808,6 +809,7 @@ const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,
   ['Pentatonic Egyptian',[[1,1],[9,8],[4,3],[3,2],[9,5],[2,1],[9,4],[8,3],[3,1]]],['Pentatonic Dorian',[[1,1],[9,8],[6,5],[3,2],[5,3],[2,1],[9,4],[12,5],[3,1]]],['Blues minor',[[1,1],[6,5],[4,3],[7,5],[3,2],[9,5],[2,1],[12,5],[8,3],[14,5],[3,1]]]];
 let noteSet=0,equal=false,RAT=SETS[0][1],NC=RAT.length,notePrev=-1,nFlip=0,flipSeg=null,flipLeft=null;
 /* the guitars */
+let gRing=1;const ringSecs=()=>gRing>=.995?Infinity:.03*Math.pow(100,gRing);
 let gTw=0,gTrem=0,gSlap=0,gSp=0,gTrG=null,gTrL=null,gTrD=null,gPre=null,gSlD=null,gSlG=null,spNode=null,spPost=null,spAmt=-1;
 let fz=true,gFeed=0,gMode=1,gK=7,gN=16,gRot=0,gSet=0,gGain=.3,gBlur=.6,gGlide=.25,gTone=.75,gLvl=.5,fzDry=null,gBus=null,gIn=null,gTon=null,amps=null,glLfo=null,glG=null,strNode=null,strPost=null,strKey='',irKey='';
 const FEEDS=['Strings','Tones','Both'],AMPS=['Off','Strings','Tones','Both'],PICKS=[['Strum',1],['Arp',2],['Swells',0]],GSTEPS=[3,4,5,6,7,8,9,10,12,14,16,20,24,32],FLIPS=[0,1,2,4,8,16,32,64],
@@ -1030,11 +1032,11 @@ function strTick(run){flipTick(run);if(!strPost)return;const on=run&&fz&&gFeed!=
     const row=FIG.r[6],gN=row.length,hs=[],vs=[];row.forEach((v,i)=>{if(v){hs.push(i);vs.push([0,.5,.85,1][v])}});let mn=gN;hs.forEach((x,j)=>{if(hs.length>1)mn=Math.min(mn,((hs[(j+1)%hs.length]-x)+gN)%gN||gN)});
     gap=clamp(mn*.25/fbk*.05,.004,.013)*fbk;ring={n:gN,hs,vs,arp:mode===2,ns:n}}
   const str=ds.map((d,i)=>{const v=Math.pow(d.vol/.75,2),r=mode?0:amRate(d);if(mode===2)return[fOf(d),v,4,0,0,pos[i]];if(mode||!r)return[fOf(d),v,4,pos[i]*gap,(n-1-pos[i])*gap,pos[i]];const P=hp/r,o=((hp*(K0-amFlip(d)/r))%P+P)%P;return[fOf(d),v,P,o,o,pos[i]]});
-  const key=on+'|'+gTw.toFixed(3)+'|'+gCents().toFixed(1)+'|'+JSON.stringify(ring)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2,tw:gTw},str,ring,alt:false})}
-function paintFuzz(){const off=fz?'':' out';{const pc=x=>x<.005?'none':Math.round(x*100)+'%';setT($('g-tw-o'),pc(gTw));setT($('g-trem-o'),pc(gTrem));setT($('g-slap-o'),pc(gSlap));setT($('g-sp-o'),gSp<.005?'off':gSp<.25?Math.round(gSp*400)+'% in':(26.04*Math.pow(2,-1.12*(gSp-.25)/.75)).toFixed(1)+' kHz')}setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off);
+  const key=on+'|'+gTw.toFixed(3)+'|'+gRing.toFixed(3)+'|'+gCents().toFixed(1)+'|'+JSON.stringify(ring)+'|'+str.map(q=>q.map(x=>x.toFixed(4)).join(',')).join(';');if(key===strKey)return;strKey=key;strPost({p:{on,cents:gCents(),gper:2,tw:gTw,rg:gRing},str,ring,alt:false})}
+function paintFuzz(){const off=fz?'':' out';{const pc=x=>x<.005?'none':Math.round(x*100)+'%';setT($('g-tw-o'),pc(gTw));{const t=ringSecs();setT($('g-ring-o'),t===Infinity?'rings on':t<1?Math.round(t*1000)+' ms':t.toFixed(1)+' s')}setT($('g-trem-o'),pc(gTrem));setT($('g-slap-o'),pc(gSlap));setT($('g-sp-o'),gSp<.005?'off':gSp<.25?Math.round(gSp*400)+'% in':(26.04*Math.pow(2,-1.12*(gSp-.25)/.75)).toFixed(1)+' kHz')}setT($('g-gain-o'),Math.round(gGain*100)+'%'+off);setT($('g-blur-o'),Math.round(gBlur*100)+'%');setT($('g-glide-o'),gGlide<.005?'none':Math.round(gCents())+' cents');setT($('g-tone-o'),Math.round(gHz())+' Hz');setT($('g-lvl-o'),Math.round(gLvl*100)+'%'+off);
   setT($('g-hits-o'),gK+' of '+gN);setT($('g-steps-o'),gN+(gN%16?'':', '+gN/16+(gN===16?' bar':' bars')));setT($('g-turn-o'),String(gRot));
   flipLabel()}
-function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl],['g-tw',gTw],['g-trem',gTrem],['g-slap',gSlap],['g-sp',gSp]])$(id).value=Math.round(v*1000);
+function fuzzCtl(){for(const[id,v]of[['g-gain',gGain],['g-blur',gBlur],['g-glide',gGlide],['g-tone',gTone],['g-lvl',gLvl],['g-ring',gRing],['g-tw',gTw],['g-trem',gTrem],['g-slap',gSlap],['g-sp',gSp]])$(id).value=Math.round(v*1000);
   $('g-hits').value=Math.round(1000*gK/gN);$('g-steps').value=Math.round(1000*Math.max(0,GSTEPS.indexOf(gN))/(GSTEPS.length-1));$('g-turn').value=Math.round(1000*gRot/Math.max(1,gN-1));
   $('gmixA').hidden=gSet===1;$('gmixB').hidden=gSet!==1;$('g-setA').setAttribute('aria-pressed',gSet!==1);$('g-setB').setAttribute('aria-pressed',gSet===1)}
 /* ---------- the three rings: kick, bass and stab, each a Euclidean rhythm on its own ring of steps ---------- */
@@ -1291,7 +1293,7 @@ function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
    While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
 const plPath=a=>a.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),plPathIn=a=>a.slice(0,800).map(p=>({t:+p.t||0,x:clamp(+p.x||0,0,1),y:clamp(+p.y||0,0,1)}));
-const plTake=()=>({dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg})),depth,wander,resetN,wave,fm,fmr,wob,wobr,equal,notePrev,nFlip,space,hx:+hx.toFixed(4),hy:+hy.toFixed(4),ha:+ha.toFixed(4),face,headMode,headN,ancX:+ancX.toFixed(4),ancY:+ancY.toFixed(4),path:plPath(path),orgPath:plPath(orgPath),ox,oy,orgMode,orgN,oR:+oR.toFixed(4),oAx:+oAx.toFixed(4),oAy:+oAy.toFixed(4),fig:JSON.parse(JSON.stringify(FIG)),kFour,kKind,kOn,kLvl,bLvl,sLvl,dLvl,snLvl,sOct,sLen,r3Swing,mGrit,mListen,eLvl,eTime,bOct,kitKick,snKind,fz,gFeed,gMode,gGain,gBlur,gGlide,gTone,gLvl,gPan,gTw,gTrem,gSlap,gSp,tonesLvl,noteSet,R3:R3.map(q=>q.slice()),gK,gN,gRot,lOne,lHold,lEvery,pOn:false,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
+const plTake=()=>({dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg})),gRing,depth,wander,resetN,wave,fm,fmr,wob,wobr,equal,notePrev,nFlip,space,hx:+hx.toFixed(4),hy:+hy.toFixed(4),ha:+ha.toFixed(4),face,headMode,headN,ancX:+ancX.toFixed(4),ancY:+ancY.toFixed(4),path:plPath(path),orgPath:plPath(orgPath),ox,oy,orgMode,orgN,oR:+oR.toFixed(4),oAx:+oAx.toFixed(4),oAy:+oAy.toFixed(4),fig:JSON.parse(JSON.stringify(FIG)),kFour,kKind,kOn,kLvl,bLvl,sLvl,dLvl,snLvl,sOct,sLen,r3Swing,mGrit,mListen,eLvl,eTime,bOct,kitKick,snKind,fz,gFeed,gMode,gGain,gBlur,gGlide,gTone,gLvl,gPan,gTw,gTrem,gSlap,gSp,tonesLvl,noteSet,R3:R3.map(q=>q.slice()),gK,gN,gRot,lOne,lHold,lEvery,pOn:false,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   /* the notes: the set, Western tuning or not, the second set and how often the two change places */
   const full=Array.isArray(q.dots)&&Number.isInteger(q.noteSet)&&!!SETS[q.noteSet];
@@ -1306,7 +1308,7 @@ function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFin
   /* the head: whether it is there, where, which way it faces, how it travels, and its path */
   if(typeof q.hx==='number'&&typeof q.hy==='number'&&!rec){if(typeof q.space==='boolean')space=q.space;hx=clamp(q.hx,0,1);hy=clamp(q.hy,0,1);ha=n(q.ha,ha,-1e4,1e4);if(typeof q.face==='boolean')face=q.face;if(HEADS.some(h=>h[0]===q.headMode))headMode=q.headMode;if(HEADNS.includes(q.headN))headN=q.headN;if(Array.isArray(q.path))path=plPathIn(q.path);headSet();if(typeof q.ancX==='number'&&typeof q.ancY==='number'){ancX=clamp(q.ancX,0,1);ancY=clamp(q.ancY,0,1)}}
   if(figOk(q.fig))FIG=JSON.parse(JSON.stringify(q.fig));if(q.kFour===0||q.kFour===1)kFour=q.kFour;dLvl=n(q.dLvl,dLvl,0,1);snLvl=n(q.snLvl,snLvl,0,1);mGrit=n(q.mGrit,mGrit,0,1);mListen=n(q.mListen,mListen,0,1);eLvl=n(q.eLvl,eLvl,0,1);eTime=ix(q.eTime,ETIMES,eTime);bOct=ix(q.bOct,BOCT,bOct);
-  kitKick=ix(q.kitKick,[0,1,2],kitKick);if(q.snKind===0||q.snKind===1||(q.snKind===2&&kitOn))snKind=q.snKind;gTw=n(q.gTw,gTw,0,1);gTrem=n(q.gTrem,gTrem,0,1);gSlap=n(q.gSlap,gSlap,0,1);gSp=n(q.gSp,gSp,0,1);figEdited=false;
+  kitKick=ix(q.kitKick,[0,1,2],kitKick);if(q.snKind===0||q.snKind===1||(q.snKind===2&&kitOn))snKind=q.snKind;gRing=n(q.gRing,gRing,0,1);gTw=n(q.gTw,gTw,0,1);gTrem=n(q.gTrem,gTrem,0,1);gSlap=n(q.gSlap,gSlap,0,1);gSp=n(q.gSp,gSp,0,1);figEdited=false;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
   kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2,3],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
   fz=q.fz!==false;gFeed=ix(q.gFeed,FEEDS,gFeed);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
@@ -1686,8 +1688,8 @@ function paintList(){putHint();
 }
 $('tl').addEventListener('input',ev=>{const li=ev.target.closest('li'),d=li&&dots.find(x=>x.id===+li.dataset.id);if(!d)return;d.vol=ev.target.value/1000;d.mx=0;d.hl=performance.now();setT(li.children[2],Math.round(d.vol*100)+'%');touch()});
 const slide=(id,fn)=>$(id).addEventListener('input',ev=>{fn(ev.target.value/1000);paintOut();touch()});
-slide('g-tw',x=>{gTw=x;strKey=''});slide('g-trem',x=>{gTrem=x;ampSet()});slide('g-slap',x=>{gSlap=x;ampSet()});slide('g-sp',x=>{gSp=x});slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});slide('g-hits',x=>{gK=Math.round(x*gN)});slide('g-steps',x=>{gN=GSTEPS[Math.round(x*(GSTEPS.length-1))];gK=Math.min(gK,gN);gRot=Math.min(gRot,gN-1);fuzzCtl()});slide('g-turn',x=>{gRot=Math.round(x*(gN-1))});$('g-setA').addEventListener('click',()=>{gSet=0;fuzzCtl()});$('g-setB').addEventListener('click',()=>{gSet=0;fuzzCtl()});
-GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gTw=v.gTw||0;gTrem=v.gTrem||0;gSlap=v.gSlap||0;gSp=v.gSp||0;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
+slide('g-ring',x=>{gRing=x;strKey=''});slide('g-tw',x=>{gTw=x;strKey=''});slide('g-trem',x=>{gTrem=x;ampSet()});slide('g-slap',x=>{gSlap=x;ampSet()});slide('g-sp',x=>{gSp=x});slide('g-gain',x=>{gGain=x;ampSet()});slide('g-blur',x=>{gBlur=x;ampSet()});slide('g-glide',x=>{gGlide=x;ampSet()});slide('g-tone',x=>{gTone=x;ampSet()});slide('g-lvl',x=>{gLvl=x;ampSet()});slide('g-hits',x=>{gK=Math.round(x*gN)});slide('g-steps',x=>{gN=GSTEPS[Math.round(x*(GSTEPS.length-1))];gK=Math.min(gK,gN);gRot=Math.min(gRot,gN-1);fuzzCtl()});slide('g-turn',x=>{gRot=Math.round(x*(gN-1))});$('g-setA').addEventListener('click',()=>{gSet=0;fuzzCtl()});$('g-setB').addEventListener('click',()=>{gSet=0;fuzzCtl()});
+GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gRing=1;gTw=v.gTw||0;gTrem=v.gTrem||0;gSlap=v.gSlap||0;gSp=v.gSp||0;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
 slide('r3-lvl',x=>{if(r3Sel===0)kLvl=x;else if(r3Sel===1)bLvl=x;else sLvl=x;$('k-lvl').value=Math.round(kLvl*1000);$('b-lvl').value=Math.round(bLvl*1000);$('s-lvl').value=Math.round(sLvl*1000)});
 slide('b-lvl',x=>{bLvl=x;if(r3Sel===1)$('r3-lvl').value=Math.round(x*1000)});slide('s-lvl',x=>{sLvl=x;if(r3Sel===2)$('r3-lvl').value=Math.round(x*1000)});
 slide('r3-oct',x=>{sOct=Math.round(x*3)});slide('r3-len',x=>{sLen=x});slide('r3-swing',x=>{r3Swing=.5+.25*x});
@@ -1782,7 +1784,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftmonotonous.v1';
-const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,chMode,lineK,fUnit,FORMP,fillK,edNote,roamN:ROAMS[plRoam],roamLast,snLvl,kitKick,snKind,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,kFour,mStray,figView,bOct,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
+const snap=()=>({v:3,win:winOpen,hints,tonesLvl,r3v:2,chMode,lineK,fUnit,FORMP,fillK,edNote,roamN:ROAMS[plRoam],roamLast,gRing,snLvl,kitKick,snKind,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,kFour,mStray,figView,bOct,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1795,7 +1797,7 @@ function boot(data){
     if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false;gFeed=idx('gFeed',FEEDS,gFeed);notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
     else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);dLvl=num('dLvl',0,1,dLvl);mGrit=num('mGrit',0,1,mGrit);mListen=num('mListen',0,1,mListen);eLvl=num('eLvl',0,1,eLvl);sEvery=Math.round(num('sEvery',0,3,sEvery));eTime=Math.round(num('eTime',0,3,eTime));figKind='kFour' in s?Math.round(num('figKind',0,4,figKind)):0;kFour=s.kFour===1?1:0;mStray=num('mStray',0,1,mStray);figView=s.figView===1?1:0;bOct=Math.round(num('bOct',0,2,bOct));
-    gTw=num('gTw',0,1,gTw);gTrem=num('gTrem',0,1,gTrem);gSlap=num('gSlap',0,1,gSlap);gSp=num('gSp',0,1,gSp);snLvl=num('snLvl',0,1,snLvl);kitOn=s.kitOn===1?1:0;kitKick='kitKick' in s?Math.round(num('kitKick',0,2,0)):0;snKind='snKind' in s?Math.round(num('snKind',0,2,0)):(kitOn?2:0);
+    gTw=num('gTw',0,1,gTw);gTrem=num('gTrem',0,1,gTrem);gSlap=num('gSlap',0,1,gSlap);gSp=num('gSp',0,1,gSp);snLvl=num('snLvl',0,1,snLvl);gRing=num('gRing',0,1,gRing);kitOn=s.kitOn===1?1:0;kitKick='kitKick' in s?Math.round(num('kitKick',0,2,0)):0;snKind='snKind' in s?Math.round(num('snKind',0,2,0)):(kitOn?2:0);
     /* a save from before the Thump followed the figure: it was steady on every beat, so it opens with Floor on */
     if(!('kitKick' in s)&&s.kKind===0)kFour=1;kitSpd=num('kitSpd',0,1,kitSpd);kitLen=num('kitLen',.1,1,kitLen);kitDraw=s.kitDraw===1?1:0;if(Array.isArray(s.kitPools)&&typeof s.kitFor==='string'){kitWant=s.kitPools;kitWantFor=s.kitFor;if(KIT&&KIT.id===kitWantFor){const P=kitWant;if(P.length===5&&P.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=4&&a.every(i=>Number.isInteger(i)&&i>=0&&i<KIT.sl.length))){kitPools=P.map(a=>a.slice());kitVer++}}}
     if(figOk(s.fig))FIG=s.fig;else if(figRows(s.fig,6))figOld=s.fig;if(Array.isArray(s.figh))FIGH=s.figh.filter(x=>typeof x==='string'&&x.length<6000).slice(-8);if(s.lOne===0||s.lOne===1)lOne=s.lOne;lHold=Math.round(num('lHold',0,HOLDS.length-1,lHold));lEvery=Math.round(num('lEvery',0,EVERY.length-1,lEvery));gLvl=num('gLvl',0,1,gLvl);
