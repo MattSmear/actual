@@ -1,7 +1,7 @@
 {
   "name": "Drift drifter",
   "short_name": "Drifter",
-  "description": "Drone tones, one drum figure whose rows go round at their own lengths, a bass line, scenes, and an amplifier to put the tones through. Nothing else.",
+  "description": "Drone tones, drums on a nest of Euclidean rings with Eject and Pull, a bass line, scenes, and an amplifier for the tones.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

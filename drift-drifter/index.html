@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift drifter</title>
-<meta name="description" content="Drone tones, one drum figure, a bass line, scenes, and an amplifier for the tones. Nothing else.">
+<meta name="description" content="Drone tones, drums on a nest of Euclidean rings with Eject and Pull, a bass line, scenes, and an amplifier for the tones.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -48,6 +48,14 @@ nav#bar button{font-size:13px;padding:6px 2px}
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 </head>
 <body>
@@ -68,6 +76,14 @@ h1{font-size:26px;line-height:1.1;margin-top:12px}
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 <div class="top">
   <button id="power" type="button" aria-pressed="false">Start sound</button>
@@ -79,8 +95,8 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 <div class="pm" id="putrow"><span class="put"><span id="put-l">Place a</span><span class="chips" id="putk" role="group" aria-labelledby="put-l"></span></span><span class="dim" id="put-h"></span></div>
 <canvas id="strip" role="img" aria-label="The loop's sound from start to end, with a line where each break on the square is reading it."></canvas>
 <canvas id="r3c" tabindex="0" role="button" aria-label="The three rings as three rows: kick, bass and stab. Touch a row to strike its sound. Slide along a row for more hits, or back for fewer."></canvas>
-<canvas id="figc" tabindex="0" role="button" aria-label="The figure: the lanes of the drums, or the bass, each a cycle of its own length. Touch a lane to open its row as pads. Touch a lane's name to strike its sound."></canvas>
-<div class="pm" id="figrow"><span class="chips" id="figviewc" role="group" aria-label="Which lanes show"></span><span class="cbtn"><button type="button" id="fig-new">New</button><button type="button" id="fig-back">Back</button></span><span class="chips" id="figfourc" role="group" aria-label="The kick on every beat"></span><span class="dim" id="fig-t"></span></div>
+<canvas id="figc" tabindex="0" role="button" aria-label="The drums: four rings one inside the other, with the kick's ring outside them. Touch a ring to strike its sound and bring the rhythm to it; it stays while the finger is down. Slide in or out to another ring. Wind round the centre for more hits on the ring, or back for fewer. Or, with Bass chosen, the bass line: touch it to open it as pads."></canvas>
+<div class="pm" id="figrow"><span class="chips" id="figviewc" role="group" aria-label="Which lanes show"></span><span class="cbtn" id="fignb"><button type="button" id="fig-new">New</button><button type="button" id="fig-back">Back</button></span><span class="cbtn" id="ringbtns"><button type="button" id="rhold" aria-pressed="false">Hold</button><button type="button" id="rlanes" aria-pressed="false">Lanes</button></span><span class="chips" id="figfourc" role="group" aria-label="The kick on every beat"></span><span class="dim" id="fig-t"></span></div>
 <div class="pm" id="scrow"><span class="cbtn" id="places" role="group" aria-label="Scenes"></span><span class="cbtn"><button type="button" id="rroam" aria-pressed="false" aria-controls="w-form">By hand</button></span></div>
 <style>
 .ctls{display:flex;flex-direction:column;gap:10px;margin-top:8px}
@@ -98,6 +114,14 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 <style>
 /* this page keeps the square and the four pads on one screen: a small top row, a square that gives up height when the screen is short, the pads, and the bar */
@@ -125,6 +149,14 @@ label.btn{display:inline-flex;align-items:center;box-sizing:border-box;min-heigh
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 <style>
 #tl{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--rule)}
@@ -143,6 +175,14 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 <style>
 /* the controls: one window per aspect, opened and closed from a bar that stays at the bottom of the screen, so the square never has to scroll away */
@@ -190,6 +230,14 @@ body{padding-bottom:calc(var(--barh,52px) + env(safe-area-inset-bottom,0px))}
 /* Drift drifter: the stab, the strings, the catch bar and the echo are cut */
 label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-soct],#m-soct,#m-soct-o,label[for=m-slen],#m-slen,#m-slen-o,label[for=s-shim],#s-shim,#s-shim-o,label[for=s-soft],#s-soft,#s-soft-o,#m-sevrow,#m-etrow,#stabsub,#stabhint,#edrowbc,#g-setB,#pickc,#try-l,#gsets,#gmixB,#gmixC{display:none!important}
 #gmixA{display:grid!important}
+
+/* the rings' picture is a square; lanes and the bass keep the short height */
+#figc.ringsq{height:auto!important;aspect-ratio:1;max-width:448px;margin-left:auto;margin-right:auto}
+#figfourc,#kfourrow,#figsub,#msteprow,#straymix,#hfour,#hkinds,#hstray,#hkinds2{display:none!important}
+#fignb[hidden],#ringbtns[hidden]{display:none!important}
+#w-ring{max-height:64vh;max-height:64dvh}#w-ring .brow>span:first-child{min-width:4.4em}#w-ring .chips{gap:4px;flex-wrap:nowrap}#w-ring .chips button{min-width:34px;min-height:34px;padding:3px 6px;font-size:14px;white-space:nowrap}
+#bar{gap:3px;padding-left:4px;padding-right:4px}#bar button{padding-left:3px;padding-right:3px}
+@media (max-width:420px){nav#bar button{font-size:12.5px;padding:6px 1px}}@media (max-width:379px){nav#bar button{font-size:11.5px;padding:6px 0}#w-ring .chips button{font-size:13px;padding:3px 4px;min-width:30px}}
 </style>
 
 </main>
@@ -197,7 +245,7 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 <section class="win" id="w-levels" hidden aria-label="Levels">
 <div class="win-h"><span>Levels</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="levels">Close</button></div>
 <div class="brow"><span id="try-l">Try</span><span class="cbtn"><button type="button" id="try-bath">Bath</button></span></div>
-<p class="dim hint">Bath sets a slow, soft place to start from: the Thump on every beat, no snare, the shaker far back, sine tones on the root, the fifth and the third, the low bass line, nothing through the amplifier, the room on. Where there is room it is made as a new scene, so the scene you were in is kept. It also slows the whole page to about 56 kicks a minute, because the tempo is not part of a scene.</p>
+<p class="dim hint">Bath sets a slow, soft place to start from: the Thump on every beat, the skin three times in four bars, the shaker far back on the offbeats, no wood and no snare, sine tones on the root, the fifth and the third, the low bass line, nothing through the amplifier, the room on. Where there is room it is made as a new scene, so the scene you were in is kept. It also slows the whole page to about 56 kicks a minute, because the tempo is not part of a scene.</p>
 <div class="mix" role="group" aria-label="Levels">
   <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
   <label for="tones-lvl">Tones</label><input id="tones-lvl" type="range" min="0" max="1000" step="1" value="700"><output id="tones-lvl-o" for="tones-lvl"></output>
@@ -213,7 +261,7 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 27 Dec, 22:25.</p>
+<p class="dim" id="build">This copy was built 28 Dec, 03:01.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -224,21 +272,21 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 
 <p class="sub">Kick</p>
 <div class="ctls">
-  <div class="krow"><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label><span class="chips" id="kkindc" role="group" aria-label="The kick's sound"></span></div><p class="dim hint">Thump is the long, soft, low one of the first pages. Knock is short, round and dry. Both are tuned to the base, and either plays the kick row of the figure, or every beat. With a kit cut from a loop, the Kit window says whether the kick is this one, the loop's, or both.</p>
-  <div class="brow"><span id="kfour-l">Kick plays</span><div class="chips" id="kfourc" role="group" aria-labelledby="kfour-l"></div></div><p class="dim hint">Four on the floor puts the kick on every beat, all four alike. The figure's own kick row is kept underneath and comes back when you switch to The figure. Floor, under the figure, is the same switch. Change a step of the kick's row while it is on and the four become the figure's own kick row, with your change in it.</p>
+  <div class="krow"><label class="chk"><input type="checkbox" id="k-on" checked> Kick</label><span class="chips" id="kkindc" role="group" aria-label="The kick's sound"></span></div><p class="dim hint">Thump is the long, soft, low one of the first pages. Knock is short, round and dry. Both are tuned to the base, and either plays the kick's ring. With a kit cut from a loop, the Kit window says whether the kick is this one, the loop's, or both.</p>
+  <div class="brow" id="kfourrow"><span id="kfour-l">Kick plays</span><div class="chips" id="kfourc" role="group" aria-labelledby="kfour-l"></div></div><p class="dim hint" id="hfour">Four on the floor puts the kick on every beat, all four alike. The figure's own kick row is kept underneath and comes back when you switch to The figure. Floor, under the figure, is the same switch. Change a step of the kick's row while it is on and the four become the figure's own kick row, with your change in it.</p>
   <div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div>
   <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
 </div>
 
-<p class="sub">The figure</p>
-<p class="dim hint">One figure, shown under the square, in two rings. The drums: a kick, a skin, a block of wood, a snare (or a snap: the Kit window chooses) and a shaker. And a bass. Drums and Bass, under the figure, choose which lanes show; both go on playing. Four steps to a kick. Every row is a cycle of its own length and goes round by itself, so rows of different lengths slide against each other, and the line beside the buttons says how many bars pass before the whole of it comes round. Each row is cut into groups of two and three steps, shaded in turn; a row all in twos is a straight bar and is shaded a beat at a time, beats two and four. It plays as it stands, with no fills, until you change it. Scenes, in the row under that: a scene is everything that makes a section: the figure; the tones (which there are, where, how loud, their wave, swell, wander and FM); the notes (the set, Western tuning, the second set and its Change); the origin and the head, each with where it is, how it travels and its own path; and how the kick, the snare, the amplifier and the levels are set. The base, and so the tempo, is the same in every scene. + keeps how everything is now as a new scene, up to four. A touch on a scene's button goes there at once, and each scene remembers how it was left. × forgets the scene you are in. The origin is part of a scene: where it is, and whether it stays still, circles, drifts or follows the path, so a change of scene is a change of chord as well. A scene you touch waits for the line before it comes in. The button at the end of that row opens the Form window, where the order of scenes can be written on pads, captured from what you play, or left to Roam, and where a fill before each change can be turned on. New makes another set of the lanes that are showing and leaves the others alone; for the bass it writes a line to go with the kick as it stands. Back returns to the figure before. Touch a lane and its row opens as sixteen big pads, a beat to a line. Each touch on a pad is one change: a ghost, a hit, an accent, nothing. Every step is a column standing on the floor of its lane: a stub where there is nothing, a short column for a ghost, a taller one for a hit, the whole height of the lane for an accent. The bass row is taller, and a note's column is taller the higher it sounds. The bass's pads take the note chosen from the buttons above them. Its notes are its lowest note, which is your lowest tone brought down to between 55 and 110 Hz, then every pitch the columns hold in the octave above that, then the octave. Touch a row's name to hear its sound.</p>
-<div class="brow"><span id="m-steps-l">New figures</span><div class="chips" id="m-stepsc" role="group" aria-labelledby="m-steps-l"></div></div>
-<p class="dim hint">Backbeat, the default, is a bar of sixteen steps drawn from the usual odds of a drum kit. The snare is on two and four. The kick is on one and in one to three other places, most often three, the half-beat after three and the half-beat after two. The shaker plays eighths, sixteenths, the offbeats or the beats. The skin and the wood are extras and are often left out. Sometimes a second bar follows with one thing changed. The bass is drawn the same way, from the usual odds. The other four are the figures as they were.</p>
-<div class="mix" role="group" aria-label="How far a backbeat strays">
+<p class="sub" id="figsub">The figure</p>
+<p class="dim hint">The drums are the rings under the square, set in the Ring window. The bass is a line of its own, a row of steps that goes round at its own length: Rings and Bass, under the picture, choose which of the two shows, and both go on playing. With Bass showing, New writes another line to go with the kick as it stands, Back takes the last change back, and a touch on the lane opens it as pads. Scenes, in the row below, keep the rings and the bass line with everything else.</p>
+<div class="brow" id="msteprow"><span id="m-steps-l">New figures</span><div class="chips" id="m-stepsc" role="group" aria-labelledby="m-steps-l"></div></div>
+<p class="dim hint" id="hkinds">Backbeat, the default, is a bar of sixteen steps drawn from the usual odds of a drum kit. The snare is on two and four. The kick is on one and in one to three other places, most often three, the half-beat after three and the half-beat after two. The shaker plays eighths, sixteenths, the offbeats or the beats. The skin and the wood are extras and are often left out. Sometimes a second bar follows with one thing changed. The bass is drawn the same way, from the usual odds. The other four are the figures as they were.</p>
+<div class="mix" id="straymix" role="group" aria-label="How far a backbeat strays">
   <label for="m-stray">Stray</label><input id="m-stray" type="range" min="0" max="1000" step="1"><output id="m-stray-o" for="m-stray"></output>
 </div>
-<p class="dim hint">Stray is how far New keeps to those odds when it makes a backbeat. At nothing it takes the likeliest thing every time, which is the plainest beat there is. In the middle it draws from the odds as they stand, so each beat is a likely one and no two are quite alike. Further up the odds flatten, extras and second bars come more often, and hits land in unlikely places as readily as likely ones. The odds are a rough estimate of common practice, not counted from records.</p>
-<p class="dim hint">One bar: every row sixteen steps, so each bar is the same. Two bars: the second bar is the first with two or three things changed. Uneven: the kick, the snare and the bass keep to the bar, and the skin, the wood and the shaker each get a length of their own, so no two bars are alike for a long while though no row ever changes. Mixed is two bars or uneven, by chance.</p>
+<p class="dim hint" id="hstray">Stray is how far New keeps to those odds when it makes a backbeat. At nothing it takes the likeliest thing every time, which is the plainest beat there is. In the middle it draws from the odds as they stand, so each beat is a likely one and no two are quite alike. Further up the odds flatten, extras and second bars come more often, and hits land in unlikely places as readily as likely ones. The odds are a rough estimate of common practice, not counted from records.</p>
+<p class="dim hint" id="hkinds2">One bar: every row sixteen steps, so each bar is the same. Two bars: the second bar is the first with two or three things changed. Uneven: the kick, the snare and the bass keep to the bar, and the skin, the wood and the shaker each get a length of their own, so no two bars are alike for a long while though no row ever changes. Mixed is two bars or uneven, by chance.</p>
 <div class="mix" role="group" aria-label="The drummer">
   <label for="m-listen">Listen</label><input id="m-listen" type="range" min="0" max="1000" step="1"><output id="m-listen-o" for="m-listen"></output>
   <label for="m-swing">Swing</label><input id="m-swing" type="range" min="500" max="750" step="5"><output id="m-swing-o" for="m-swing"></output>
@@ -283,6 +331,23 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 <canvas id="edc" role="img" aria-label="The row as pads, four to a line, a line for each beat. Each touch on a pad is one change: a ghost, a hit, an accent, nothing."></canvas>
 <div class="pm" id="edrow2"><span class="chips" id="edpagec" role="group" aria-label="Which bar"></span><span class="cbtn"><button type="button" id="ed-clear">Clear</button><button type="button" id="ed-back">Back</button></span></div>
 <p class="dim hint">One row, opened up. Each line is a beat, numbered down the side, and holds its four steps, so a backbeat is the first pad of lines 2 and 4. A row longer than a bar has a button for each bar. Each touch on a pad is one change: the first makes a ghost, the second a hit, the third an accent, and the fourth takes it away (the kick has no ghost). In the bass, the buttons above the pads are its notes in Hz, low to high: choose one and touch a pad to put it there, or touch a pad that already has it to take it away. The small letters in a pad are what else falls on that step: K kick, Sk skin, W wood, Sn snare, Sh shaker, B bass. They show for the rows whose cycle goes into this one a whole number of times. The pad being played is outlined. The buttons along the top choose another row. Clear empties the row. Back undoes the last touch.</p>
+</section>
+<section class="win" id="w-ring" hidden aria-label="Ring">
+<div class="win-h"><span>Ring</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="ring">Close</button></div>
+<p class="dim hint">The drums are Drift ring's nest. Four rings of steps turn together, sixteen steps to a bar: a giant one, and three smaller ones inside it. Each holds a Euclidean rhythm, so many hits spread as evenly as its steps allow, and each has its own drum: the skin on the giant ring, then the shaker, the wood, the snare. The kick has a ring of its own outside them: four of sixteen is four on the floor, two of sixteen is half time, three of eight is three against two, none is no kick.</p>
+<div class="brow"><span id="ns-l">Ring</span><div class="chips" id="nselc" role="group" aria-labelledby="ns-l"></div></div>
+<div class="mix" role="group" aria-label="The chosen ring">
+  <label for="n-hits">Hits</label><input id="n-hits" type="range" min="0" max="1000" step="1"><output id="n-hits-o" for="n-hits"></output>
+  <label for="n-steps">Steps</label><input id="n-steps" type="range" min="0" max="1000" step="1"><output id="n-steps-o" for="n-steps"></output>
+  <label for="n-turn">Turn</label><input id="n-turn" type="range" min="0" max="1000" step="1"><output id="n-turn-o" for="n-turn"></output>
+</div>
+<p class="dim hint">The three sliders set the ring chosen above them; a touch on a ring in the picture chooses it too. Turn moves the whole rhythm round the ring by so many steps.</p>
+<div class="mix" role="group" aria-label="All the rings">
+  <label for="n-eject">Eject</label><input id="n-eject" type="range" min="0" max="1000" step="1"><output id="n-eject-o" for="n-eject"></output>
+  <label for="n-pull">Pull</label><input id="n-pull" type="range" min="0" max="1000" step="1"><output id="n-pull-o" for="n-pull"></output>
+</div>
+<div class="brow"><span id="nm-l">Sounding</span><div class="chips" id="nmodec" role="group" aria-labelledby="nm-l"></div></div>
+<p class="dim hint">The rhythm is at some depth in the nest. It stays a lap at least (two bars at least, in a ring longer than that). Then, each time the ring it is in comes round, Eject is the chance it is thrown out of it, and Pull is how often that throw goes a ring further in and not a ring back out. Nested, every ring from the giant one in to the one it is in sounds, so deeper is fuller. Alone, only the ring it is in sounds. Hold, under the picture, keeps the rhythm where it is. Lanes draws the same five as rows, which fits the screen without scrolling. Swing, Listen and Grit are in the Beat window, and what the drums sound like is in the Kit window. Scenes keep the rings.</p>
 </section>
 <section class="win" id="w-kit" hidden aria-label="Kit">
 <div class="win-h"><span>Kit</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="kit">Close</button></div>
@@ -458,7 +523,7 @@ label[for=s-lvl],#s-lvl,#s-lvl-o,label[for=e-lvl],#e-lvl,#e-lvl-o,label[for=m-so
 
 </section>
 </div>
-<nav id="bar" aria-label="Controls"><button type="button" id="b-levels" data-win="levels" aria-pressed="false" aria-controls="w-levels">Levels</button><button type="button" id="b-beat" data-win="beat" aria-pressed="false" aria-controls="w-beat">Beat</button><button type="button" id="b-tones" data-win="tones" aria-pressed="false" aria-controls="w-tones">Tones</button><button type="button" id="b-fuzz" data-win="fuzz" aria-pressed="false" aria-controls="w-fuzz">Fuzz</button><button type="button" id="b-origin" data-win="origin" aria-pressed="false" aria-controls="w-origin">Origin</button><button type="button" id="b-space" data-win="space" aria-pressed="false" aria-controls="w-space">Space</button><button type="button" id="b-pads" data-win="pads" aria-pressed="false" aria-controls="w-pads">Loop</button><button type="button" id="b-rings" data-win="rings" aria-pressed="false" aria-controls="w-rings">Rings</button><button type="button" id="b-form" data-win="form" aria-pressed="false" aria-controls="w-form">Form</button><button type="button" id="b-edit" data-win="edit" aria-pressed="false" aria-controls="w-edit">Edit</button><button type="button" id="b-kit" data-win="kit" aria-pressed="false" aria-controls="w-kit">Kit</button><button type="button" id="b-takes" data-win="takes" aria-pressed="false" aria-controls="w-takes">Takes</button></nav>
+<nav id="bar" aria-label="Controls"><button type="button" id="b-levels" data-win="levels" aria-pressed="false" aria-controls="w-levels">Levels</button><button type="button" id="b-beat" data-win="beat" aria-pressed="false" aria-controls="w-beat">Beat</button><button type="button" id="b-ring" data-win="ring" aria-pressed="false" aria-controls="w-ring">Ring</button><button type="button" id="b-tones" data-win="tones" aria-pressed="false" aria-controls="w-tones">Tones</button><button type="button" id="b-fuzz" data-win="fuzz" aria-pressed="false" aria-controls="w-fuzz">Fuzz</button><button type="button" id="b-origin" data-win="origin" aria-pressed="false" aria-controls="w-origin">Origin</button><button type="button" id="b-space" data-win="space" aria-pressed="false" aria-controls="w-space">Space</button><button type="button" id="b-pads" data-win="pads" aria-pressed="false" aria-controls="w-pads">Loop</button><button type="button" id="b-rings" data-win="rings" aria-pressed="false" aria-controls="w-rings">Rings</button><button type="button" id="b-form" data-win="form" aria-pressed="false" aria-controls="w-form">Form</button><button type="button" id="b-edit" data-win="edit" aria-pressed="false" aria-controls="w-edit">Edit</button><button type="button" id="b-kit" data-win="kit" aria-pressed="false" aria-controls="w-kit">Kit</button><button type="button" id="b-takes" data-win="takes" aria-pressed="false" aria-controls="w-takes">Takes</button></nav>
 
 <script>
 (()=>{'use strict';
@@ -681,9 +746,9 @@ class Strings{
    With a kit from a loop the kick can still be the tuned one, the loop's, or both together (`kk`), and the fourth row the snare, the snap or the loop's (`sn` 0, 1, 2).
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Rings{
-  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,dlev:.7,lo:110,hi:880,grit:0,kit:0,kspd:1,klen:1,kdraw:0,swing:.5,fs:[110],oct:2,len:.45,listen:.5,sev:1,kt:1,kk:1,sn:1,kfT:55,snl:1,shim:0,soft:0,bz:0,bdry:1,bfirst:2,brho:.875,bfade:1,bsm:0,brow:30};
+  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,dlev:.7,lo:110,hi:880,grit:0,kit:0,kspd:1,klen:1,kdraw:0,swing:.5,fs:[110],oct:2,len:.45,listen:.5,sev:1,kt:1,kk:1,sn:1,kfT:55,snl:1,shim:0,soft:0,bz:0,bdry:1,bfirst:2,brho:.875,bfade:1,bsm:0,brow:30,nest:false,eject:.4,pull:.65,nmode:0,nhold:false};
     this.fig=[[3,0,0,2,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,2,0,0,0,0,0,2,1,0],[0,0,1,0,0,2,0,0,1,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0],[3,1,2,1,2,1],[1,0,0,0,0,0,0,0,1,0,0,2,0,0,0,0],[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]];
-    this.tref=0;this.fb=1.72;this.cb=[];this.wl=new Float32Array(8192);this.wr=new Float32Array(8192);this.clocked=false;this.pend=null;this.later=null;this.bzS=null;this.bzOn=false;this.fill=null;this.tNow=0;this.ns=null;this.seed=0x2545f491;this.v=[];this.side=1;this.ear=.5;this.earT=.5;this.nod=0;this.hc=0;this.hold=[0,0];this.kit=null;this.krate=44100;this.hq={c:2,j:0,d:0};
+    this.tref=0;this.fb=1.72;this.cb=[];this.wl=new Float32Array(8192);this.wr=new Float32Array(8192);this.clocked=false;this.pend=null;this.later=null;this.nr=[[64,11,0],[16,9,2],[12,5,0],[10,3,0]];this.nk=[16,4,0];this.nd=1;this.nsince=0;this.out=[];this.nmk();this.bzS=null;this.bzOn=false;this.fill=null;this.tNow=0;this.ns=null;this.seed=0x2545f491;this.v=[];this.side=1;this.ear=.5;this.earT=.5;this.nod=0;this.hc=0;this.hold=[0,0];this.kit=null;this.krate=44100;this.hq={c:2,j:0,d:0};
     const E=t=>Math.exp(-1/(t*sr)),dec=a=>a.map(E);this.KP=E(.014);this.KE=E(.075);this.BD=E(.22);this.SI=E(.05);this.RL=E(.006);this.BR=E(.012);this.TE=E(.16);this.TR=E(.004);this.S0=E(.07);this.S1=E(.04);this.SB=E(.012);this.SW=E(.09);this.SG=E(.045);
     this.M0={r:[1,1.59,2.14,2.65],a:[1,.45,.28,.14],d:dec([.15,.08,.05,.035]),bd:E(.018)};
     this.M2={r:[1,2.71,5.18],a:[1,.35,.18],d:dec([.045,.022,.011])};
@@ -693,11 +758,17 @@ class Rings{
   set(o){if(o.clock)this.pend=o.clock;
     /* a figure and settings marked `at` wait for that step, so that a change of scene falls exactly on its line. Whatever else arrives while they wait belongs to the scene that is coming, and waits with them.
        If the steps are not running they are taken up after a second and a half all the same */
-    if(o.at!=null&&(o.fig||o.p)&&this.ns!=null&&this.ns<o.at){this.later={at:o.at,fig:o.fig||(this.later&&this.later.fig)||null,p:Object.assign((this.later&&this.later.p)||{},o.p||{}),dead:this.tNow+1.5};o=Object.assign({},o,{fig:null,p:null})}
-    else if(this.later&&(o.fig||o.p)){if(o.fig)this.later.fig=o.fig;if(o.p)Object.assign(this.later.p,o.p);o=Object.assign({},o,{fig:null,p:null})}
+    if(o.at!=null&&(o.fig||o.p||o.nrings)&&this.ns!=null&&this.ns<o.at){const w=this.later;this.later={at:o.at,fig:o.fig||(w&&w.fig)||null,p:Object.assign((w&&w.p)||{},o.p||{}),nr:o.nrings||(w&&w.nr)||null,nk:o.nkrg||(w&&w.nk)||null,dead:this.tNow+1.5};o=Object.assign({},o,{fig:null,p:null,nrings:null,nkrg:null})}
+    else if(this.later&&(o.fig||o.p||o.nrings)){if(o.fig)this.later.fig=o.fig;if(o.p)Object.assign(this.later.p,o.p);if(o.nrings)this.later.nr=o.nrings;if(o.nkrg)this.later.nk=o.nkrg;o=Object.assign({},o,{fig:null,p:null,nrings:null,nkrg:null})}
     /* a fill: for the steps from `from` up to `to` the skin, wood, snare and shaker play these in place of their rows (a row left out is silent); the kick, the bass and the stab go on as written */
     if('fill' in o)this.fill=o.fill&&o.fill.rows&&o.fill.to>o.fill.from?o.fill:null;
     if(o.p)for(const k in o.p)this.p[k]=o.p[k];
+    /* the nest (see step): four rings, each steps, hits and how far it is turned, and the kick's ring. A finger on the picture brings the rhythm to that ring at once and leaves it there two bars at least after the finger lifts */
+    {const ok=(q,lo,hi)=>Array.isArray(q)&&q.length>=3&&q[0]>=lo&&q[0]<=hi,cl=q=>{const n=q[0]|0;return[n,Math.max(0,Math.min(n,q[1]|0)),((q[2]|0)%n+n)%n]};
+      if(Array.isArray(o.nrings)&&o.nrings.length===4&&o.nrings.every(q=>ok(q,2,128))){this.nr=o.nrings.map(cl);if(ok(o.nkrg,2,128))this.nk=cl(o.nkrg);this.nmk()}else if(ok(o.nkrg,2,128)){this.nk=cl(o.nkrg);this.nmk()}}
+    if(o.go!=null){this.nd=Math.max(0,Math.min(3,o.go|0));this.nsince=-32;this.out.push({d:this.nd})}
+    if(o.stay)this.nsince=-32;
+    if(o.where)this.out.push({d:this.nd});
     if(o.fig&&Array.isArray(o.fig)&&o.fig.length===7){const f=o.fig.map((a,q)=>Array.isArray(a)&&a.length>=2&&a.length<=64?a.map(x=>Math.max(0,Math.min(q===5?9:3,x|0))):null);if(f.every(a=>a))this.fig=f}
     if(o.kit){this.kit=o.kit.rows?o.kit.rows.map(r=>r.map(S=>({L:S.L,R:S.R||S.L,len:S.L.length,g:S.g||1}))):null;this.krate=o.kit.rate||44100}
     if(o.ear!=null)this.earT=Math.max(0,Math.min(1,+o.ear||0));
@@ -750,12 +821,27 @@ class Rings{
       /* the memory the bounces are read from: long enough for the last of them, and made anew only when that grows */
       const need=(n?B.D[n-1]:0)+9000;let N=1<<16;while(N<need)N<<=1;if(!B.I||B.I.length<N){B.I=new Float32Array(N);B.Q=new Float32Array(N);B.M=N-1;B.w=0}}
     return B}
-  takeLater(){const l=this.later;this.later=null;if(l)this.set({fig:l.fig,p:l.p})}
+  takeLater(){const l=this.later;this.later=null;if(l)this.set({fig:l.fig,p:l.p,nrings:l.nr,nkrg:l.nk})}
+  /* each ring's hits: k of them spread as evenly over n steps as they will go, turned by r. The first is the ring's accent */
+  nmk(){const E=([n,k,r])=>{const a=new Uint8Array(n);k=Math.min(k,n);for(let i=0;i<k;i++)a[(Math.floor(i*n/k)+r)%n]=i?1:2;return a};this.npat=this.nr.map(E);this.nkpat=E(this.nk)}
   step(s){if(this.later&&s>=this.later.at)this.takeLater();const p=this.p,F=this.fig,md=(x,m)=>((x%m)+m)%m,at=q=>F[q][md(s,F[q].length)],one=md(s,F[0].length)===0;
     if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,fa=q=>Fl?(Fl.rows[q]?Fl.rows[q][s-Fl.from]|0:0):at(q);
     this.ear+=.35*(this.earT-this.ear);if(!p.on)return;
     /* how far the drummer leans: nothing with listen at 0; with it full, from well under to well over as the ear goes from 0 to 1 */
     const Ls=Math.max(0,Math.min(1,p.listen)),e=this.ear,d=Ls*(e-.5),gh=1-Ls+2*Ls*e;let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}
+    /* The nest, as on Drift ring. Four rings of steps turn together, a giant one and three smaller ones inside it, each with a Euclidean rhythm and a drum of its own: the skin, the shaker, the wood, the snare.
+       The rhythm is at some depth in the nest. It stays a lap at least (two bars at least, in a ring longer than that). Then, each time the ring it is in comes round, `eject` is the chance it is thrown out of it,
+       and `pull` is how often that throw goes a ring further in and not a ring back out. Nested, every ring from the giant one in to the one it is in sounds; alone, only the one it is in.
+       The kick has a ring of its own outside them all. A fill, while it lasts, plays in the rings' place. The page is told when the rhythm goes to another ring */
+    if(p.nest){const R=this.nr,Qn=(cl,j)=>{this.hq={c:cl,j,d}};
+      {const kh=this.nkpat[md(s,this.nk[0])];if(kh&&p.kick){const cl=kh===2||md(s,8)===0?3:2;Qn(cl,md(s,this.nk[0]));this.hit(0,[0,.5,.84,1][cl]*(1+.14*d)*nod)}}
+      {const N=Math.min(R[this.nd][0],32);this.nsince++;
+        if(!p.nhold&&this.nsince>=N&&md(s,N)===0&&this.rnd()<p.eject){const dir=this.rnd()<p.pull?1:-1;let nd=this.nd+dir;if(nd<0||nd>3)nd=this.nd-dir;this.nd=nd;this.nsince=0;this.out.push({d:nd})}}
+      if(Fl){const sk=fa(1),w=fa(2),c=fa(3),h=fa(4);if(sk){Qn(sk,s-Fl.from);this.hit(1,sk===1?.3*gh:[0,0,.8,1][sk]*(1+.3*d))}if(w){Qn(w,s-Fl.from);this.hit(2,w===1?.3*gh:[0,0,.75,1][w]*(1+.5*d))}
+        if(c){Qn(c,s-Fl.from);this.hit(3,c===1?.25*gh:[0,0,.8,1][c]*(1+.3*d))}if(h){Qn(h,s-Fl.from);this.hit(4,[0,.38,.7,1][h]*(1+1.1*d)*nod,false,(h===3?.7:.05)+.8*d+(nod>1?.3:0))}}
+      else for(let i=0;i<4;i++){if(p.nmode?i!==this.nd:i>this.nd)continue;const j=md(s,R[i][0]),hh=this.npat[i][j];if(!hh)continue;const cl=hh===2?3:2;Qn(cl,j);
+        if(i===0)this.hit(1,[0,0,.8,1][cl]*(1+.3*d));else if(i===1)this.hit(4,[0,.38,.7,1][cl]*(1+1.1*d)*nod,false,(cl===3?.7:.05)+.8*d+(nod>1?.3:0));else if(i===2)this.hit(2,[0,0,.75,1][cl]*(1+.5*d));else this.hit(3,[0,0,.8,1][cl]*(1+.3*d))}
+      {const b=at(5);if(b)this.hit(5,nod>1?1.08:1,false,b-1)}{const sb=at(6);if(sb)this.hit(6,[0,.45,.8,1][sb])}return}
     const k=at(0),sk=fa(1),w=fa(2),c=fa(3),h=fa(4),b=at(5),Q=(q,cl)=>{this.hq={c:cl,j:md(s,F[q].length),d}};
     if(k&&p.kick){Q(0,k);this.hit(0,[0,.5,.84,1][k]*(1+.14*d)*nod)}
     if(sk){Q(1,sk);this.hit(1,sk===1?.3*gh:[0,0,.8,1][sk]*(1+.3*d))}
@@ -876,7 +962,7 @@ class Sp12{
     this.ph=ph;this.env=env}
 }
 /* the same classes, handed to the audio thread as text */
-const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});"+Rings.toString()+"\nregisterProcessor('rings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Rings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>3)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate,c[2],c[3]);return true}});"+Sp12.toString()+"\nregisterProcessor('sp12',class extends AudioWorkletProcessor{constructor(){super();this.h=new Sp12(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const a=i[0],c=o[0];if(c&&c.length>1){if(a&&a.length)this.h.run(a[0],a[1]||a[0],c[0],c[1],c[0].length);else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});";
+const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});"+Rings.toString()+"\nregisterProcessor('rings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Rings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>3)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate,c[2],c[3]);if(this.h.out.length)this.port.postMessage(this.h.out.splice(0));return true}});"+Sp12.toString()+"\nregisterProcessor('sp12',class extends AudioWorkletProcessor{constructor(){super();this.h=new Sp12(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const a=i[0],c=o[0];if(c&&c.length>1){if(a&&a.length)this.h.run(a[0],a[1]||a[0],c[0],c[1],c[0].length);else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});";
 /* pitch columns, and swell rows as swells per beat */
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
@@ -1054,11 +1140,11 @@ async function engineUp(){
       gPre.disconnect(gBus);gPre.connect(spNode);spNode.connect(gBus);spAmt=-1}catch(e){spNode=null;spPost=null;try{gPre.connect(gBus)}catch(e2){}}}
   /* the three rings: one more engine, with four channels out, kick and bass on the first pair and the stab on the second */
   if(!rngNode){const sp=ctx.createChannelSplitter(4),mA=ctx.createChannelMerger(2),mB=ctx.createChannelMerger(2);sp.connect(mA,0,0);sp.connect(mA,1,1);sp.connect(mB,2,0);sp.connect(mB,3,1);mA.connect(rngBus);mB.connect(stabBus);
-    if(engine==='audio')try{rngNode=new AudioWorkletNode(ctx,'rings',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[4]});rngNode.connect(sp);rngPost=m=>rngNode.port.postMessage(m)}catch(e){rngNode=null}
+    if(engine==='audio')try{rngNode=new AudioWorkletNode(ctx,'rings',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[4]});rngNode.connect(sp);rngPost=m=>rngNode.port.postMessage(m);rngNode.port.onmessage=e=>ringMsg(e.data)}catch(e){rngNode=null}
     if(!rngNode){const h=new Rings(ctx.sampleRate);rngNode=ctx.createScriptProcessor(512,0,4);let t0=-1,done=0;
-      rngNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate,b.getChannelData(2),b.getChannelData(3));done+=b.length};
+      rngNode.onaudioprocess=e=>{const b=e.outputBuffer;if(t0<0)t0=typeof e.playbackTime==='number'&&e.playbackTime>0?e.playbackTime:ctx.currentTime+.03;h.render(b.getChannelData(0),b.getChannelData(1),b.length,t0+done/ctx.sampleRate,b.getChannelData(2),b.getChannelData(3));done+=b.length;if(h.out.length)ringMsg(h.out.splice(0))};
       rngNode.connect(sp);rngPost=m=>h.set(m)}}
-  strKey='';rngKey='';kitSent=-1;
+  strKey='';rngKey='';kitSent=-1;if(rngPost)rngPost({go:rD});
   texClock(clockBusy-.01,aHpb>=0?HPB[aHpb][0]/HPB[aHpb][1]:hpb());texSend();bufSend();voiceSend(true);paintEngine()}
 /* the backwards reverb: noise that rises and stops. Its length is the kick's own time halved or doubled until it is between a fifth and two fifths of a second, so the smear of a strum ends on a later one */
 function irSet(fbk){if(!ctx||!amps||!(fbk>0))return;let len=1/fbk;while(len>.42)len/=2;while(len<.21)len*=2;const k=len.toFixed(4);if(k===irKey)return;irKey=k;
@@ -1251,9 +1337,57 @@ function echoTick(){if(!echoD||!ctx)return;const kps=fbCur*hpNow();if(spPost&&sp
   if(kps>0&&gTrL){let f=3*kps;while(f>9)f/=2;while(f<3)f*=2;if(Math.abs(f-gTrL.frequency.value)>.01)gTrL.frequency.setTargetAtTime(f,ctx.currentTime,.1);let d=.25/kps;while(d>.16)d/=2;while(d<.07)d*=2;if(Math.abs(d-gSlD.delayTime.value)>5e-4)gSlD.delayTime.setTargetAtTime(d,ctx.currentTime,.05)}
   if(kps>0){const t=clamp(ETIMES[eTime]/(4*kps),.03,1.9);if(Math.abs(t-echoD.delayTime.value)>2e-4)echoD.delayTime.setTargetAtTime(t,ctx.currentTime,.05)}echoOut.gain.setTargetAtTime(0,ctx.currentTime,.05)}
 const fcv=$('figc'),FX0=48,FTOP=2,FBMIN=10;
+
+/* ---------- the nest of rings, as on Drift ring. The engine keeps where the rhythm is, and tells the page when it goes to another ring ----------
+   The picture: the four rings one inside the other with the kick's ring outside them, turning like records under one needle at the top; a hit sounds as its dot comes under it, and the lit rings are the ones sounding.
+   A finger on a ring strikes that ring's sound at once and brings the rhythm to it, where it stays while the finger is down and two bars after. Sliding in or out goes from ring to ring.
+   Winding round the centre (in lanes, sliding along the row) adds hits to the ring or takes them away */
+let RG=[[64,11,0],[16,9,2],[12,5,0],[10,3,0]],KR=[16,4,0],rD=1,rMode=0,rEject=.4,rPull=.65,rHold=false,rSel=1,rLanes=0,rTouch=null;
+const RB=[.84,.64,.44,.24],RSTEPS=[[32,48,64,96,128],[3,4,5,6,7,8,9,10,12,14,16,20,24,32]],RROW=[1,4,2,3],rq=()=>rSel===4?KR:RG[rSel],rList=()=>RSTEPS[rSel?1:0],
+  rName=i=>i===4?'Kick':i===3?(snKind===1?'Snap':'Snare'):['Skin','Shaker','Wood'][i],ringK=()=>ctx&&playing&&ctx.state==='running'?beatPos(ctx.currentTime)*hpNow():0,
+  ringOk=(g,k)=>Array.isArray(g)&&g.length===4&&g.every((q,i)=>Array.isArray(q)&&RSTEPS[i?1:0].includes(q[0])&&q[1]>=0&&q[1]<=q[0]&&q[2]>=0&&q[2]<q[0])&&Array.isArray(k)&&RSTEPS[1].includes(k[0])&&k[1]>=0&&k[1]<=k[0]&&k[2]>=0&&k[2]<k[0];
+function ringMsg(list){for(const m of list)if(m&&m.d!=null)rD=m.d;ringPaint()}
+function ringAt(ev){const b=fcv.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top,W=b.width,H=b.height;
+  if(rLanes){const i=Math.floor(5*y/H);return i<0||i>4||x<0||x>W?null:{i:i?i-1:4,u:x/W}}
+  const r=Math.hypot(x-W/2,y-H/2)/(Math.min(W,H)/2-4);if(r>1.06)return null;let i=3;if(r>RB[0])i=4;else for(let k=0;k<3;k++)if(r>RB[k+1]){i=k;break}return{i,u:Math.atan2(y-H/2,x-W/2)/6.283185307}}
+function ringGrab(q){rSel=q.i;if(q.i===4){if(rngPost)rngPost({tap:0})}else{rD=q.i;if(rngPost)rngPost({go:q.i,tap:RROW[q.i]})}paintCtl();ringPaint()}
+function ringDown(ev){const q=ringAt(ev);if(!q)return;try{fcv.setPointerCapture(ev.pointerId)}catch(e){}rTouch={id:ev.pointerId,i:q.i,u:q.u,acc:0};ringGrab(q)}
+function ringDrag(ev){if(!rTouch||ev.pointerId!==rTouch.id)return;const q=ringAt(ev);if(!q)return;
+  if(q.i!==rTouch.i){rTouch.i=q.i;rTouch.u=q.u;rTouch.acc=0;ringGrab(q);return}
+  let du=q.u-rTouch.u;if(!rLanes){if(du>.5)du-=1;if(du<-.5)du+=1}rTouch.u=q.u;rTouch.acc+=du;
+  const g=q.i===4?KR:RG[q.i],per=Math.max(1/g[0],rLanes?.04:1/36),n=Math.trunc(rTouch.acc/per);if(!n)return;rTouch.acc-=n*per;const k=clamp(g[1]+n,0,g[0]);if(k!==g[1]){g[1]=k;paintCtl();ringPaint();touch()}}
+function ringUp(ev){if(rTouch&&ev.pointerId===rTouch.id){rTouch=null;if(rngPost)rngPost({stay:1});ringPaint();touch()}}
+function ringDraw(){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),W=r.width,H=r.height,TAU=6.283185307;g.setTransform(dp,0,0,dp,0,0);g.globalAlpha=1;g.fillStyle=C.paper||'#fff';g.fillRect(0,0,W,H);
+  const K=ringK(),run=K>0;g.font='11px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';
+  for(let i=0;i<5;i++){const Q=i===4?KR:RG[i],N=Q[0],k=Math.min(Q[1],N),rot=Q[2],live=i===4?kOn&&kLvl>0:dLvl>0&&(rMode?i===rD:i<=rD),here=i<4&&i===rD,held=rTouch&&rTouch.i===i&&(here||i===4),pos=frac(4*K/N)*N,tint=held?.34:here?.2:live?.09:0;
+    if(rLanes){const y0=(i===4?0:i+1)*H/5,lh=H/5,cw=W/N;
+      if(tint){g.globalAlpha=tint;g.fillStyle=C.free;g.fillRect(0,y0+1,W,lh-2);g.globalAlpha=1}g.strokeStyle=live?C.ink:C.rule;g.lineWidth=here?2:1;g.strokeRect(.5,y0+1.5,W-1,lh-3);
+      if(N<=32){g.fillStyle=C.rule;for(let j=0;j<N;j++){g.beginPath();g.arc((j+.5)*cw,y0+lh/2,1.2,0,TAU);g.fill()}}
+      for(let j=0;j<k;j++){const st=(Math.floor(j*N/k)+rot)%N,on=run&&live&&st===Math.floor(pos);g.fillStyle=on?C.free:live?C.ink:C.dim;g.beginPath();g.arc((st+.5)*cw,y0+lh/2,on?7:j?3.2:4.6,0,TAU);g.fill()}
+      if(run){g.strokeStyle=C.ink;g.globalAlpha=live?.9:.3;g.lineWidth=1.5;g.beginPath();g.moveTo(pos*cw,y0+3);g.lineTo(pos*cw,y0+lh-3);g.stroke();g.globalAlpha=1}
+      g.textAlign='left';g.fillStyle=live?C.ink:C.dim;g.fillText(rName(i),6,y0+11);continue}
+    const cx=W/2,cy=H/2,M=Math.min(W,H)/2-4,ro=i===4?M:RB[i]*M,ri=i===4?RB[0]*M:i<3?RB[i+1]*M:0,rm=i===3?ro*.66:(ro+ri)/2;
+    if(tint){g.globalAlpha=tint;g.fillStyle=C.free;g.beginPath();g.arc(cx,cy,ro,0,TAU);if(ri)g.arc(cx,cy,ri,0,TAU,true);g.fill('evenodd');g.globalAlpha=1}
+    g.strokeStyle=live?C.ink:C.rule;g.lineWidth=here?2:1;g.beginPath();g.arc(cx,cy,ro-.5,0,TAU);g.stroke();
+    /* the ring turns clockwise under the needle: a step still to come sits to the needle's left */
+    const ang=st=>-TAU/4-TAU*(((st-pos)%N+N)%N)/N;
+    if(N<=32){g.fillStyle=C.rule;for(let j=0;j<N;j++){const a=ang(j);g.beginPath();g.arc(cx+rm*Math.cos(a),cy+rm*Math.sin(a),1.2,0,TAU);g.fill()}}
+    for(let j=0;j<k;j++){const st=(Math.floor(j*N/k)+rot)%N,a=ang(st),on=run&&live&&st===Math.floor(pos);g.fillStyle=on?C.free:live?C.ink:C.dim;g.beginPath();g.arc(cx+rm*Math.cos(a),cy+rm*Math.sin(a),on?7:j?3.2:4.6,0,TAU);g.fill()}
+    g.textAlign='center';g.lineWidth=4;g.strokeStyle=C.paper||'#fff';g.strokeText(rName(i),cx,i===3?cy:cy+rm);g.fillStyle=live?C.ink:C.dim;g.fillText(rName(i),cx,i===3?cy:cy+rm)}
+  if(!rLanes){const cx=W/2,cy=H/2,M=Math.min(W,H)/2-4;g.strokeStyle=C.ink;g.globalAlpha=.75;g.lineWidth=1.5;g.beginPath();g.moveTo(cx,cy-M-3);g.lineTo(cx,cy-RB[3]*M*.42);g.stroke();g.globalAlpha=1;
+    /* what a finger does, in the corners the rings leave free */
+    g.fillStyle=C.dim;g.textAlign='left';g.fillText('touch: strike',4,9);g.fillText('and hold',4,22);g.fillText('slide in:',4,H-22);g.fillText('more rings',4,H-9);g.textAlign='right';g.fillText('wind round:',W-4,9);g.fillText('more hits',W-4,22);g.fillText(rName(rD)+(rHold?', held':''),W-4,H-22);g.fillText(rMode?'alone':(rD+1)+' deep',W-4,H-9)}}
+function ringPaint(){const q=rq(),l=rList(),rv=!figView;
+  fcv.classList.toggle('ringsq',rv&&!rLanes);$('fignb').hidden=rv;$('ringbtns').hidden=!rv;$('rhold').setAttribute('aria-pressed',rHold);$('rlanes').setAttribute('aria-pressed',!!rLanes);
+  if(rv)setT($('fig-t'),'in '+rName(rD)+'\n'+(rMode?'alone':(rD+1)+' deep')+(rHold?', held':''));
+  $('n-hits').value=Math.round(1000*q[1]/q[0]);$('n-steps').value=Math.round(1000*Math.max(0,l.indexOf(q[0]))/(l.length-1));$('n-turn').value=Math.round(1000*q[2]/Math.max(1,q[0]-1));$('n-eject').value=Math.round(rEject*1000);$('n-pull').value=Math.round(rPull*1000);
+  setT($('n-hits-o'),q[1]+' of '+q[0]);setT($('n-steps-o'),q[0]+(q[0]%16?'':', '+(q[0]===16?'1 bar':q[0]/16+' bars')));setT($('n-turn-o'),String(q[2]));setT($('n-eject-o'),Math.round(rEject*100)+'%');setT($('n-pull-o'),rPull<.02?'always out':rPull>.98?'always in':Math.round(rPull*100)+'% in');
+  {const c=$('nselc').children;if(c[4])c[4].textContent=rName(3)}}
+
 /* where row q lies. Only one ring shows at a time, so each lane is tall enough for a thumb: the five drums, or the stab, the guitars and the bass, the bass with one and six tenths of a lane so its line has room to rise and fall. A row that is not showing has no place */
 const figGeo=(H,q)=>{const T=H-FTOP-2;if(figView)return q===7?[FTOP,T]:null;if(q>4)return null;const u=T/5;return[FTOP+u*q,u]};
-function figDraw(run){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+function figDraw(run){if(!figView){ringDraw();return}const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const c=cv.getContext('2d'),W=r.width,H=r.height,span=W-FX0-4,on=[kOn&&kLvl>0,dLvl>0,dLvl>0,dLvl>0,dLvl>0,sLvl>0,fz&&gLvl>0&&gFeed!==1&&PICKS[gMode][1]>0,bLvl>0],NB=bassNotes().length;
   c.setTransform(dp,0,0,dp,0,0);c.globalAlpha=1;c.fillStyle=C.paper||'#fff';c.fillRect(0,0,W,H);
   const live=!!run&&playing&&ctx,st=live?Math.floor(beatPos(ctx.currentTime)*hpNow()*4):-1;
@@ -1274,7 +1408,7 @@ function figDraw(run){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)ret
   c.globalAlpha=1}
 let bassLast=1;
 /* a touch on a lane opens its row in the editor, at the bar that was touched; a touch on a lane's name strikes its sound */
-fcv.addEventListener('pointerdown',ev=>{ev.preventDefault();const r=fcv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let q=figView?7:4;for(let k=figView?7:0;k<(figView?8:5);k++){const g=figGeo(r.height,k);if(y<g[0]+g[1]){q=k;break}}
+fcv.addEventListener('pointerdown',ev=>{ev.preventDefault();if(!figView){ringDown(ev);return}const r=fcv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let q=figView?7:4;for(let k=figView?7:0;k<(figView?8:5);k++){const g=figGeo(r.height,k);if(y<g[0]+g[1]){q=k;break}}
   if(x<FX0){if(rngPost&&q!==6)rngPost({tap:q<5?q:q===5?6:5});return}
   const n=(q?FIG.r[q]:kRow()).length;edOpen(q,clamp(Math.floor((x-FX0)/((r.width-FX0-4)/n)),0,n-1))});
 /* ---- the editor: one row, opened up as pads ----
@@ -1371,12 +1505,12 @@ $('kit-new').addEventListener('click',kitNew);$('kit-back').addEventListener('cl
 $('kitfile').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;setT($('kit-msg'),'Reading '+f.name+' \u2026');await loadFile(f);
   if(lOwn&&lName===f.name){if(!kitOn)snKind=2;kitOn=1;paintCtl();paintOut();touch()}else setT($('kit-msg'),'That file could not be read as sound.')});
 function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+x.toFixed(1)),lo0=fs.length?fs[0]:base,hi0=fs.length?fs[fs.length-1]:base;
-  return{on:!!playing,kick:!!playing&&kOn,kt:kKind,kk:kitKick,sn:snKind===2&&!(kitOn&&KIT)?0:snKind,kfT:+kf().toFixed(2),snl:+(7*snLvl*snLvl).toFixed(3),klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,slev:0,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3),shim:sShim,soft:sSoft,bs:bassNotes(),dlev:+(2.2*dLvl*dLvl).toFixed(3),lo:+foldTo(lo0,95).toFixed(1),hi:+foldTo(hi0,720).toFixed(1),grit:mGrit,kit:kitOn&&KIT?1:0,kspd:+(.5+kitSpd).toFixed(3),klen:+kitLen.toFixed(3),kdraw:kitDraw,listen:mListen,sev:SEV[sEvery]}}
+  return{nest:true,eject:+rEject.toFixed(3),pull:+rPull.toFixed(3),nmode:rMode,nhold:rHold||!!rTouch,on:!!playing,kick:!!playing&&kOn,kt:kKind,kk:kitKick,sn:snKind===2&&!(kitOn&&KIT)?0:snKind,kfT:+kf().toFixed(2),snl:+(7*snLvl*snLvl).toFixed(3),klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,slev:0,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3),shim:sShim,soft:sSoft,bs:bassNotes(),dlev:+(2.2*dLvl*dLvl).toFixed(3),lo:+foldTo(lo0,95).toFixed(1),hi:+foldTo(hi0,720).toFixed(1),grit:mGrit,kit:kitOn&&KIT?1:0,kspd:+(.5+kitSpd).toFixed(3),klen:+kitLen.toFixed(3),kdraw:kitDraw,listen:mListen,sev:SEV[sEvery]}}
 /* Scenes. A scene is the figure and the origin (where it is and how it travels), with how the kick, the snare, the guitars, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
    While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
 const plPath=a=>a.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),plPathIn=a=>a.slice(0,800).map(p=>({t:+p.t||0,x:clamp(+p.x||0,0,1),y:clamp(+p.y||0,0,1)}));
-const plTake=()=>({dr:1,sShim,sSoft,gVoice,gCond,gSpr,gTune,gDrone,gBright,dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg})),gRing,depth,wander,resetN,wave,fm,fmr,wob,wobr,equal,notePrev,nFlip,space,hx:+hx.toFixed(4),hy:+hy.toFixed(4),ha:+ha.toFixed(4),face,headMode,headN,ancX:+ancX.toFixed(4),ancY:+ancY.toFixed(4),path:plPath(path),orgPath:plPath(orgPath),ox,oy,orgMode,orgN,oR:+oR.toFixed(4),oAx:+oAx.toFixed(4),oAy:+oAy.toFixed(4),fig:JSON.parse(JSON.stringify(FIG)),kFour,kKind,kOn,kLvl,bLvl,sLvl,dLvl,snLvl,sOct,sLen,r3Swing,mGrit,mListen,eLvl,eTime,bOct,kitKick,snKind,fz,gFeed,gMode,gGain,gBlur,gGlide,gTone,gLvl,gPan,gTw,gTrem,gSlap,gSp,tonesLvl,noteSet,R3:R3.map(q=>q.slice()),gK,gN,gRot,lOne,lHold,lEvery,pOn:false,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
+const plTake=()=>({dr:1,RG:RG.map(q=>q.slice()),KR:KR.slice(),rMode,rEject,rPull,sShim,sSoft,gVoice,gCond,gSpr,gTune,gDrone,gBright,dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg})),gRing,depth,wander,resetN,wave,fm,fmr,wob,wobr,equal,notePrev,nFlip,space,hx:+hx.toFixed(4),hy:+hy.toFixed(4),ha:+ha.toFixed(4),face,headMode,headN,ancX:+ancX.toFixed(4),ancY:+ancY.toFixed(4),path:plPath(path),orgPath:plPath(orgPath),ox,oy,orgMode,orgN,oR:+oR.toFixed(4),oAx:+oAx.toFixed(4),oAy:+oAy.toFixed(4),fig:JSON.parse(JSON.stringify(FIG)),kFour,kKind,kOn,kLvl,bLvl,sLvl,dLvl,snLvl,sOct,sLen,r3Swing,mGrit,mListen,eLvl,eTime,bOct,kitKick,snKind,fz,gFeed,gMode,gGain,gBlur,gGlide,gTone,gLvl,gPan,gTw,gTrem,gSlap,gSp,tonesLvl,noteSet,R3:R3.map(q=>q.slice()),gK,gN,gRot,lOne,lHold,lEvery,pOn:false,pLvl,lBpk,lTone,lGrit,lWow,lGrav,lSnip,lFade,lDuck,lStag});
 function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFinite(v)?clamp(v,lo,hi):cur,ix=(v,arr,cur)=>Number.isInteger(v)&&arr[v]!==undefined?v:cur;
   /* the notes: the set, Western tuning or not, the second set and how often the two change places */
   const full=Array.isArray(q.dots)&&Number.isInteger(q.noteSet)&&!!SETS[q.noteSet];
@@ -1394,7 +1528,7 @@ function plPut(q){if(!q)return;const n=(v,cur,lo,hi)=>typeof v==='number'&&isFin
   kitKick=ix(q.kitKick,[0,1,2],kitKick);if(q.snKind===0||q.snKind===1||(q.snKind===2&&kitOn))snKind=q.snKind;gRing=n(q.gRing,gRing,0,1);sShim=n(q.sShim,sShim,0,1);sSoft=n(q.sSoft,sSoft,0,1);if(q.gVoice===0||q.gVoice===1)gVoice=q.gVoice;gCond=n(q.gCond,gCond,0,1);gSpr=n(q.gSpr,gSpr,-1,1);gTune=n(q.gTune,gTune,0,1);gDrone=n(q.gDrone,gDrone,0,1);gBright=n(q.gBright,gBright,0,1);gTw=n(q.gTw,gTw,0,1);gTrem=n(q.gTrem,gTrem,0,1);gSlap=n(q.gSlap,gSlap,0,1);gSp=n(q.gSp,gSp,0,1);figEdited=false;
   if(Array.isArray(q.R3)&&q.R3.length===3)R3=q.R3.map((r,i)=>{const N=R3STEPS.includes(r[0])?r[0]:R3[i][0];return[N,clamp(Math.round(r[1])||0,0,N),clamp(Math.round(r[2])||0,0,N-1),r[3]?1:0]});
   kKind=q.kKind===0?0:1;kOn=q.kOn!==false;kLvl=n(q.kLvl,kLvl,0,1);bLvl=n(q.bLvl,bLvl,0,1);sLvl=n(q.sLvl,sLvl,0,1);sOct=ix(q.sOct,[0,1,2,3],sOct);sLen=n(q.sLen,sLen,0,1);r3Swing=n(q.r3Swing,r3Swing,.5,.75);
-  fz=q.fz!==false&&(q.dr===1||q.gFeed===1||q.gFeed===2);gFeed=1;gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
+  fz=q.fz!==false&&(q.dr===1||q.gFeed===1||q.gFeed===2);gFeed=1;if(ringOk(q.RG,q.KR)){RG=q.RG.map(x=>x.slice(0,3));KR=q.KR.slice(0,3)}if(q.rMode===0||q.rMode===1)rMode=q.rMode;rEject=n(q.rEject,rEject,0,1);rPull=n(q.rPull,rPull,0,1);gMode=ix(q.gMode,PICKS,gMode);if(GSTEPS.includes(q.gN))gN=q.gN;gK=clamp(Math.round(n(q.gK,gK,0,gN)),0,gN);gRot=clamp(Math.round(n(q.gRot,gRot,0,gN-1)),0,gN-1);
   gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=n(q.gLvl,gLvl,0,1);gPan=n(q.gPan,gPan,0,1);if(q.lOne===0||q.lOne===1)lOne=q.lOne;lHold=ix(q.lHold,HOLDS,lHold);lEvery=ix(q.lEvery,EVERY,lEvery);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);lGrav=n(q.lGrav,lGrav,0,1);lSnip=ix(q.lSnip,SNIPS,lSnip);lFade=n(q.lFade,lFade,0,1);lDuck=n(q.lDuck,lDuck,0,1);if(q.lStag===0||q.lStag===1)lStag=q.lStag;
   pOn=false;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(!flipOn()&&q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
@@ -1425,13 +1559,13 @@ function plAsk(i){plSeg=null;if(!PL[i])return;
   if(!chRun()||(lineK===0&&!fCap)||plWant===i){plWant=-1;fillCancel();plGo(i,null);return}   /* at once: nothing playing, set so, or a second touch on the one that waits */
   const s=chStep(),P=(lineK===2||fCap)?padSteps():16,o=(lineK===2||fCap)?fOrg:0;let line=o+(Math.floor((s-o)/P)+1)*P;if(line-s<.06*fbCur*hpNow()*4)line+=P;
   if(plWant>=0)fillCancel();plWant=i;plWantAt=line;fillPlan(line);paintPlaces()}
-/* Bath: a place to start from. Where there is room it is made as a new scene, so the one you were in is kept. Slow, soft and consonant: the Thump on every beat, no snare, the shaker far back, sine tones on the root, the fifth and the third
+/* Bath: a place to start from. Where there is room it is made as a new scene, so the one you were in is kept. Slow, soft and consonant: the Thump on every beat, the skin three times in four bars, the shaker far back on the offbeats, no wood and no snare, sine tones on the root, the fifth and the third
    swelling slowly, the low bass line, nothing through the amplifier, the room on. The tempo is the page's, not a scene's: it takes the division that brings the kick nearest 58 a minute */
 function bathTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}
   const q=plTake(),tw=n=>new Array(n).fill(2),z=n=>new Array(n).fill(0),sh=z(16),st=z(32);for(let i=2;i<16;i+=4)sh[i]=1;st[0]=3;
   Object.assign(q,{noteSet:0,equal:false,notePrev:-1,nFlip:0,dots:[{c:4,r:1,vol:.75,k:0,sg:0},{c:8,r:2,vol:.55,k:0,sg:0},{c:6,r:1,vol:.5,k:0,sg:0}],wave:'sine',depth:.6,wander:.15,fm:0,wob:0,tonesLvl:.75,ox:4,oy:0,orgMode:'still',
     fig:{r:[[3].concat(z(15)),z(16),z(16),z(16),sh,st,z(16),BASS0.slice()],p:[tw(8),tw(8),tw(8),tw(8),tw(8),tw(16),tw(8),tw(16)]},
-    kFour:1,kKind:0,kOn:true,kLvl:.5,dLvl:.3,mGrit:0,mListen:.5,bLvl:.5,bOct:1,sLvl:.55,sLen:.85,sShim:.35,sSoft:.6,sOct:2,eLvl:.3,fz:false});
+    kFour:1,kKind:0,kOn:true,kLvl:.5,dLvl:.3,mGrit:0,mListen:.5,bLvl:.5,bOct:1,sLvl:.55,sLen:.85,sShim:.35,sSoft:.6,sOct:2,eLvl:.3,fz:false,RG:[[64,3,0],[16,4,2],[12,0,0],[10,0,0]],KR:[16,4,0],rMode:0,rEject:.3,rPull:.5});rD=1;if(rngPost)rngPost({go:1});
   plWant=-1;plPut(q);{let best=div,bd=1e9;DIVS.forEach((d,i)=>{const e=Math.abs(base/d*60-58);if(e<bd){bd=e;best=i}});div=best;kHpb=1;kOct=1}
   rev=true;$('rev').checked=true;if(ctx)wet.gain.setTargetAtTime(.6,ctx.currentTime,.15);paintPlaces();paintCtl();paintOut();touch()}
 $('try-bath').addEventListener('click',bathTry);
@@ -1469,7 +1603,7 @@ fmv.addEventListener('pointerdown',ev=>{ev.preventDefault();if(fCap)return;const
   if(i<n)FORMP[i]=(Math.min(FORMP[i]|0,PL.length-1)+1)%PL.length;else if(i===n&&n<FORMMAX)FORMP.push(FORMP[n-1]|0);else return;paintOut();touch()});
 $('fm-less').addEventListener('click',()=>{if(fCap||FORMP.length<2)return;FORMP.pop();paintOut();touch()});
 $('fm-cap').addEventListener('click',()=>{if(fCap)capStop();else capStart()});
-function rngTick(){for(const q of [5,6])if(FIG.r[q].some(v=>v))FIG.r[q]=FIG.r[q].map(()=>0);chTick();if(!rngPost){rngAt=null;return}if(kitSent!==kitVer){kitSent=kitVer;rngPost(kitMsg())}const q=rngP(),fr=[kRow(),FIG.r[1],FIG.r[2],FIG.r[3],FIG.r[4],FIG.r[7],FIG.r[5].map(()=>0)],key=JSON.stringify([q,fr]);if(key===rngKey){rngAt=null;return}rngKey=key;rngPost(rngAt!=null?{fig:fr,p:q,at:rngAt}:{fig:fr,p:q});rngAt=null;
+function rngTick(){for(const q of [5,6])if(FIG.r[q].some(v=>v))FIG.r[q]=FIG.r[q].map(()=>0);chTick();if(!rngPost){rngAt=null;return}if(kitSent!==kitVer){kitSent=kitVer;rngPost(kitMsg())}const q=rngP(),fr=[kRow(),FIG.r[1],FIG.r[2],FIG.r[3],FIG.r[4],FIG.r[7],FIG.r[5].map(()=>0)],key=JSON.stringify([q,fr,RG,KR]);if(key===rngKey){rngAt=null;return}rngKey=key;rngPost(rngAt!=null?{fig:fr,p:q,nrings:RG,nkrg:KR,at:rngAt}:{fig:fr,p:q,nrings:RG,nkrg:KR});rngAt=null;
   if(kickBus)kickBus.gain.setTargetAtTime(0,ctx.currentTime,.02)}
 function rngPaint(){paintPlaces();const i=r3Sel,q=R3[i],lv=[kLvl,bLvl,sLvl][i];setT($('rroam'),fCap?'Capturing':chMode===1?'Form':chMode===2?'Roam '+ROAMS[plRoam]:'By hand');$('rroam').setAttribute('aria-pressed',winOpen==='form');
   setT($('r3-lvl-o'),Math.round(lv*100)+'%'+(i===0&&!kOn?' out':''));setT($('r3-oct-o'),SREG[sOct]);setT($('r3-len-o'),sLenS().toFixed(2)+' s');$('s-shim').value=Math.round(sShim*1000);$('s-soft').value=Math.round(sSoft*1000);setT($('s-shim-o'),sShim<.005?'none':(.25+2.75*sShim).toFixed(1)+' a second');setT($('s-soft-o'),sSoft<.005?'none':Math.round(sSoft*100)+'%');
@@ -1740,7 +1874,7 @@ function paintPads(){
   setT($('ltone-o'),lTone>.995?'open':Math.round(500*Math.pow(36,lTone))+' Hz');setT($('lgrit-o'),lGrit<.005?'clean':Math.round(lGrit*100)+'%');setT($('lwow-o'),lWow<.005?'steady':Math.round(lWow*100)+'%');{const k=gravK();setT($('lgrav-o'),lGrav<.005?'off':'half in '+(k<10?k.toFixed(1):Math.round(k)));const m=SNIPS[lSnip];setT($('lsnip-o'),!m?'varies':m===1?'whole':'1/'+m);setT($('lfade-o'),Math.round(lFade*100)+'%');setT($('lduck-o'),lDuck<.005?'none':lDuck>.995?'cut':'−'+(-20*Math.log10(1-lDuck)).toFixed(0)+' dB');setT($('lhold-o'),HOLDN[lHold]);
     {const pc=x=>Math.round(x*100)+'%',bars=figSpan()/16;setT($('d-lvl-o'),pc(dLvl));setT($('sn-lvl-o'),pc(snLvl));setT($('e-lvl-o'),eLvl<.005?'off':pc(eLvl));setT($('m-listen-o'),mListen<.005?'a sequencer':pc(mListen));setT($('m-swing-o'),Math.round(r3Swing*100)+'%');setT($('m-grit-o'),mGrit<.005?'none':pc(mGrit));setT($('m-stray-o'),mStray<.03?'by the book':Math.abs(mStray-.5)<.03?'the usual odds':mStray>.97?'anywhere':pc(mStray));setT($('m-soct-o'),SREG[sOct]);setT($('kit-spd-o'),(.5+kitSpd).toFixed(2)+'×');setT($('kit-len-o'),Math.round(kitLen*100)+'%');setT($('kit-msg'),lOwn?lName:'the stand-in break');$('kit-back').disabled=!KITH.length;
       setT($('kit-t'),KIT?KIT.sl.length+(KIT.even?' even cuts':' hits found'):'no hits found');setT($('m-slen-o'),sLenS().toFixed(2)+' s');
-      setT($('fig-t'),'round in\n'+(bars===1?'1 bar':(Number.isInteger(bars)?bars:bars.toFixed(1))+' bars'));$('fig-back').disabled=!FIGH.length;$('ed-back').disabled=!FIGH.length;
+      setT($('fig-t'),'round in\n'+(bars===1?'1 bar':(Number.isInteger(bars)?bars:bars.toFixed(1))+' bars'));$('fig-back').disabled=!FIGH.length;ringPaint();$('ed-back').disabled=!FIGH.length;
       {const pgs=Math.ceil(Math.min(FORMMAX,FORMP.length+1)/16);if(fmPage>=pgs)fmPage=pgs-1;$('fmpagec').hidden=pgs<2;[...$('fmpagec').children].forEach((b,i)=>{b.hidden=i>=pgs;b.textContent=(i*16+1)+'\u2013'+(i*16+16);b.setAttribute('aria-pressed',i===fmPage)});
         setT($('fm-t'),fCap?'Capturing: '+FORMP.length+(FORMP.length===1?' pad':' pads')+' so far. Change scenes by hand; press Stop when done.':FORMP.length+(FORMP.length===1?' pad':' pads')+' of '+fUnit+(fUnit===1?' bar':' bars')+': '+FORMP.length*fUnit+' bars'+(chMode===1?', going round.':'. Choose The form to play it.'));
         setT($('fm-cap'),fCap?'Stop':'Capture');$('fm-cap').setAttribute('aria-pressed',!!fCap);$('fm-less').disabled=!!fCap||FORMP.length<2;$('roamrow').hidden=chMode!==2;$('linerow').hidden=chMode!==0;
@@ -1759,7 +1893,7 @@ function paintEngine(){const pg='on the page thread, because the audio thread wi
 (async()=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,128,44100);if(!oc.audioWorklet||/pagethread/.test(location.search))throw 0;
   await oc.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));canThread=true}catch(e){canThread=false}paintEngine()})();
 /* each aspect's controls live in a window; a button in the bottom bar opens and closes it, one at a time */
-const WINS=['levels','beat','tones','fuzz','origin','space','pads','rings','kit','edit','form','takes'];let winOpen='',hints=false;
+const WINS=['levels','beat','tones','fuzz','origin','space','pads','rings','kit','ring','edit','form','takes'];let winOpen='',hints=false;
 function paintWins(){for(const id of WINS){const on=winOpen===id;$('w-'+id).hidden=!on;$('b-'+id).setAttribute('aria-pressed',on)}$('wins').classList.toggle('hints',hints);for(const q of document.querySelectorAll('.win-q'))q.setAttribute('aria-pressed',hints);document.documentElement.style.setProperty('--barh',$('bar').offsetHeight+'px')}
 function setWin(id){winOpen=id;paintWins();if(id)$('w-'+id).scrollTop=0;touch()}
 function paintCtl(){fuzzCtl();rngCtl();
@@ -1786,7 +1920,7 @@ slide('g-ring',x=>{gRing=x;strKey=''});slide('g-tw',x=>{gTw=x;strKey=''});slide(
 GSETS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',()=>{const v=q[1];fz=true;gFeed=v.gFeed;if(v.gMode!=null)gMode=v.gMode;if(v.gK!=null){gK=v.gK;gN=v.gN;gRot=v.gRot}gGain=v.gGain;gBlur=v.gBlur;gGlide=v.gGlide;gTone=v.gTone;gRing=1;if(v.gVoice!=null)gVoice=v.gVoice;if(v.gVoice===1){gCond=.85;gSpr=.5;gTune=.8;gDrone=.7;gBright=.25}gTw=v.gTw||0;gTrem=v.gTrem||0;gSlap=v.gSlap||0;gSp=v.gSp||0;gSet=0;ampSet();paintCtl();paintOut();touch()});$('gsets').appendChild(b)});
 slide('r3-lvl',x=>{if(r3Sel===0)kLvl=x;else if(r3Sel===1)bLvl=x;else sLvl=x;$('k-lvl').value=Math.round(kLvl*1000);$('b-lvl').value=Math.round(bLvl*1000);$('s-lvl').value=Math.round(sLvl*1000)});
 slide('b-lvl',x=>{bLvl=x;if(r3Sel===1)$('r3-lvl').value=Math.round(x*1000)});slide('s-lvl',x=>{sLvl=x;if(r3Sel===2)$('r3-lvl').value=Math.round(x*1000)});
-slide('r3-oct',x=>{sOct=Math.round(x*3)});slide('r3-len',x=>{sLen=x});slide('s-shim',x=>{sShim=x});slide('s-soft',x=>{sSoft=x});slide('g-cond',x=>{gCond=x});slide('g-spr',x=>{const v=2*x-1;gSpr=Math.abs(v)<.04?0:v});slide('g-tune',x=>{gTune=x});slide('g-drone',x=>{gDrone=x});slide('g-bright',x=>{gBright=x});slide('r3-swing',x=>{r3Swing=.5+.25*x});
+slide('r3-oct',x=>{sOct=Math.round(x*3)});slide('r3-len',x=>{sLen=x});slide('s-shim',x=>{sShim=x});slide('n-hits',x=>{const q=rq();q[1]=Math.round(x*q[0])});slide('n-steps',x=>{const q=rq(),l=rList(),n=l[Math.round(x*(l.length-1))];if(n!==q[0]){q[1]=Math.min(n,Math.round(q[1]*n/q[0]));q[2]=q[2]%n;q[0]=n}});slide('n-turn',x=>{const q=rq();q[2]=Math.round(x*(q[0]-1))});slide('n-eject',x=>{rEject=x});slide('n-pull',x=>{rPull=x});$('rhold').addEventListener('click',()=>{rHold=!rHold;ringPaint();touch()});$('rlanes').addEventListener('click',()=>{rLanes=rLanes?0:1;ringPaint();touch()});fcv.addEventListener('pointermove',ringDrag);fcv.addEventListener('pointerup',ringUp);fcv.addEventListener('pointercancel',ringUp);slide('s-soft',x=>{sSoft=x});slide('g-cond',x=>{gCond=x});slide('g-spr',x=>{const v=2*x-1;gSpr=Math.abs(v)<.04?0:v});slide('g-tune',x=>{gTune=x});slide('g-drone',x=>{gDrone=x});slide('g-bright',x=>{gBright=x});slide('r3-swing',x=>{r3Swing=.5+.25*x});
 slide('r3-hits',x=>{const q=R3[r3Sel];q[1]=Math.round(x*q[0]);if(r3Sel===0&&kKind!==1){kKind=1;for(const f of paints)f()}});slide('r3-steps',x=>{const q=R3[r3Sel],l=R3STEPS;q[0]=l[Math.round(x*(l.length-1))];q[1]=Math.min(q[1],q[0]);q[2]=Math.min(q[2],q[0]-1);rngCtl()});slide('r3-turn',x=>{const q=R3[r3Sel];q[2]=Math.round(x*(q[0]-1))});
 $('rroam').addEventListener('click',()=>$('b-form').click());
 for(const cv of[$('r3c'),$('r3w')]){cv.addEventListener('pointerdown',r3Down);cv.addEventListener('pointermove',r3Drag);cv.addEventListener('pointerup',r3Up);cv.addEventListener('pointercancel',r3Up)}
@@ -1878,7 +2012,7 @@ $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
 /* ---------- saving and reloads ---------- */
 const KEY='driftdrifter.v1';
-const snap=()=>({v:3,dr:1,win:winOpen,hints,tonesLvl,r3v:2,chMode,lineK,fUnit,FORMP,fillK,edNote,roamN:ROAMS[plRoam],roamLast,sShim,sSoft,gVoice,gCond,gSpr,gTune,gDrone,gBright,gRing,snLvl,kitKick,snKind,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,kFour,mStray,figView,bOct,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
+const snap=()=>({v:3,dr:1,RG,KR,rD,rMode,rEject,rPull,rHold,rLanes,win:winOpen,hints,tonesLvl,r3v:2,chMode,lineK,fUnit,FORMP,fillK,edNote,roamN:ROAMS[plRoam],roamLast,sShim,sSoft,gVoice,gCond,gSpr,gTune,gDrone,gBright,gRing,snLvl,kitKick,snKind,gTw,gTrem,gSlap,gSp,kitOn,kitSpd,kitLen,kitDraw,kitPools:kitWant||kitPools,kitFor:kitWant?kitWantFor:kitFor,fig:FIG,figh:FIGH.slice(-8),dLvl,mGrit,mListen,sEvery,eLvl,eTime,figKind,kFour,mStray,figView,bOct,gPan,lOne,lHold,lEvery,lGrav,lSnip,lFade,lDuck,lStag,R3,kKind,bLvl,sLvl,sOct,sLen,r3Swing,r3Sel,plRoam,plI,PL:(PL.length?(PL[plI]=plTake(),PL):PL),noteSet,equal,notePrev,nFlip,fz,gFeed,gMode,gK,gN,gRot,gGain,gBlur,gGlide,gTone,gLvl,pOn,pLvl,putK,lBeats,lBpk,lTone,lGrit,lWow,ox,oy,orgMode,orgN,orgPath:orgPath.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),hissLvl,vol,base,div,depth,wander,resetN,wave,fm,fmr,wob,wobr,rev,hiss,kOn,kLvl,kOct,kHpb,space,hx,hy,ha,face,headMode,headN,recVid,path:path.map(q=>({t:+q.t.toFixed(3),x:+q.x.toFixed(4),y:+q.y.toFixed(4)})),dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))});
 function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let booted=false;
 function boot(data){
@@ -1888,7 +2022,7 @@ function boot(data){
   if(!s){try{const x=JSON.parse(null||'null');if(x&&x.v===3)s=x}catch(e){}}   /* a first visit starts from Drift canon as it was left, where that page shares this site */
   if(!s){try{const x=JSON.parse(null||'null');if(x&&x.v===3){s=x;delete s.dots;delete s.ox;delete s.oy;delete s.win;s.orgMode='still'}}catch(e){}}   /* a first visit takes its levels, tempo and loop settings from Drift screw, where that page shares this site, and starts with its own dots */
   if(s){const num=(k,lo,hi,cur)=>typeof s[k]==='number'?clamp(s[k],lo,hi):cur,idx=(k,arr,cur)=>Number.isInteger(s[k])&&arr[s[k]]!==undefined?s[k]:cur;
-    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false&&(s.dr===1||s.gFeed===1||s.gFeed===2);gFeed=1;notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
+    if(Number.isInteger(s.noteSet)&&SETS[s.noteSet]){noteSet=s.noteSet;RAT=SETS[noteSet][1];NC=RAT.length}equal=s.equal===true;fz=s.fz!==false&&(s.dr===1||s.gFeed===1||s.gFeed===2);gFeed=1;if(ringOk(s.RG,s.KR)){RG=s.RG.map(q=>q.slice(0,3));KR=s.KR.slice(0,3)}if([0,1,2,3].includes(s.rD))rD=s.rD;if(s.rMode===0||s.rMode===1)rMode=s.rMode;rEject=num('rEject',0,1,rEject);rPull=num('rPull',0,1,rPull);rHold=s.rHold===true;rLanes=s.rLanes?1:0;notePrev=Number.isInteger(s.notePrev)&&SETS[s.notePrev]?s.notePrev:-1;nFlip=idx('nFlip',FLIPS,nFlip);
     if(s.gMode==null&&Number.isInteger(s.gPick)){gMode=s.gPick===4?2:0;if(s.gPick>=0&&s.gPick<4){gN=16;gK=[1,4,8,16][s.gPick];gRot=0}}   /* settings saved before the ring: once a bar, on the kick, twice and four times a kick are 1, 4, 8 and 16 hits of 16 */
     else{gMode=idx('gMode',PICKS,gMode);if(GSTEPS.includes(s.gN))gN=s.gN;gK=clamp(Math.round(num('gK',0,gN,gK)),0,gN);gRot=clamp(Math.round(num('gRot',0,gN-1,gRot)),0,gN-1)}gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);gGlide=num('gGlide',0,1,gGlide);gTone=num('gTone',0,1,gTone);gPan=num('gPan',0,1,gPan);dLvl=num('dLvl',0,1,dLvl);mGrit=num('mGrit',0,1,mGrit);mListen=num('mListen',0,1,mListen);eLvl=num('eLvl',0,1,eLvl);sEvery=Math.round(num('sEvery',0,3,sEvery));eTime=Math.round(num('eTime',0,3,eTime));figKind='kFour' in s?Math.round(num('figKind',0,4,figKind)):0;kFour=s.kFour===1?1:0;mStray=num('mStray',0,1,mStray);figView=s.figView===1?1:0;bOct=Math.round(num('bOct',0,2,bOct));
     gTw=num('gTw',0,1,gTw);gTrem=num('gTrem',0,1,gTrem);gSlap=num('gSlap',0,1,gSlap);gSp=num('gSp',0,1,gSp);if(!('sShim' in s)){if(typeof s.sLen==='number'){s.sLen*=.6365;sLen=clamp(s.sLen,0,1)}if(Array.isArray(s.PL))for(const q of s.PL)if(q&&typeof q.sLen==='number'&&q.sShim==null){q.sLen*=.6365;q.sShim=0}}sShim=num('sShim',0,1,sShim);sSoft=num('sSoft',0,1,sSoft);
@@ -1923,8 +2057,8 @@ function boot(data){
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',['Off','On'],x=>x,()=>fz?1:0,i=>{gFeed=1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=0}),
     chips('ltryc',LTRY,x=>x[0],loopTryNow,loopTry),chips('lonec',['One at a time','All at once'],x=>x,()=>lOne?0:1,i=>{lOne=i?0:1;texSend()}),chips('leveryc',['Every snap','2nd','4th','8th'],x=>x,()=>lEvery,i=>{lEvery=i;texSend()}),
-    chips('edrowdc',['Kick','Skin','Wood','Snare','Shaker'],x=>x,()=>edQ,i=>{edQ=i;edPage=0;paintOut()}),chips('edrowbc',['Stab','Fuzz','Bass'],x=>x,()=>edQ-5,i=>{edQ=5+i;edPage=0;paintOut()}),chips('edpagec',['Bar 1','Bar 2','Bar 3','Bar 4'],x=>x,()=>edPage,i=>{edPage=i}),chips('roamc',ROAMS.slice(1),x=>String(x),()=>(plRoam||roamLast)-1,i=>{plRoam=roamLast=i+1;chMode=2;plSeg=null;paintOut()}),chips('chmodec',['By hand','The form','Roam'],x=>x,()=>chMode,i=>{if(fCap)capStop();chMode=i;plRoam=i===2?(roamLast||2):0;plSeg=null;fPadSeen=null;if(i!==0&&plWant>=0){plWant=-1;fillCancel()}paintOut()}),chips('linec',['At once','The next bar','The next pad'],x=>x,()=>lineK,i=>{lineK=i}),chips('funitc',FUNITS,x=>String(x),()=>FUNITS.indexOf(fUnit),i=>{fUnit=FUNITS[i];fPadSeen=null;paintOut()}),chips('fillc',['Off','A beat','Half a bar'],x=>x,()=>fillK,i=>{fillK=i;if(!i)fillCancel()}),chips('fmpagec',['1','2','3','4'],x=>x,()=>fmPage,i=>{fmPage=i}),chips('ednotec',[1,2,3,4,5,6,7,8,9],x=>String(x),()=>edNote-1,i=>{edNote=i+1;if(rngPost)rngPost({tap:5,x:i})}),chips('kitsrcc',['Ring','Loop'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;snKind=i?2:snKind===2?0:snKind}paintOut()}),chips('kitkkc',['Tuned','Loop\'s','Both'],x=>x,()=>kitKick,i=>{kitKick=i}),chips('kitsnc',['Snare','Snap','Loop\'s'],x=>x,()=>snKind,i=>{snKind=i}),chips('kitdrawc',['Keeps its hit','Draws again'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
-    chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Drums','Bass'],x=>x,()=>figView,i=>{figView=i}),chips('m-boctc',['Octave down','As it is','Octave up'],x=>x,()=>bOct,i=>{bOct=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Backbeat','Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),chips('kfourc',['The figure','Four on the floor'],x=>x,()=>kFour,i=>{kFour=i;if(i){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),chips('figfourc',['Floor'],x=>x,()=>kFour?0:-1,()=>{kFour=kFour?0:1;if(kFour){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),
+    chips('edrowdc',['Kick','Skin','Wood','Snare','Shaker'],x=>x,()=>edQ,i=>{edQ=i;edPage=0;paintOut()}),chips('edrowbc',['Stab','Fuzz','Bass'],x=>x,()=>edQ-5,i=>{edQ=5+i;edPage=0;paintOut()}),chips('edpagec',['Bar 1','Bar 2','Bar 3','Bar 4'],x=>x,()=>edPage,i=>{edPage=i}),chips('roamc',ROAMS.slice(1),x=>String(x),()=>(plRoam||roamLast)-1,i=>{plRoam=roamLast=i+1;chMode=2;plSeg=null;paintOut()}),chips('chmodec',['By hand','The form','Roam'],x=>x,()=>chMode,i=>{if(fCap)capStop();chMode=i;plRoam=i===2?(roamLast||2):0;plSeg=null;fPadSeen=null;if(i!==0&&plWant>=0){plWant=-1;fillCancel()}paintOut()}),chips('linec',['At once','The next bar','The next pad'],x=>x,()=>lineK,i=>{lineK=i}),chips('funitc',FUNITS,x=>String(x),()=>FUNITS.indexOf(fUnit),i=>{fUnit=FUNITS[i];fPadSeen=null;paintOut()}),chips('fillc',['Off','A beat','Half a bar'],x=>x,()=>fillK,i=>{fillK=i;if(!i)fillCancel()}),chips('fmpagec',['1','2','3','4'],x=>x,()=>fmPage,i=>{fmPage=i}),chips('ednotec',[1,2,3,4,5,6,7,8,9],x=>String(x),()=>edNote-1,i=>{edNote=i+1;if(rngPost)rngPost({tap:5,x:i})}),chips('kitsrcc',['Ring','Loop'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;snKind=i?2:snKind===2?0:snKind}paintOut()}),chips('kitkkc',['Tuned','Loop\'s','Both'],x=>x,()=>kitKick,i=>{kitKick=i}),chips('kitsnc',['Snare','Snap','Loop\'s'],x=>x,()=>snKind,i=>{snKind=i}),chips('nselc',['Kick','Skin','Shaker','Wood','Snare'],x=>x,()=>rSel===4?0:rSel+1,i=>{rSel=i?i-1:4}),chips('nmodec',['Nested','Alone'],x=>x,()=>rMode,i=>{rMode=i}),chips('kitdrawc',['Keeps its hit','Draws again'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
+    chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Rings','Bass'],x=>x,()=>figView,i=>{figView=i}),chips('m-boctc',['Octave down','As it is','Octave up'],x=>x,()=>bOct,i=>{bOct=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Backbeat','Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),chips('kfourc',['The figure','Four on the floor'],x=>x,()=>kFour,i=>{kFour=i;if(i){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),chips('figfourc',['Floor'],x=>x,()=>kFour?0:-1,()=>{kFour=kFour?0:1;if(kFour){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),
     chips('lstagc',['Together','Staggered'],x=>x,()=>lStag,i=>{lStag=i;texSend()}),
     chips('r3selc',R3NAME.concat(['All']),x=>x,()=>r3All?3:r3Sel,i=>{if(i===3)r3All=true;else{r3All=false;r3Sel=i}}),chips('r3kickc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),
     chips('r3bassc',['Lowest tone','Walking'],x=>x,()=>R3[1][3]?1:0,i=>{R3[1][3]=i}),chips('r3stabc',['Whole chord','One tone a hit'],x=>x,()=>R3[2][3]?1:0,i=>{R3[2][3]=i}),
