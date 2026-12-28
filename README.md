@@ -257,3 +257,13 @@ Drift monotonous with two things cut out and its drums put back on Drift ring's 
 - **A first visit starts from Drift monotonous as it was left**: its figure, tones, scenes and loop. A scene or a save that had strings going into the amplifier comes over with the amplifier off; one that had the tones going through it keeps it on.
 
 It installs to a home screen the same way, from `/drift-drifter/`.
+
+## Drift drifted
+
+Drift drifter as it was before its drums went back onto rings, in `drift-drifted/`. Drift drifter itself keeps the rings.
+
+- The drums are the figure again: five lanes (kick, skin, wood, snare, shaker), each a row of steps that goes round at its own length, written by New from the usual odds of a drum kit or by hand as pads, with Floor, Back, and the Beat window's kinds of figure and Stray.
+- Everything else is Drift drifter's: the tones, the bass line under Bass, scenes and the Form window, the kit, the room, recording, and the amplifier, which takes the tones only, has no guitar on the square and is heard from where each tone's circle is. No stab, no Fuzz row voice, no echo.
+- A first visit starts from Drift drifter as it was left, so the figure and the scenes made there before the rings came back are here; failing that, from Drift monotonous.
+
+It installs to a home screen the same way, from `/drift-drifted/`.
