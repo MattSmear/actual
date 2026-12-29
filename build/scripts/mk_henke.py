@@ -199,6 +199,57 @@ rep("  if(s){const num=(k,lo,hi,cur)=>","  s=kOnFix(s);if(s){const num=(k,lo,hi,
 rep("</style>","#reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}\n"
     "#w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}\n"
     "@media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}\n</style>",s.count("</style>"))
+# ---------------- the bass: a sequenced line, and a rubber sound, dry (rubber.js, bass.js) ----------------
+rep("  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;if(cc&&cc.sn)this.sine(i,vel,tap,x);",
+    open(P+'scripts/rubber.js',encoding='utf-8').read()+"  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;if(cc&&cc.sn)this.sine(i,vel,tap,x);else if(cc&&i===5&&this.p.brub)this.rub(vel,tap,x);")
+rep("cell:null,acc:-1,","cell:null,acc:-1,brub:null,bsq:null,")
+rep("this.fq=[];this.ev=[];","this.fq=[];this.ev=[];this.bq=null;this.bl=null;")
+rep("if(!fon(5)){}else if(p.bgen){","if(!fon(5)){}else if(p.bsq)this.seq(s);else if(p.bgen){")
+rep("      else if(v.k===1){const at=.004*sr,","      else if(v.k===13){dead=this.rubRun(v,L,R,a,b);t=v.t}\n      else if(v.k===1){const at=.004*sr,")
+rep("v.fl&&this.G?this.gl:L0,v.fl&&this.G?this.gr:R0,a,b)","v.fl&&this.G?this.gl:v.k===13?SL:L0,v.fl&&this.G?this.gr:v.k===13?SR:R0,a,b)")
+rep("{0:1.07,5:1.9,6:1.55,7:1.2,8:1.5,11:1.6}","{0:1.07,5:1.9,6:1.55,7:1.2,8:1.5,11:1.6,13:1}")
+rep("for(const v of this.v)if(v.row===i&&(v.k===12||(i===5&&v.k===1)))v.rel=1;","for(const v of this.v)if(v.row===i&&(v.k===12||(i===5&&(v.k===1||v.k===13)))){v.rel=1;v.gt=0}")
+rep("      for(const v of this.v)if(v.k===1)v.rel=1;   /* the bass is one voice","      for(const v of this.v)if(v.k===1||v.k===13){v.rel=1;v.gt=0}   /* the bass is one voice")
+# the second pair of channels is the rubber bass's alone here: straight out, no room, no echo
+rep("stabBus.connect(master);{const xs=ctx.createGain();xs.gain.value=.5;stabBus.connect(xs);xs.connect(conv)}","stabBus.connect(master);")
+rep("xs.connect(conv);stabBus.connect(echoIn)}","xs.connect(conv)}")
+# the page
+rep("const DMAX=32,DTAP=",open(P+'scripts/bass.js',encoding='utf-8').read()+"const DMAX=32,DTAP=")
+rep("bs:bassNotes(),","bs:bNotes(),brub:bSnd&&!CL[5].sn?{pl:+bPl.toFixed(3),bt:+bBt.toFixed(3),wv:bWv}:null,bsq:bLine?sqNow():null,")
+rep("$('fig-new').addEventListener('click',bgNew);$('fig-back').addEventListener('click',bgBack);","$('fig-new').addEventListener('click',blNew);$('fig-back').addEventListener('click',blBack);")
+rep("$('fignb').hidden=!b;$('fig-back').disabled=!BCH.length;","$('fignb').hidden=!b;$('fig-back').disabled=!(bLine?SQH:BCH).length;")
+rep("const cw=G.sw/n;for(let j=0;j<n;j++){const x=G.sx+j*cw;if(j%4===0&&n%4===0&&j)","if(bass&&bLine){sqDraw(g,G,live,pos,run);return}\n    const cw=G.sw/n;for(let j=0;j<n;j++){const x=G.sx+j*cw;if(j%4===0&&n%4===0&&j)")
+rep("pat=drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=","pat=i===5&&bLine?sqNow().e:drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=")
+rep("['Bass','Sine']],","['Round','Rubber','Sine']],")
+rep("i===0?kitKick:i===4?snKind:0,plSet","i===0?kitKick:i===4?snKind:i===5?bSnd:0,plSet")
+rep("else if(i===4)snKind=k}}","else if(i===4)snKind=k;else if(i===5)bSnd=k}}")
+rep("function cellPaint(){flCtl();","function cellPaint(){flCtl();bCtl();")
+rep("CLN(.5,{b12:1})]","CLN(.66,{b12:1})]")
+# saves, scenes, Bath, Reset
+rep("({dr:1,CL:clCopy(CL),FL:flCopy(FL),","({dr:1,...bState(),CL:clCopy(CL),FL:flCopy(FL),")
+rep("CL:clCopy(CL),FL:flCopy(FL),cAcc,fMode,","...bState(),CL:clCopy(CL),FL:flCopy(FL),cAcc,fMode,")
+rep("if(drOk(q.DR))DR=drFix(q.DR);","if(drOk(q.DR))DR=drFix(q.DR);bPut(q,false);")
+rep("if(drOk(s.DR))DR=drFix(s.DR);","if(drOk(s.DR)){DR=drFix(s.DR);bPut(s,true)}")
+rep("BC:{n:[1],r:0}});","BC:{n:[1],r:0},bLine:0,bSnd:0});")
+rep("KITH=[];BCH=[];","KITH=[];BCH=[];SQH=[];")
+rep("  flInit();\n","  flInit();bInit();\n")
+rep("chips('flevc',FLEV,","chips('blinec',['By rule','Sequence'],x=>x,()=>bLine,i=>bLineSet(i)),chips('bpvc',BPV,x=>x?String(x):'Off',()=>bPv,i=>{bPv=i}),chips('bwvc',['Saw','Pulse'],x=>x,()=>bWv,i=>{bWv=i}),chips('flevc',FLEV,")
+# the windows
+rep('<p class="sub">Tempo</p>\n',"""<p class="sub">Bass line</p>
+<div class="brow"><span id="bline-l">Line</span><div class="chips" id="blinec" role="group" aria-labelledby="bline-l"></div><span class="cbtn"><button type="button" id="bl-new">New</button><button type="button" id="bl-back">Back</button></span></div>
+<div class="brow" id="bpvrow"><span id="bpv-l">Push, bars</span><div class="chips" id="bpvc" role="group" aria-labelledby="bpv-l"></div></div>
+<p class="dim hint">Sequence is a tight loop of sixteenths on two or three notes: the root, leaps to its octave, sometimes the fifth or a note close by, always from the square. Accents fall between the beats, and once or twice a bar a note slides into the next. The bass's Hits fader is how many of the steps are struck. The beats, where the kick is, are the last to be filled. Steps is how long the loop is, and Turn slides it against the drums. New draws another line and Back returns. Push: every so many bars, the second half of the bar comes a sixteenth early, into the line. By rule is the bass as it was. In the strip, a block is as tall as its note is high, dark for an accent, and joined to the next where it slides.</p>
+<p class="sub">Tempo</p>
+""")
+i=s.index('<div id="clbass" hidden>'); j=s.index('</div>\n',s.index('<p class="dim hint">',i)); K=s[i:j]
+rows=re.findall(r'<div class="brow">.*?</div></div>',K,re.S); assert len(rows)==2,len(rows)
+s=s[:i]+'<div id="clbass" hidden>'+rows[0]+'<div id="bround">'+rows[1]+"""</div><div id="brub"><div class="mix" role="group" aria-label="The rubber bass">
+  <label for="b-pl">Pluck</label><input id="b-pl" type="range" min="0" max="1000" step="1"><output id="b-pl-o" for="b-pl"></output>
+  <label for="b-bt">Bite</label><input id="b-bt" type="range" min="0" max="1000" step="1"><output id="b-bt-o" for="b-bt"></output>
+</div><div class="brow"><span id="bwv-l">Wave</span><div class="chips" id="bwvc" role="group" aria-labelledby="bwv-l"></div></div></div>"""+K[K.index('<p class="dim hint">'):].replace('<p class="dim hint">','<p class="dim hint">Round is the bass as it was. Rubber is a small analogue synthesizer: a saw or a pulse through a filter that snaps shut on every note, its root between 80 and 160 Hz, and it goes straight out with no room on it. Pluck is how long the snap lasts. Bite is how far the filter opens and how much it rings. ',1)+s[j:]
+rep('<button type="button" id="try-bath">Bath</button>','<button type="button" id="try-bath">Bath</button><button type="button" id="try-motor">Motor</button>')
+rep('<p class="dim hint">Bath sets a slow, soft place',"<p class=\"dim hint\">Motor is the opposite of Bath: a dry sequenced bass carrying the beat, with the kick on the beats, the shaker between them, the snare on two and four and nothing else, under your tones as they are. The tempo stays.</p>\n<p class=\"dim hint\">Bath sets a slow, soft place")
+rep("</style>","#bround[hidden],#brub[hidden],#bpvrow[hidden]{display:none}#blinec{gap:4px}#bl-new,#bl-back{min-height:38px}\n</style>",s.count("</style>"))
 st=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=8)).strftime('%-d %b, %H:%M')
 m=re.search(r'(<p class="dim" id="build">This copy was built )[^<]*(</p>)',s); assert m
 s=s[:m.start()]+m.group(1)+st+'.'+m.group(2)+s[m.end():]
