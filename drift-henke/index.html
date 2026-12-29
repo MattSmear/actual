@@ -335,7 +335,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 29 Dec, 09:29.</p>
+<p class="dim" id="build">This copy was built 29 Dec, 09:35.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -363,8 +363,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 <p class="dim hint">Sequence is a tight loop of sixteenths on two or three notes: the root, leaps to its octave, sometimes the fifth or a note close by, always from the square. Accents fall between the beats, and once or twice a bar a note slides into the next. The bass's Hits fader is how many of the steps are struck. The beats, where the kick is, are the last to be filled. Steps is how long the loop is, and Turn slides it against the drums. New draws another line and Back returns. Push: every so many bars, the second half of the bar comes a sixteenth early, into the line. Dub is a few long low notes over two bars, with silence between them and no octaves; its Hits fader is how many notes there are. By rule is the bass as it was. In the strip, a block is as tall as its note is high, dark for an accent, and joined to the next where it slides; on the dub line it is as long as the note, with its wobbles in it.</p>
 <p class="sub">Tempo</p>
 <div class="ctls">
-  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim hint">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
-  <div><div class="row"><span id="div-l">Beat is the base divided by</span><output id="div-o"></output></div><div class="chips" id="divs" role="group" aria-labelledby="div-l"></div></div>
+  <div><div class="row"><span id="div-l">Beat is the base divided by</span><output id="div-o"></output></div><div class="chips" id="divs" role="group" aria-labelledby="div-l"></div><p class="dim hint">The base pitch is at the top of Tuning.</p></div>
   <div><span id="khpb-l">Hits per beat</span><div class="chips" id="khpbs" role="group" aria-labelledby="khpb-l"></div></div>
 </div>
 
@@ -456,6 +455,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 <section class="win" id="w-tones" hidden aria-label="Tuning">
 <div class="win-h"><span>Tuning</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>
 <div class="ctls">
+  <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim hint">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
   <div><span id="notes-l">Notes</span><div class="chips" id="notesc" role="group" aria-labelledby="notes-l"></div><p class="dim hint">Which pitches the columns hold, as ratios of the base. Wider top adds 9/4 and 8/3 above the octave. Sevens brings in the ratios with a 7 in them; left of the origin they turn upside down, to 7/8, 6/7 and on down. Pentatonic Egyptian is 1 2 4 5 b7, Pentatonic Dorian 1 2 b3 5 6, and Blues minor 1 b3 4 b5 5 b7 with 7/5 for the blue note. Each tone goes to the note of the new set nearest the pitch it had.</p></div>
   <div><span id="flip-l">Change</span><div class="chips" id="flipc" role="group" aria-labelledby="flip-l"></div><p class="dim hint">A change of chord: choose one set of notes and then another, and the square goes back and forth between those two at the bar line, every so many bars. A bar is four kicks, counted from the start of the sound, and the line above counts down to the next change. The tones and the columns go with it.</p></div>
   <div><span id="tune-l">Temperament</span><div class="chips" id="tunec" role="group" aria-labelledby="tune-l"></div><p class="dim hint">Just leaves each note on its ratio. Piano shifts each to the nearest of the piano's twelve equal steps, and the columns then show steps from the base. Fourths and fifths hardly shift. Thirds and sixths shift by about a seventh of a step, and the sevens by up to a third of one.</p></div>

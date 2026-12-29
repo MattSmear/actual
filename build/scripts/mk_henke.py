@@ -243,6 +243,11 @@ rep('<p class="sub">Tempo</p>\n',"""<p class="sub">Bass line</p>
 <p class="dim hint">Sequence is a tight loop of sixteenths on two or three notes: the root, leaps to its octave, sometimes the fifth or a note close by, always from the square. Accents fall between the beats, and once or twice a bar a note slides into the next. The bass's Hits fader is how many of the steps are struck. The beats, where the kick is, are the last to be filled. Steps is how long the loop is, and Turn slides it against the drums. New draws another line and Back returns. Push: every so many bars, the second half of the bar comes a sixteenth early, into the line. Dub is a few long low notes over two bars, with silence between them and no octaves; its Hits fader is how many notes there are. By rule is the bass as it was. In the strip, a block is as tall as its note is high, dark for an accent, and joined to the next where it slides; on the dub line it is as long as the note, with its wobbles in it.</p>
 <p class="sub">Tempo</p>
 """)
+# the base pitch, from the Beat window to the top of Tuning
+m=re.search(r'  <div class="ctl"><label for="base">Base pitch</label>.*?</div>\n',s); assert m
+BASE=m.group(0); rep(BASE,'')
+rep('aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>\n<div class="ctls">\n','aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="tones">Close</button></div>\n<div class="ctls">\n'+BASE)
+rep('<div class="chips" id="divs" role="group" aria-labelledby="div-l"></div></div>','<div class="chips" id="divs" role="group" aria-labelledby="div-l"></div><p class="dim hint">The base pitch is at the top of Tuning.</p></div>')
 i=s.index('<div id="clbass" hidden>'); j=s.index('</div>\n',s.index('<p class="dim hint">',i)); K=s[i:j]
 rows=re.findall(r'<div class="brow">.*?</div></div>',K,re.S); assert len(rows)==2,len(rows)
 s=s[:i]+'<div id="clbass" hidden>'+rows[0]+'<div id="bround">'+rows[1]+"""</div><div id="bwob"><div class="brow"><span id="bvo-l">Voice</span><div class="chips" id="bvoc" role="group" aria-labelledby="bvo-l"></div></div>
