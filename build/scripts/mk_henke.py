@@ -135,7 +135,7 @@ rep("merger.connect(fzDry);","toneIn=ctx.createGain();merger.connect(toneIn);ton
 rep("merger.connect(gTon);","toneIn.connect(gTon);")
 rep('id="fmodec" role="group" aria-label="What the faders hold"></span>','id="fmodec" role="group" aria-label="What the faders hold"></span><button type="button" id="fl-btn">Fill</button>')
 # a drum that is in a fill does not light for its own rhythm
-rep("hitNow=run&&live&&pat[pos]>0,","hitNow=run&&live&&pat[pos]>0&&!(FL.w[i]>=0&&flPl.some(p=>p.from<=4*K&&p.at>4*K)),")
+rep("hitNow=run&&live&&pat[pos]>0,","hitNow=run&&live&&pat[pos]>0&&!flPl.some(p=>p.from<=4*K&&p.at>4*K&&p.on&&!p.on[FLROW[i]]),")
 # saves, scenes, reset
 rep("CL:clCopy(CL),cAcc,fMode,kitF,DR,","CL:clCopy(CL),FL:flCopy(FL),cAcc,fMode,kitF,DR,")
 rep("({dr:1,CL:clCopy(CL),cAcc,","({dr:1,CL:clCopy(CL),FL:flCopy(FL),cAcc,")
@@ -172,7 +172,7 @@ FILLS="""<p class="sub first">Fills</p>
 <p class="dim hint">Gravity is how steeply it falls, and right down is off: the fill as it is. Hits: the fill closes up onto the bar line, each step shorter than the last by the same ratio, every hit struck afresh. Echo: the fill is played as it is, into a delay whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
 <div class="brow"><span id="fln-l">Beats long</span><div class="chips" id="flnc" role="group" aria-labelledby="fln-l"></div></div>
 <div id="flwc" role="group" aria-label="What each drum does in a fill"></div>
-<p class="dim hint">Touch a drum to change what it does in a fill: play in it, rest, or go on with its own rhythm. With none playing and some at rest, a fill is a gap.</p>
+<p class="dim hint">Touch a drum to change what it does in a fill: play in it, rest, or go on with its own rhythm. A drum that plays, but is given nothing in the fill that is drawn, goes on as well, so only a drum that rests falls silent. A touch counts at once, in the middle of a fill too. With none playing and some at rest, a fill is a gap.</p>
 <div class="mix" role="group" aria-label="The fills">
   <label for="fl-bz">Busy</label><input id="fl-bz" type="range" min="0" max="1000" step="1"><output id="fl-bz-o" for="fl-bz"></output>
 </div>

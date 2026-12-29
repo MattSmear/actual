@@ -5,7 +5,10 @@
      2, an echo. The fill is played as it is, and into a delay as well, three steps long as the fill begins and shrinking exponentially from there. It is one delay whose length changes, as when the time of a tape echo is turned down, so the echoes come closer and climb in pitch as they do. They go from side to side, each duller, and may run on past the line.
      (The third, the tones, is done by the page: see flTones) */
   fillAt(s){const Q=this.fq;while(Q.length&&s>=Q[0].to)Q.shift();for(const f of Q)if(s>=f.from&&s<f.to)return f;return null}
-  fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
+  fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;
+    /* a fill that has begun, sent again because a drum's part has changed: only the parts are taken. With gravity on the hits they are already laid out, so there a drum can be let go on or be silenced, but not put in */
+    const o=this.fq.find(q=>q.to===f.to&&q.from===f.from&&q.from<ns);if(o){for(let q=0;q<6;q++){if(o.st===2){if(!f.rows[q]){this.ev=this.ev.filter(e=>e.q!==q);o.on[q]=f.on[q]}}else{o.on[q]=f.on[q];if(f.rows[q])o.rows[q]=f.rows[q];else delete o.rows[q]}}return}
+    this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
   fhit(q,x,o,d,fl){const n0=this.v.length;this.hq={c:x,j:o,d,o};if(q===0){if(this.p.kick)this.hit(0,[0,.5,.84,1][x])}else if(q===5)this.hit(5,1,false,x-1);else if(q===4)this.hit(4,[0,.38,.7,1][x],false,x===3?.7:.05);else this.hit(q,x===1?.3:[0,0,.8,1][x]*(1+.3*d));if(fl&&this.G)for(let k=n0;k<this.v.length;k++)this.v[k].fl=1}
   gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0))return;
     if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=fon(q)?0:f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j})}}

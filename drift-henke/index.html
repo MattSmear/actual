@@ -335,7 +335,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 29 Dec, 09:35.</p>
+<p class="dim" id="build">This copy was built 29 Dec, 13:07.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -348,7 +348,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 <p class="dim hint">Gravity is how steeply it falls, and right down is off: the fill as it is. Hits: the fill closes up onto the bar line, each step shorter than the last by the same ratio, every hit struck afresh. Echo: the fill is played as it is, into a delay whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
 <div class="brow"><span id="fln-l">Beats long</span><div class="chips" id="flnc" role="group" aria-labelledby="fln-l"></div></div>
 <div id="flwc" role="group" aria-label="What each drum does in a fill"></div>
-<p class="dim hint">Touch a drum to change what it does in a fill: play in it, rest, or go on with its own rhythm. With none playing and some at rest, a fill is a gap.</p>
+<p class="dim hint">Touch a drum to change what it does in a fill: play in it, rest, or go on with its own rhythm. A drum that plays, but is given nothing in the fill that is drawn, goes on as well, so only a drum that rests falls silent. A touch counts at once, in the middle of a fill too. With none playing and some at rest, a fill is a gap.</p>
 <div class="mix" role="group" aria-label="The fills">
   <label for="fl-bz">Busy</label><input id="fl-bz" type="range" min="0" max="1000" step="1"><output id="fl-bz-o" for="fl-bz"></output>
 </div>
@@ -996,7 +996,10 @@ class Rings{
      2, an echo. The fill is played as it is, and into a delay as well, three steps long as the fill begins and shrinking exponentially from there. It is one delay whose length changes, as when the time of a tape echo is turned down, so the echoes come closer and climb in pitch as they do. They go from side to side, each duller, and may run on past the line.
      (The third, the tones, is done by the page: see flTones) */
   fillAt(s){const Q=this.fq;while(Q.length&&s>=Q[0].to)Q.shift();for(const f of Q)if(s>=f.from&&s<f.to)return f;return null}
-  fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
+  fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;
+    /* a fill that has begun, sent again because a drum's part has changed: only the parts are taken. With gravity on the hits they are already laid out, so there a drum can be let go on or be silenced, but not put in */
+    const o=this.fq.find(q=>q.to===f.to&&q.from===f.from&&q.from<ns);if(o){for(let q=0;q<6;q++){if(o.st===2){if(!f.rows[q]){this.ev=this.ev.filter(e=>e.q!==q);o.on[q]=f.on[q]}}else{o.on[q]=f.on[q];if(f.rows[q])o.rows[q]=f.rows[q];else delete o.rows[q]}}return}
+    this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
   fhit(q,x,o,d,fl){const n0=this.v.length;this.hq={c:x,j:o,d,o};if(q===0){if(this.p.kick)this.hit(0,[0,.5,.84,1][x])}else if(q===5)this.hit(5,1,false,x-1);else if(q===4)this.hit(4,[0,.38,.7,1][x],false,x===3?.7:.05);else this.hit(q,x===1?.3:[0,0,.8,1][x]*(1+.3*d));if(fl&&this.G)for(let k=n0;k<this.v.length;k++)this.v[k].fl=1}
   gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0))return;
     if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=fon(q)?0:f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j})}}
@@ -1630,7 +1633,7 @@ function fdUp(ev){if(fdT.delete(ev.pointerId)){fdPaint();touch()}}
 function fdDraw(){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),W=r.width,H=r.height,G=fdGeo(W,H),paper=C.paper||'#fff';g.setTransform(dp,0,0,dp,0,0);g.globalAlpha=1;g.fillStyle=paper;g.fillRect(0,0,W,H);
   const K=drK(),run=K>0,mono='ui-monospace,Menlo,Consolas,monospace',held=new Set([...fdT.values()].filter(t=>t.kind==='f').map(t=>t.i));g.textBaseline='middle';
-  for(let i=0;i<6;i++){const q=DR[i],n=q[0],k=Math.min(q[1],n),x0=i*G.cw,live=i===5?bLvl>0:i?dLvl>0:kOn&&kLvl>0,pat=i===5&&bLine?blNow().e:drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=run&&live&&pat[pos]>0&&!(FL.w[i]>=0&&flPl.some(p=>p.from<=4*K&&p.at>4*K)),sel=i===dSel,tx=x0+9,tw=G.cw-18;
+  for(let i=0;i<6;i++){const q=DR[i],n=q[0],k=Math.min(q[1],n),x0=i*G.cw,live=i===5?bLvl>0:i?dLvl>0:kOn&&kLvl>0,pat=i===5&&bLine?blNow().e:drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=run&&live&&pat[pos]>0&&!flPl.some(p=>p.from<=4*K&&p.at>4*K&&p.on&&!p.on[FLROW[i]]),sel=i===dSel,tx=x0+9,tw=G.cw-18;
     /* the name: the chosen drum's is inked in; any name lights as its drum sounds */
     if(sel){g.fillStyle=C.ink;g.fillRect(x0+3,2,G.cw-6,FDT-5)}if(hitNow){g.globalAlpha=.85;g.fillStyle=C.free;g.fillRect(x0+3,2,G.cw-6,FDT-5);g.globalAlpha=1}
     g.font='13px '+mono;g.textAlign='center';g.fillStyle=sel||hitNow?paper:live?C.ink:C.dim;g.fillText(DNAME(i),x0+G.cw/2,FDT/2);
@@ -1929,10 +1932,13 @@ function flMake(sd,skip){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>
     if(h[0]!==was){was=h[0];const own=Math.max(0,w[was]),o=P.filter(d=>d!==was).map(d=>[d,[1,3,4].includes(d)?(own>0?Math.max(0,w[d]-own):w[d]):w[d]]),T=o.reduce((a,x)=>a+x[1],0);
       if(own>0&&r<own/(own+T))to=was;else{let x=r2*T;to=o.length?o[o.length-1][0]:was;for(const[d,v]of o){if(x<v){to=d;break}x-=v}}}
     if(i<skip)continue;const q=FLROW[to];(rows[q]=rows[q]||new Array(S.length-skip).fill(0))[i-skip]=to===5?1+(i%3===2?1:0):h[1]}
-  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{on[FLROW[d]]=x<0?1:0});return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
+  /* a drum goes on with its own rhythm if it is set to, and also if it plays but the runs have given it nothing: only a drum that rests is silenced */
+  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{const q=FLROW[d];on[q]=x<0||(x>0&&!(rows[q]&&rows[q].some(v=>v)))?1:0});return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
 /* a fill that ends on step `at`. If there is no longer room for all of it, its end is played */
 function flPlan(at,hand){if(!rngPost||!chRun())return false;const s=chStep();flPl=flPl.filter(p=>p.at>s-16);if(flPl.some(p=>p.at===at))return false;const N=4*FL.n,from=Math.max(at-N,Math.ceil(s+.4));if(at-from<2)return false;
-  if(!FL.kp)FL.sd=1+Math.floor(Math.random()*1e9);const f=flMake(FL.sd,N-(at-from));rngPost({fill:Object.assign(f,{from,to:at})});if(FL.g>.004&&FL.gk===3)flTones(from,at);flPl.push({at,from});if(hand)flWait=at;return true}
+  if(!FL.kp)FL.sd=1+Math.floor(Math.random()*1e9);const f=flMake(FL.sd,N-(at-from));rngPost({fill:Object.assign(f,{from,to:at})});if(FL.g>.004&&FL.gk===3)flTones(from,at);flPl.push({at,from,sd:FL.sd,n:FL.n,on:f.on});if(hand)flWait=at;return true}
+/* a drum's part changed: the fills that are waiting, and the one that is playing, are drawn again from the same number with the new parts. The engine takes a fill it already has as a change to it, and one that has begun keeps its place and its gravity */
+function flAgain(){if(!rngPost||!chRun())return;const s=chStep(),n0=FL.n;for(const p of flPl){if(p.at<=s)continue;FL.n=p.n;const f=flMake(p.sd,4*p.n-(p.at-p.from));p.on=f.on;rngPost({fill:Object.assign(f,{from:p.from,to:p.at})})}FL.n=n0}
 /* gravity on the tones: the fill is played as it is, and under it the whole drone is let fall. It sinks and comes back, two times a beat at first or as few as four in all, each time sooner than the last by the same ratio, and is whole again on the line. It is ahead of the amplifier, so that takes part */
 function flTones(from,at){if(!toneIn||!ctx)return;const q=4*hpNow(),T0=beatTime(from/q),D=beatTime(at/q)-T0,now=ctx.currentTime;if(!(D>.05)||T0<now+.005)return;const N=Math.max(4,Math.round((at-from)/2)),r=Math.pow(24,-FL.g/(N-1)),z=1-Math.pow(r,N),up=.05,n=Math.min(4000,Math.ceil((D+up)*400)),c=new Float32Array(n),lo=.1;let k=0,a=0,b=D*(1-r)/z,was=1;
   for(let i=0;i<n;i++){const t=i/(n-1)*(D+up);while(k<N&&t>=b){was=lo+(1-lo)*Math.exp(-2.6);k++;a=b;b=k<N-1?D*(1-Math.pow(r,k+1))/z:D}
@@ -1950,7 +1956,7 @@ function flPaint(s){const run=s!=null&&flPl.some(p=>p.from<=s&&p.at>s),wait=s!=n
 function flCtl(){[...$('flwc').children].forEach((b,i)=>{const w=FL.w[i];b.setAttribute('aria-pressed',w>0);setT(b.children[0],DNAME(i));setT(b.children[1],w<0?'goes on':w?'plays':'rests')});
   $('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-g').value=Math.round(FL.g*1000);setT($('fl-g-o'),FL.g<.005?'off':Math.round(FL.g*100)+'%');setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller')}
 function flInit(){$('fl-btn').addEventListener('click',flThrow);$('fl-go').addEventListener('click',flThrow);
-  for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.append(document.createElement('span'),document.createElement('small'));b.addEventListener('click',()=>{FL.w[i]=FL.w[i]<0?1:FL.w[i]>0?0:-1;paintOut();touch()});$('flwc').appendChild(b)}
+  for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.append(document.createElement('span'),document.createElement('small'));b.addEventListener('click',()=>{FL.w[i]=FL.w[i]<0?1:FL.w[i]>0?0:-1;flAgain();paintOut();touch()});$('flwc').appendChild(b)}
   $('fl-ch').addEventListener('change',ev=>{fillK=ev.target.checked?1:0;touch()});for(const[id,f]of [['fl-bz',x=>{FL.bz=x}],['fl-g',x=>{FL.g=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintCtl();touch()})}
 
 /* ---------- Reset ----------
