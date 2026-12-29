@@ -2,15 +2,17 @@
    bLine: 0 by rule, as before; 1 a sequence of sixteenths; 2 dub, a few long notes with gaps. Each keeps a ring of its own in BRG, and the bass's fader, Steps and Turn work whichever is chosen.
    bSnd: 0 round, the bass as it was; 1 the wobble (wob.js). bVo is which of its two voices, bRt how many wobbles a beat, bDp how deep. bHold is how long a note rings, where the line does not say.
    The sequence and the dub line are drawn from one number, bSd, by the rules below, and nothing in it is written out by hand. bPv: every so many bars its second half comes a sixteenth early */
-const BPV=[0,2,4,8],SQN=32,BRT=[1,2,3,4,6,0];
-let bLine=2,bSnd=1,bVo=1,bRt=5,bDp=.75,bPv=2,bSd=11,BRG=[[16,4,0],[16,11,0],[32,5,0]],SQH=[];DR[5]=BRG[2].slice();
-const bState=()=>({bLine,bSnd,bVo,bRt,bDp:+bDp.toFixed(3),bPv,bSd,BRG:BRG.map(q=>q.slice())}),
+const BPV=[0,2,4,8],SQN=32,BRT=[1,2,3,4,6,0,-1];
+let bLine=1,bSnd=1,bVo=1,bRt=6,bDp=.75,bPv=2,bSd=12,BRG=[[16,4,0],[16,11,0],[32,5,0]],SQH=[];DR[5]=BRG[1].slice();
+const bState=()=>({bMg:1,bLine,bSnd,bVo,bRt,bDp:+bDp.toFixed(3),bPv,bSd,BRG:BRG.map(q=>q.slice())}),
   /* q is a save or a scene, its DR already taken. One from before the sequence is as it was; the page as it was last left takes the sequence up (now) */
   bPut=(q,now)=>{const n=(v,c)=>typeof v==='number'&&v>=0&&v<=1?v:c,ok=g=>Array.isArray(g)&&(g.length===2||g.length===3)&&g.every(r=>drOk([r,r,r,r,r]));if(ok(q.BRG)){BRG=q.BRG.map(r=>r.slice(0,3));if(BRG.length<3)BRG.push([32,5,0])}
     if([0,1,2].includes(q.bLine)){bLine=q.bLine;bSnd=q.bSnd===0?0:1}else{bLine=0;bSnd=0}
-    /* as last left, by a version that had no dub line: it goes over to it, and what it had is kept under its own name */
-    if(now&&q.bVo==null){const k=DR[5][1];BRG[bLine]=DR[5].slice();bLine=2;bSnd=1;bRt=5;DR[5]=[32,k?5:0,0];if(Math.abs(CL[5].ct-.5)<.001)CL[5].ct=.66}
-    bDp=n(q.bDp,bDp);if(q.bVo===0||q.bVo===1)bVo=q.bVo;if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;if(BPV[q.bPv]!==undefined)bPv=q.bPv;if(Number.isInteger(q.bSd)&&q.bSd>0)bSd=q.bSd},
+    /* a save from before the bass had a line of its own takes the sequence up, if it is what was last left */
+    if(now&&q.bLine==null){BRG[0]=DR[5].slice();bLine=1;bSnd=1;DR[5]=[16,DR[5][1]?11:0,0]}
+    bDp=n(q.bDp,bDp);if(q.bVo===0||q.bVo===1)bVo=q.bVo;if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;if(BPV[q.bPv]!==undefined)bPv=q.bPv;if(Number.isInteger(q.bSd)&&q.bSd>0)bSd=q.bSd;
+    /* one version put the dub line in the sequence's place without being asked. What it moved goes back to the sequence, with its own ring, drawing, and the air between its notes; the scene its Dub button makes is left alone */
+    if(!q.bMg&&bSnd===1){if(bLine===2&&!(DR[0][0]===32&&DR[0][1]===3)){BRG[2]=DR[5].slice();bLine=1;DR[5]=BRG[1].slice()}if(bLine===1){bRt=6;bHold=0;q.bHold=0;if(Math.abs(CL[5].ct-.5)<.001)CL[5].ct=.66}}},
   bLineSet=i=>{if(i===bLine)return;BRG[bLine]=DR[5].slice();bLine=i;DR[5]=BRG[i].slice();rngKey=''};
 /* the rules. Sixteenths. A cell of three, four, six or eight steps goes round and starts again with the bar, so a three or a six leans across the beat and is set right at the line.
    Two or three notes: the root, its octave, and in some lines the fifth or a neighbour the square has. The cell starts on the root; its leaps are mostly to the octave and fall off the beat.
@@ -47,12 +49,12 @@ const blNew=()=>bLine?sqNew():bgNew(),blBack=()=>bLine?sqBack():bgBack();
 /* the bass's Turn strip: a block for each step struck, as tall as its note is high, dark for an accent, and joined to the next where it slides. On the dub line a block is as long as its note and has its wobbles drawn in it */
 function sqDraw(g,G,live,pos,run){const Q=blNow(),n=Q.e.length,cw=G.sw/n,H=[14,16,24,20,9],bot=G.yt+FDS-3;for(let j=0;j<n;j++){const x=G.sx+j*cw;if(j%4===0&&j){g.fillStyle=C.rule;g.fillRect(Math.round(x)-.5,G.yt+1,1,FDS-2)}
     if(!Q.e[j]){if(!Q.l){g.fillStyle=C.rule;g.fillRect(x+cw/2-1,G.yt+FDS/2-1,2,2)}}else if(!Q.l){const h=H[Q.m[j]];g.globalAlpha=(live?1:.4)*(Q.a[j]?1:.5);g.fillStyle=run&&live&&j===pos?C.free:C.ink;g.fillRect(x+1,bot-h,Math.max(2,(Q.g[j]?cw:cw*.72)-1),h);g.globalAlpha=1}}
-  if(Q.l)for(let j=0;j<n;j++)if(Q.e[j]){const on=run&&live&&((pos-j+n)%n)<Q.l[j],h=H[Q.m[j]]+2,T=BRT[bRt]||Q.r[j];g.globalAlpha=live?1:.4;g.fillStyle=on?C.free:C.ink;for(let x=0;x<Q.l[j]*cw-1.5;x++){const y=h*(1-(bSnd&&!CL[5].sn?bDp*.8:0)*(.5+.5*Math.cos(6.2832*x/cw/4*T))),X=G.sx+((j*cw+x)%G.sw);g.fillRect(X,bot-y,1.2,y)}g.globalAlpha=1}
+  if(Q.l)for(let j=0;j<n;j++)if(Q.e[j]){const on=run&&live&&((pos-j+n)%n)<Q.l[j],h=H[Q.m[j]]+2,T=BRT[bRt]<0?4/Q.l[j]:BRT[bRt]||Q.r[j];g.globalAlpha=live?1:.4;g.fillStyle=on?C.free:C.ink;for(let x=0;x<Q.l[j]*cw-1.5;x++){const y=h*(1-(bSnd&&!CL[5].sn?bDp*.8:0)*(.5+.5*Math.cos(6.2832*x/cw/4*T))),X=G.sx+((j*cw+x)%G.sw);g.fillRect(X,bot-y,1.2,y)}g.globalAlpha=1}
   if(run){g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(G.sx+pos*cw+.75,G.yt+1.75,Math.max(2,cw-1.5),FDS-3.5)}}
 function bCtl(){const sn=!!CL[5].sn;$('bround').hidden=sn;$('bwob').hidden=sn||bSnd!==1;if(bLine===2&&bSnd===1)$('bround').hidden=true;$('b-dp').value=Math.round(bDp*1000);setT($('b-dp-o'),bDp<.005?'none':Math.round(bDp*100)+'%');$('bpvrow').hidden=bLine!==1;$('bl-back').disabled=!(bLine?SQH:BCH).length}
 function bInit(){$('bl-new').addEventListener('click',blNew);$('bl-back').addEventListener('click',blBack);$('b-dp').addEventListener('input',ev=>{bDp=+ev.target.value/1000;paintOut();touch()});$('try-motor').addEventListener('click',motorTry);$('try-dub').addEventListener('click',dubTry)}
 /* Motor: the sequence in the middle of a plain kit, with the tones left as they are above it. Kick on the beats, shaker on the offbeats, snare on two and four, no skin and no wood, and the drummer not leaning. A new scene where there is room */
-function motorTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:1,bSnd:1,bPv:2,bOct:1,BRG:[BRG[0].slice(),[16,11,0],BRG[2].slice()],DR:[[16,4,0],[16,0,0],[16,4,2],[16,0,0],[16,2,4],[16,11,0]],kOn:true,kLvl:.65,dLvl:.6,bLvl:.65,mListen:0,r3Swing:.5});q.CL=clCopy(CL);q.CL[5].sn=0;
+function motorTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:1,bSnd:1,bRt:6,bHold:0,bPv:2,bOct:1,BRG:[BRG[0].slice(),[16,11,0],BRG[2].slice()],DR:[[16,4,0],[16,0,0],[16,4,2],[16,0,0],[16,2,4],[16,11,0]],kOn:true,kLvl:.65,dLvl:.6,bLvl:.65,mListen:0,r3Swing:.5});q.CL=clCopy(CL);q.CL[5].sn=0;
   plWant=-1;plPut(q);rev=true;$('rev').checked=true;if(ctx)wet.gain.setTargetAtTime(.6,ctx.currentTime,.15);paintPlaces();paintCtl();paintOut();touch()}
 /* Dub: half time. The kick on the one and twice more in two bars, the snare on the third beat, a few hats, a little swing, and the dub line under it on the wobble. The tones stay as they are. A new scene where there is room */
 function dubTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:2,bSnd:1,bRt:5,bDp:.75,bOct:1,BRG:[BRG[0].slice(),BRG[1].slice(),[32,5,0]],DR:[[32,3,0],[16,0,0],[32,7,2],[16,0,0],[16,1,8],[32,5,0]],kOn:true,kKind:0,kitKick:0,kLvl:.65,dLvl:.6,bLvl:.7,mListen:.2,r3Swing:.57});q.CL=clCopy(CL);q.CL[5].sn=0;
