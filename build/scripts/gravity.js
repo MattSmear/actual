@@ -1,17 +1,18 @@
   /* ---------- a fill, and its gravity ----------
      A fill is {from, to, rows, on, g}: for the steps from `from` up to `to` each drum plays its row here in place of its own rhythm, is silent if it has none, or goes on as written where `on` says so (kick, skin, wood, snare, shaker, bass). Several can be waiting.
-     g is the gravity, after the player's own MATLAB pieces and Drift bliss strike: the front of the fill is dropped like a ball. It plays, then again and again from its start, each time cut shorter by the same ratio (padding = orig*2^(-grav/K)) and quieter.
-     The ratio is not free here. A first piece one m-th of the fill long, and every next one 1 - 1/m times the last, add up to the fill exactly: the ball comes to rest on the line the fill was leading to, whatever the tempo and the length.
-     Upside down (up), the pieces come in the other order: it starts as a flutter and opens out until the longest lands on the line.
-     What is dropped is the sound itself, as it leaves the drums' cells, not the hits: the drums in the fill are written to a memory from its first moment, and what is heard is that memory read from its start, piece after piece. A piece never reads ahead of the writing, in either order */
+     Gravity never cuts a sound short. g.a is how much, g.k is what it pulls on:
+     1, the hits. The fill is all there and every hit is struck afresh, but the time between one step and the next shrinks by the same ratio each time, so the fill closes up onto the line like a ball coming to rest. The last step is 24^-a of the first, and together they last exactly as long as the fill did.
+     2, an echo. The fill is played as it is, and into a delay as well, three steps long as the fill begins and shrinking exponentially from there. It is one delay whose length changes, as when the time of a tape echo is turned down, so the echoes come closer and climb in pitch as they do. They go from side to side, each duller, and may run on past the line.
+     (The third, the tones, is done by the page: see flTones) */
   fillAt(s){const Q=this.fq;while(Q.length&&s>=Q[0].to)Q.shift();for(const f of Q)if(s>=f.from&&s<f.to)return f;return null}
   fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
-  gravGo(f,s){const sr=this.sr,D=Math.round((this.when(f.to)-this.when(s))*sr),m=Math.max(1.5,Math.min(32,+f.g.m||4)),r=1-1/m,lo=.009*sr,pw=1.2*Math.max(0,Math.min(1,+f.g.fade||0));if(!(D>4*lo))return;
-    const l=[];let x=D/m,sum=0;while(x>=lo&&l.length<200){l.push([Math.round(x),Math.pow(x*m/D,pw)]);sum+=Math.round(x);x*=r}
-    if(f.g.up){l.reverse();const rest=D-sum;if(rest>=lo)l.unshift([rest,l[0][1]]);else l[0][0]+=rest}
-    let mx=0;for(const q of l)if(q[0]>mx)mx=q[0];if(!this.gc||this.gc[0].length<mx)this.gc=[new Float32Array(mx+64),new Float32Array(mx+64)];
-    this.v=this.v.filter(v=>!v.fl);
-    this.G={l,mx,D,w:0,k:0,u:0}}
-  grav(L0,R0,a,b){const G=this.G,[cl,cr]=this.gc,X=this.gl,Y=this.gr,l=G.l,e=.0015*this.sr;
-    for(let i=a;i<b;i++){if(G.w<G.mx){cl[G.w]=X[i];cr[G.w]=Y[i]}G.w++;if(G.k<l.length){const q=l[G.k],n=q[0],z=n-G.u,g=q[1]*(z<e?z/e:1);L0[i]+=cl[G.u]*g;R0[i]+=cr[G.u]*g;if(++G.u>=n){G.u=0;G.k++}}
-      if(G.w>=G.D){this.G=null;this.v=this.v.filter(v=>!v.fl);return}}}
+  fhit(q,x,o,d,fl){const n0=this.v.length;this.hq={c:x,j:o,d,o};if(q===0){if(this.p.kick)this.hit(0,[0,.5,.84,1][x])}else if(q===5)this.hit(5,1,false,x-1);else if(q===4)this.hit(4,[0,.38,.7,1][x],false,x===3?.7:.05);else this.hit(q,x===1?.3:[0,0,.8,1][x]*(1+.3*d));if(fl&&this.G)for(let k=n0;k<this.v.length;k++)this.v[k].fl=1}
+  gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0))return;
+    if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=fon(q)?0:f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j})}}
+    else if(g.k===2){let d=.75/this.fb;while(d>.9)d/=2;if(!this.gc)this.gc=[new Float32Array(65536),new Float32Array(65536)];this.gc[0].fill(0);this.gc[1].fill(0);this.G={w:0,d:d*this.sr,k:Math.exp(-a*Math.log(24)/(D*this.sr)),D:D*this.sr,l:[0,0],h:[0,0],pk:0,n:0}}}
+  /* the echo: what the fill's drums play is in gl and gr, and goes out as it is; the delay is fed with it and with itself, crossed over */
+  echo(L0,R0,a,b){const G=this.G,[bl,br]=this.gc,X=this.gl,Y=this.gr,sr=this.sr,lc=1-Math.exp(-6.2832*3200/sr),hc=1-Math.exp(-6.2832*140/sr),lo=.018*sr,l=G.l,h=G.h;let w=G.w,d=G.d;const k=w<G.D?.8:.6;
+    for(let i=a;i<b;i++){d*=G.k;const p=w-d,j=Math.floor(p),u=p-j,x0=j>=0?bl[j&65535]+(bl[(j+1)&65535]-bl[j&65535])*u:0,y0=j>=0?br[j&65535]+(br[(j+1)&65535]-br[j&65535])*u:0;
+      l[0]+=lc*(x0-l[0]);l[1]+=lc*(y0-l[1]);h[0]+=hc*(l[0]-h[0]);h[1]+=hc*(l[1]-h[1]);const x=l[0]-h[0],y=l[1]-h[1],o=d>4*lo?1:d>lo?(d-lo)/(3*lo):0;
+      bl[w&65535]=X[i]*.9+y*k;br[w&65535]=Y[i]*.35+x*k;L0[i]+=X[i]+.75*o*x;R0[i]+=Y[i]+.75*o*y;w++;const m=Math.abs(x)+Math.abs(y);if(m>G.pk)G.pk=m}
+    G.w=w;G.d=d;G.n+=b-a;if(d<lo&&w>=G.D){this.G=null}else if(G.n>.3*sr){if(w>G.D+.3*sr&&G.pk<3e-4||w>G.D+6*sr)this.G=null;G.n=0;G.pk=0}}

@@ -1,10 +1,11 @@
 /* ---------- the fills ----------
-   FL is how the fills are now, and belongs to the scene. w: what each fader's drum does in a fill: -1 goes on with its own rhythm, 0 rests, and above that how big a share of the fill it takes. n beats long. g the gravity, -5 to 5: 0 none, above it falls, below it rises, and the further from the middle the longer the first piece.
-   fd how much quieter the shorter pieces are. bz how busy. ev every so many bars, 0 not. kp keeps the same fill every time, sd is which one */
-const FLN=[1,2,3,4,6,8],FLM=[0,8,6,4,3,2],FLEV=[0,1,2,3,4,6,8,12,16],FM_FILL=7,flDef=()=>({w:[-1,1,0,1,1,-1],n:2,g:4,fd:.5,bz:.5,ev:0,kp:0,sd:1}),
-  flOk=f=>!!f&&Array.isArray(f.w)&&f.w.length===6&&f.w.every(x=>typeof x==='number'&&x>=-1&&x<=1)&&FLN.includes(f.n)&&Number.isInteger(f.g)&&Math.abs(f.g)<=5&&[f.fd,f.bz].every(x=>typeof x==='number'&&x>=0&&x<=1)&&FLEV.includes(f.ev)&&Number.isInteger(f.sd),
-  flCopy=f=>({w:f.w.map(x=>x<0?-1:+x.toFixed(3)),n:f.n,g:f.g,fd:+f.fd.toFixed(3),bz:+f.bz.toFixed(3),ev:f.ev,kp:f.kp?1:0,sd:f.sd});
-let FL=flDef(),flPl=[],flWait=null;
+   FL is how the fills are now, and belongs to the scene. w: what each drum does in a fill, in the faders' order: -1 goes on with its own rhythm, 0 rests, 1 plays. n beats long. bz how busy. ev every so many bars, 0 not. kp keeps the same fill every time, sd is which one.
+   g is how much gravity, 0 none; gk is what it pulls on: 1 the hits, 2 an echo, 3 the tones */
+const FLN=[1,2,3,4,6,8],FLEV=[0,1,2,3,4,6,8,12,16],flDef=()=>({w:[-1,1,0,1,1,-1],n:2,gk:1,g:0,bz:.5,ev:0,kp:0,sd:1}),
+  flOk=f=>!!f&&Array.isArray(f.w)&&f.w.length===6&&f.w.every(x=>typeof x==='number')&&FLN.includes(f.n)&&typeof f.g==='number'&&typeof f.bz==='number'&&f.bz>=0&&f.bz<=1&&FLEV.includes(f.ev)&&Number.isInteger(f.sd),
+  /* a save from the first gravity, which cut the fill up, comes back with none */
+  flCopy=f=>({w:f.w.map(x=>x<0?-1:x>0?1:0),n:f.n,gk:[1,2,3].includes(f.gk)?f.gk:1,g:[1,2,3].includes(f.gk)?+clamp(f.g,0,1).toFixed(3):0,bz:+f.bz.toFixed(3),ev:f.ev,kp:f.kp?1:0,sd:f.sd});
+let FL=flDef(),flPl=[],flWait=null,toneIn=null;
 /* the runs the fills are made of: a beat's worth, and half a bar's. 1 skin, 2 wood, 3 snare; and in each, 1 a ghost, 2 a hit, 3 an accent */
 const FILLS=[null,[{3:[1,2,2,3]},{3:[2,0,2,2]},{2:[2,2,0,0],1:[0,0,2,3]},{3:[2,2,0,0],1:[0,0,2,2]},{3:[0,2,0,3]}],
   [{3:[2,0,2,0,2,2,2,3]},{3:[2,2,0,0,0,0,0,0],2:[0,0,2,2,0,0,0,0],1:[0,0,0,0,2,2,2,3]},{3:[2,0,0,2,0,0,2,0],1:[0,0,0,0,0,0,0,2]},{3:[1,1,1,2,2,2,3,3]},{3:[0,0,2,0,2,2,0,3],1:[2,0,0,2,0,0,0,0]}]],
@@ -16,35 +17,34 @@ function flMake(sd,skip){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>
     for(let i=0;i<n;i++){let h=null;for(const q of [3,2,1])if(f[q]&&f[q][i])h=[FLTPL[q],last?f[q][i]:Math.min(2,f[q][i])];const r=R();if(h&&i&&r>keep)h=null;S.push(h)}});
   let lastHit=0;S.forEach((h,i)=>{if(h)lastHit=i});
   for(let i=0,pd=4;i<S.length;i++){const r=R(),r2=R();if(S[i]){pd=S[i][0];if(FL.bz<.5&&i&&i!==lastHit&&r>2*FL.bz)S[i]=null}else if(FL.bz>.5&&r<.9*(2*FL.bz-1))S[i]=[pd,r2<.35?1:2]}
-  if(FL.g&&!S[skip])S[skip]=[(S.find((h,i)=>h&&i>skip)||[4])[0],2];
   const w=FL.w,P=[0,1,2,3,4,5].filter(d=>w[d]>0),rows={};let was=-1,to=-1;
   for(let i=0;i<S.length;i++){const r=R(),r2=R(),h=S[i];if(!h||!P.length){if(i%4===3)was=-1;continue}
     if(h[0]!==was){was=h[0];const own=Math.max(0,w[was]),o=P.filter(d=>d!==was).map(d=>[d,[1,3,4].includes(d)?(own>0?Math.max(0,w[d]-own):w[d]):w[d]]),T=o.reduce((a,x)=>a+x[1],0);
       if(own>0&&r<own/(own+T))to=was;else{let x=r2*T;to=o.length?o[o.length-1][0]:was;for(const[d,v]of o){if(x<v){to=d;break}x-=v}}}
     if(i<skip)continue;const q=FLROW[to];(rows[q]=rows[q]||new Array(S.length-skip).fill(0))[i-skip]=to===5?1+(i%3===2?1:0):h[1]}
-  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{on[FLROW[d]]=x<0?1:0});return{rows,on,g:FL.g?{m:FLM[Math.abs(FL.g)],up:FL.g<0?1:0,fade:FL.fd}:0}}
+  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{on[FLROW[d]]=x<0?1:0});return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
 /* a fill that ends on step `at`. If there is no longer room for all of it, its end is played */
 function flPlan(at,hand){if(!rngPost||!chRun())return false;const s=chStep();flPl=flPl.filter(p=>p.at>s-16);if(flPl.some(p=>p.at===at))return false;const N=4*FL.n,from=Math.max(at-N,Math.ceil(s+.4));if(at-from<2)return false;
-  if(!FL.kp)FL.sd=1+Math.floor(Math.random()*1e9);const f=flMake(FL.sd,N-(at-from));rngPost({fill:Object.assign(f,{from,to:at})});flPl.push({at,from});if(hand)flWait=at;return true}
+  if(!FL.kp)FL.sd=1+Math.floor(Math.random()*1e9);const f=flMake(FL.sd,N-(at-from));rngPost({fill:Object.assign(f,{from,to:at})});if(FL.g>.004&&FL.gk===3)flTones(from,at);flPl.push({at,from});if(hand)flWait=at;return true}
+/* gravity on the tones: the fill is played as it is, and under it the whole drone is let fall. It sinks and comes back, two times a beat at first or as few as four in all, each time sooner than the last by the same ratio, and is whole again on the line. It is ahead of the amplifier, so that takes part */
+function flTones(from,at){if(!toneIn||!ctx)return;const q=4*hpNow(),T0=beatTime(from/q),D=beatTime(at/q)-T0,now=ctx.currentTime;if(!(D>.05)||T0<now+.005)return;const N=Math.max(4,Math.round((at-from)/2)),r=Math.pow(24,-FL.g/(N-1)),z=1-Math.pow(r,N),up=.05,n=Math.min(4000,Math.ceil((D+up)*400)),c=new Float32Array(n),lo=.1;let k=0,a=0,b=D*(1-r)/z,was=1;
+  for(let i=0;i<n;i++){const t=i/(n-1)*(D+up);while(k<N&&t>=b){was=lo+(1-lo)*Math.exp(-2.6);k++;a=b;b=k<N-1?D*(1-Math.pow(r,k+1))/z:D}
+    if(k>=N||t>=D){c[i]=was+(1-was)*Math.min(1,(t-D)/up);continue}const g=b-a,at0=Math.min(.02,.3*g),x=t-a;c[i]=x<at0&&k?was+(1-was)*x/at0:lo+(1-lo)*Math.exp(-2.6*(k?(x-at0)/(g-at0):x/g))}
+  c[n-1]=1;try{toneIn.gain.cancelScheduledValues(T0);toneIn.gain.setValueCurveAtTime(c,T0,D+up)}catch(e){}}
+function flTonesOff(from){if(!toneIn||!ctx)return;const t=ctx.currentTime;try{toneIn.gain.cancelScheduledValues(t);toneIn.gain.setTargetAtTime(1,t,.03)}catch(e){}}
 function fillPlan(at){if(fillK)flPlan(at,false)}
-function fillCancel(){if(rngPost)rngPost({fill:0});if(chRun()){const s=chStep();flPl=flPl.filter(p=>p.from<=s)}else flPl=[];flWait=null}
+function fillCancel(){if(rngPost)rngPost({fill:0});if(chRun()){const s=chStep();const n=flPl.length;flPl=flPl.filter(p=>p.from<=s);if(flPl.length<n&&!flPl.some(p=>p.at>s))flTonesOff()}else{flPl=[];flTonesOff()}flWait=null}
 /* the Fill button: a fill that lands on the first bar line it has room to reach. A touch while it waits calls it off */
 function flThrow(){if(!chRun())return;const s=chStep(),w=flPl.find(p=>p.at===flWait&&p.from>s);if(w){fillCancel();return}
   let at=16*Math.ceil((s+4*FL.n+.3)/16);for(let k=0;k<4&&!flPlan(at,true);k++)at+=16}
 function flTick(){if(!chRun()){flPl=[];flWait=null;return}const s=chStep();if(FL.ev&&!r3Touch){const P=16*FL.ev,at=(Math.floor(s/P)+1)*P;if(at-s<=4*FL.n+3)flPlan(at,false)}flPaint(s)}
-function flPaint(s){const b=$('fmodec').children[FM_FILL];if(!b)return;const run=s!=null&&flPl.some(p=>p.from<=s&&p.at>s),wait=s!=null&&flWait!=null&&flPl.some(p=>p.at===flWait&&p.from>s);if(b.classList.contains('on')!==run)b.classList.toggle('on',run);if(b.classList.contains('wait')!==wait)b.classList.toggle('wait',wait)}
-const flW2x=w=>w<0?0:w===0?.14:.2+.8*w,flX2w=x=>x<.08?-1:x<.2?0:Math.max(.02,(x-.2)/.8);
-/* the pieces a fill is cut into, as parts of its length, with how loud each is: for the picture */
-function flPieces(){const m=FLM[Math.abs(FL.g)],r=1-1/m,pw=1.2*FL.fd,l=[];let x=1/m;while(x>.012&&l.length<60){l.push([x,Math.pow(x*m,pw)]);x*=r}if(FL.g<0){l.reverse();const s=l.reduce((a,q)=>a+q[0],0);if(s<1)l.unshift([1-s,0])}return l}
-/* with Fill chosen the two strips are how long a fill is, in beats, and its gravity: the picture is the fill from its start to the line, a block for each piece, and the finger goes left of the middle to rise and right of it to fall */
-function flStrips(g,G,mono,paper){const n=FLN.length,cw=G.sw/n;g.textAlign='left';g.fillStyle=C.ink;g.font='12px '+mono;g.fillText('Beats',4,G.ys+FDS/2);g.font='10px '+mono;g.fillText('Gravity',2,G.yt+FDS/2);
-  g.lineWidth=1;g.textAlign='center';g.font='13px '+mono;FLN.forEach((v,i)=>{const x=G.sx+i*cw,on=v===FL.n;if(on){g.fillStyle=C.ink;g.fillRect(x+1,G.ys+1,cw-2,FDS-2)}g.fillStyle=on?paper:C.ink;g.fillText(String(v),x+cw/2,G.ys+FDS/2);if(i){g.fillStyle=C.rule;g.fillRect(Math.round(x)-.5,G.ys+1,1,FDS-2)}});
-  g.strokeStyle=C.rule;g.strokeRect(G.sx+.5,G.ys+.5,G.sw-1,FDS-1);g.strokeRect(G.sx+.5,G.yt+.5,G.sw-1,FDS-1);
-  const top=G.yt+3,h=FDS-11,ty=G.yt+FDS-6,kw=G.sw/11;
-  if(FL.g){let x=0;for(const[l,a]of flPieces()){const X=G.sx+2+x*(G.sw-4),W=l*(G.sw-4),H=Math.max(a?2:0,h*a);g.fillStyle=C.ink;g.fillRect(X,top+h-H,Math.max(.8,W-(W>4?1.5:.4)),H);x+=l}}
-  else{g.fillStyle=C.dim;g.font='11px '+mono;g.fillText('none',G.sx+G.sw/2,top+h/2+1)}
-  g.fillStyle=C.rule;for(let i=0;i<11;i++)g.fillRect(G.sx+(i+.5)*kw-1,ty+1,2,3);g.fillStyle=C.free;g.fillRect(G.sx+(FL.g+5)*kw+2,ty,kw-4,4);
-  const s=chRun()?chStep():0,p=flPl.find(q=>q.from<=s&&q.at>s);if(p){g.fillRect(G.sx+1+(s-p.from)/(p.at-p.from)*(G.sw-3),G.yt+1,2,FDS-8)}}
+function flPaint(s){const run=s!=null&&flPl.some(p=>p.from<=s&&p.at>s),wait=s!=null&&flWait!=null&&flPl.some(p=>p.at===flWait&&p.from>s);for(const id of ['fl-btn','fl-go']){const b=$(id);if(b.classList.contains('on')!==run)b.classList.toggle('on',run);if(b.classList.contains('wait')!==wait)b.classList.toggle('wait',wait)}}
+/* the Fills part of the Beat window */
+function flCtl(){[...$('flwc').children].forEach((b,i)=>{const w=FL.w[i];b.setAttribute('aria-pressed',w>0);setT(b.children[0],DNAME(i));setT(b.children[1],w<0?'goes on':w?'plays':'rests')});
+  $('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-g').value=Math.round(FL.g*1000);setT($('fl-g-o'),FL.g<.005?'off':Math.round(FL.g*100)+'%');setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller')}
+function flInit(){$('fl-btn').addEventListener('click',flThrow);$('fl-go').addEventListener('click',flThrow);
+  for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.append(document.createElement('span'),document.createElement('small'));b.addEventListener('click',()=>{FL.w[i]=FL.w[i]<0?1:FL.w[i]>0?0:-1;paintOut();touch()});$('flwc').appendChild(b)}
+  $('fl-ch').addEventListener('change',ev=>{fillK=ev.target.checked?1:0;touch()});for(const[id,f]of [['fl-bz',x=>{FL.bz=x}],['fl-g',x=>{FL.g=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintCtl();touch()})}
 
 /* ---------- Reset ----------
    Everything back to how the page is when nothing has been set on it, but with no tones on the square: all the scenes, the form, the kit, the cells, the fills, the levels, the tuning and the tempo. The sound goes on if it was on. Takes, and any loop or sounds that were loaded, stay.
