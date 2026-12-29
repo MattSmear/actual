@@ -12,7 +12,7 @@ The pages in this repository are built by scripts, and until 28 Dec 2026 those s
 1. `mk_monotonous.py` reads `drift-bliss-strike/index.html`, changes it by exact text replacements, and puts in `mono.js` (the drum, bass and kit engine, class `Rings`), `catchlib.js` and `sp12.js`. It writes `drift-monotonous/index.html`.
 2. `mk_drifter.py` reads that built page, changes it the same way, and puts in `k808.js`. It writes `drift-drifter/index.html`.
 3. `mk_drifted.py` reads the same built page and writes `drift-drifted/index.html`.
-4. `mk_henke.py` reads the built page of Drift drifter, puts `cell.js`, `gravity.js` and `rubber.js` into the engine's class and `henke.js`, `fills.js` and `bass.js` into the page, and writes `drift-henke/index.html`.
+4. `mk_henke.py` reads the built page of Drift drifter, puts `cell.js`, `gravity.js` and `wah.js` into the engine's class and `henke.js`, `fills.js` and `bass.js` into the page, and writes `drift-henke/index.html`.
 
 `mk_site.py <folder> "<short name>" "<description>"`, run from the folder above `scripts/`, copies a built page into the site folder and adds the manifest link, the icons and the service worker.
 
@@ -38,7 +38,7 @@ After changing a script, copy it back into `build/scripts/` in the same commit a
 
 - `python3 -c "import ast;ast.parse(open('mk_drifter.py').read())"` before running a builder. A builder that stops with an error leaves the old page in place, and a pipe into `grep` hides the error: read the builder's last line.
 - Take the largest `<script>` out of the built page and run `node --check` on it.
-- `e808.mjs` and `ebass.mjs` run the engine with no browser. `ehenke.mjs` does the same for Drift henke, from its built page, and `hbrowser.mjs` drives that page in Chrome. `efill.mjs` and `fbrowser.mjs` are the same two for its fills, gravity and Reset, and `erubber.mjs` and `bbrowser.mjs` for its sequenced bass.
+- `e808.mjs` and `ebass.mjs` run the engine with no browser. `ehenke.mjs` does the same for Drift henke, from its built page, and `hbrowser.mjs` drives that page in Chrome. `efill.mjs` and `fbrowser.mjs` are the same two for its fills, gravity and Reset, and `ebass2.mjs` and `bbrowser.mjs` for its sequenced bass.
 - The other tests drive the page in headless Chrome at phone size through Playwright (`rmlib.mjs`, `k8lib.mjs`), from a local server: `cd /home/claude && python3 -m http.server 8790`. They record a take with the page's own Record button and measure it. They were written against one workspace's Chrome and Playwright paths, which are at the top of `rmlib.mjs`.
 - Add `?pagethread` to a page's address to run its engines on the page's own thread, which is what a phone falls back to. Test both.
 
