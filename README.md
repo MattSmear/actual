@@ -270,7 +270,7 @@ It installs to a home screen the same way, from `/drift-drifter/`.
 Drift drifter with every drum and the bass put through a sample cell of its own, in `drift-henke/`. Drift drifter is left as it is.
 
 - **The cell** follows the published description of [MicroDrum](https://www.roberthenke.com/technology/microdrum.html), Robert Henke's Max for Live device. It is written from that description alone. None of MicroDrum's code or sounds is in this repository, and he had no part in this page.
-- **The faders hold more than hits.** Seven buttons over them say what they hold: Hits, Level, Tune, Decay, Damp, Down and Cut. Several fingers can hold several faders in any of them.
+- **The faders hold more than hits.** Eight buttons over them say what they hold: Hits, Level, Tune, Decay, Damp, Down, Cut and Fill. Several fingers can hold several faders in any of them.
   - Tune is the speed of the drum's clock, two octaves either way, in ratios of whole numbers up to 6, or in semitones when the tones are on the piano's steps.
   - Decay shortens the sound. Damp fades what is above 500 Hz sooner than the rest.
   - Down keeps one value in two, three and so on up to sixteen, for a coarser clock. Cut is a low-pass of 24 dB an octave.
@@ -279,6 +279,11 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 - **Sine** puts a sine in place of a drum's sound, through the same cell. Its pitches are the square's own notes, taken in turn, in the drum's register.
 - **Start** leaves off the front of a sound, **Scatter** throws each hit left or right by chance, and **Accent** is how far the other hits lie under the first of a drum's lap.
 - **Files** is a third kit beside 808 and Loop: several sounds, or a zip with sounds in it. MicroDrum.zip can be loaded as it is downloaded from Henke's page. The files are read on the device and kept in its browser, never sent anywhere. Each goes to a drum by its name, or by how it sounds. In the picture, a touch plays a sound and a second touch gives it to the next drum. The reader was tested with a zip made for the purpose (WAV at 8 and 16 bits, AIFF), not yet with MicroDrum's own.
+- **Fills.** Fill, the last button over the faders, throws one: it lands on the first bar line it has room to reach, and a touch while it waits calls it off. Fills also come every so many bars, or before a change of scene (Beat window).
+  - While Fill is chosen, each fader says what its drum does in a fill: goes on with its own rhythm, rests, or takes a share of the fill. All at rest is a gap.
+  - The strips are its length (1, 2, 3, 4, 6 or 8 beats) and its gravity. In the Beat window, Busy thins it out or fills it in, and The last one keeps the fill last drawn.
+- **Gravity** is Drift bliss strike's bounce, put on a fill. The front of the fill plays, then again and again from its start, each time cut shorter by the same ratio and, with Fade, quieter. Here the ratio follows from the length: a first piece one m-th of the fill long and every next one 1 - 1/m times the last add up to the fill exactly, so the ball comes to rest on the bar line at any tempo. m is 2, 3, 4, 6 or 8. Left of the middle the order is turned round, from a flutter opening out onto the line. In the middle there is none. Only the drums in the fill are dropped; those that go on are untouched, sample for sample. Each scene has its own fill settings.
+- **Reset** puts everything back as on a first visit, with no tones on the square. The sound goes on if it was on. Takes and loaded sounds stay. For half a minute the same button is Undo.
 - **What went out to make room:** Grit, the kit's Speed and Length, the Kick, Snare and Bass sliders in the Levels window (they are on the faders, under Level), and the line of text over the faders. New and Back, for the bass, are beside the scenes.
 - Not here from MicroDrum: Gate, as a rhythm on faders has no note lengths, and playing a sound across a keyboard.
 - Scenes keep the cells. A first visit starts from Drift drifter as it was left.

@@ -110,7 +110,59 @@ rep("</style>","\n/* the kick's, the snare's and the bass's levels are on the fa
     "@media (max-width:379px){#figrow #fmodec button{padding:4px 2px;font-size:14px}#scrow button,#scrow #fignb button{padding:4px 4px;font-size:14px}#scrow #places{gap:4px}#scrow #places button{padding:4px 5px;min-width:24px}#clwhoc button{padding:5px 4px;font-size:15px}}\n</style>",s.count("</style>"))
 # what the other windows say
 rep(" Grit puts the drums and the bass through an old sampler's coarser clock.</p>","</p>")
-rep("<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. Each is a Euclidean rhythm:","<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. The buttons over them say what they hold: Hits is the rhythm, Level how loud each is, and Tune, Decay, Damp, Down and Cut are each drum's sample cell, explained in the Kit window. Each drum is a Euclidean rhythm:")
+rep("<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. Each is a Euclidean rhythm:","<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. The buttons over them say what they hold: Hits is the rhythm, Level how loud each is, and Tune, Decay, Damp, Down and Cut are each drum's sample cell, explained in the Kit window, and Fill is under Fills, below. Each drum is a Euclidean rhythm:")
+# ---------------- the fills: thrown by hand, every so many bars, or before a change; which drums, how long, how busy; and gravity (gravity.js, fills.js) ----------------
+rep("  step(s){if(this.later&&s>=this.later.at)this.takeLater();",open(P+'scripts/gravity.js',encoding='utf-8').read()+"  step(s){if(this.later&&s>=this.later.at)this.takeLater();")
+rep("    /* a fill: for the steps from `from` up to `to` the skin, wood, snare and shaker play these in place of their rows (a row left out is silent); the kick, the bass and the stab go on as written */\n    if('fill' in o)this.fill=o.fill&&o.fill.rows&&o.fill.to>o.fill.from?o.fill:null;","    if('fill' in o)this.fillIn(o.fill);")
+rep("this.bzOn=false;this.fill=null;","this.bzOn=false;this.fq=[];this.G=null;this.gc=null;this.gl=new Float32Array(8192);this.gr=new Float32Array(8192);")
+rep("if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,","const Fl=this.fillAt(s),fon=q=>!Fl||(Fl.on?!!Fl.on[q]:q===0||q===5),")
+rep("const R=this.nr,av=","if(Fl&&Fl.g&&!Fl.st){Fl.st=1;this.gravGo(Fl,s)}const Fh=(q,vel,x)=>{const n0=this.v.length;this.hit(q,vel,false,x);if(Fl.g&&this.G)for(let k=n0;k<this.v.length;k++)this.v[k].fl=1},R=this.nr,av=")
+rep("kh=this.nkpat[kj];if(kh&&p.kick){","kh=this.nkpat[kj];if(kh&&p.kick&&fon(0)){")
+i=s.index("      if(Fl){const sk=fa(1),w=fa(2)"); j=s.index("      else for(let i=0;i<4;i++){if(!p.nall",i)
+s=s[:i]+"""      if(Fl)for(let q=0;q<6;q++){if(fon(q))continue;const x=fa(q);if(!x)continue;Qn(x,s-Fl.from,s-Fl.from);if(q===0){if(p.kick)Fh(0,[0,.5,.84,1][x])}else if(q===5)Fh(5,1,x-1);else if(q===4)Fh(4,[0,.38,.7,1][x],x===3?.7:.05);else Fh(q,x===1?.3:[0,0,.8,1][x]*(1+.3*d))}
+"""+s[j:].replace("      else for(let i=0;i<4;i++){if(!p.nall","      for(let i=0;i<4;i++){if(!fon([1,4,2,3][i]))continue;if(!p.nall",1)
+rep("if(p.bgen){const B=this.nbr,","if(!fon(5)){}else if(p.bgen){const B=this.nbr,")
+rep("  run(L0,R0,SL,SR,a,b){if(b<=a)return;const sr=this.sr,","  run(L0,R0,SL,SR,a,b){if(b<=a)return;if(this.G){this.gl.fill(0,a,b);this.gr.fill(0,a,b)}const sr=this.sr,")
+rep("if(cc&&this.cellOut(v,cc,L0,R0,a,b))dead=true;v.t=t;if(dead)this.v.splice(q,1)}}","if(cc&&this.cellOut(v,cc,v.fl&&this.G?this.gl:L0,v.fl&&this.G?this.gr:R0,a,b))dead=true;v.t=t;if(dead)this.v.splice(q,1)}\n    if(this.G)this.grav(L0,R0,a,b)}")
+# the page
+i=s.index("/* the fills: a beat, or half a bar, before a change."); j=s.index("/* a touch on a scene's button */",i)
+s=s[:i]+open(P+'scripts/fills.js',encoding='utf-8').read()+s[j:]
+rep("fillK=0,plWant=-1,plWantAt=0,rngAt=null,fillFor=null,","fillK=1,plWant=-1,plWantAt=0,rngAt=null,")
+rep("function chTick(){const run=chRun();","function chTick(){const run=chRun();flTick();")
+rep("const FMODES=['Hits','Level','Tune','Decay','Damp','Down','Cut'],","const FMODES=['Hits','Level','Tune','Decay','Damp','Down','Cut','Fill'],")
+rep("fmGet=i=>fMode===1","fmGet=i=>fMode===FM_FILL?flW2x(FL.w[i]):fMode===1")
+rep("fmPut=(i,x)=>{if(fMode===1","fmPut=(i,x)=>{if(fMode===FM_FILL)FL.w[i]=flX2w(x);else if(fMode===1")
+rep("fmTxt=i=>{const x=fmGet(i);return fMode===1","fmTxt=i=>{const x=fmGet(i);return fMode===FM_FILL?(FL.w[i]<0?'goes on':FL.w[i]===0?'rests':Math.round(100*FL.w[i])+'%'):fMode===1")
+rep("function cellBar(g,i,tx,y0,tw,fh,live,sel,held){const x=","function cellBar(g,i,tx,y0,tw,fh,live,sel,held){const x=fMode===FM_FILL?Math.max(0,FL.w[i]):")
+rep("{fMode=k;paintOut();touch()});$('fmodec')","{fMode=k;if(k===FM_FILL)flThrow();paintOut();touch()});$('fmodec')")
+rep("  if(p.y>=G.yt-3)t={kind:'t',i:dSel};else if(p.y>=G.ys-3)t={kind:'s',i:dSel};","  if(p.y>=G.ys-3)t={kind:fMode===FM_FILL?(p.y>=G.yt-3?'g':'l'):p.y>=G.yt-3?'t':'s',i:dSel};")
+rep("  if(t.kind==='f'&&fMode){","  if(t.kind==='l'){const n=FLN[clamp(Math.floor((p.x-G.sx)/G.sw*FLN.length),0,FLN.length-1)];if(n!==FL.n){FL.n=n;fdChg()}}\n  else if(t.kind==='g'){const v=clamp(Math.floor((p.x-G.sx)/G.sw*11),0,10)-5;if(v!==FL.g){FL.g=v;fdChg()}}\n  else if(t.kind==='f'&&fMode){")
+rep("  /* the two strips, for the drum chosen */\n  {const q=DR[dSel]","  if(fMode===FM_FILL){flStrips(g,G,mono,paper);return}\n  /* the two strips, for the drum chosen */\n  {const q=DR[dSel]")
+rep("hitNow=run&&live&&pat[pos]>0,","hitNow=run&&live&&pat[pos]>0&&!(FL.w[i]>=0&&flPl.some(p=>p.from<=4*K&&p.at>4*K)),")   # a drum that is in a fill does not light for its own rhythm
+# saves, scenes, reset
+rep("CL:clCopy(CL),cAcc,fMode,kitF,DR,","CL:clCopy(CL),FL:flCopy(FL),cAcc,fMode,kitF,DR,")
+rep("({dr:1,CL:clCopy(CL),cAcc,","({dr:1,CL:clCopy(CL),FL:flCopy(FL),cAcc,")
+rep("if(clOk(q.CL))CL=clCopy(q.CL);","if(clOk(q.CL))CL=clCopy(q.CL);if(flOk(q.FL))FL=flCopy(q.FL);")
+rep("if(clOk(s.CL))CL=clCopy(s.CL);","if(clOk(s.CL))CL=clCopy(s.CL);if(flOk(s.FL))FL=flCopy(s.FL);else if(s.fillK===1||s.fillK===2)FL.n=s.fillK;")
+rep("fillK=Math.round(num('fillK',0,2,fillK));","fillK=flOk(s.FL)?(s.fillK===0?0:1):s.fillK===0?0:1;")
+rep("  if(booted)return;booted=true;","  if(booted)return;booted=true;orgSet();headSet();DEFALL=allTake();PL=[];Object.assign(DEFALL.PL[0],{gGain:.75,gBlur:.9,gGlide:.4,gTone:.55});")   # the amplifier as a first visit has it
+rep("chips('fillc',['Off','A beat','Half a bar'],x=>x,()=>fillK,i=>{fillK=i;if(!i)fillCancel()}),","chips('flevc',FLEV,x=>x?String(x):'Off',()=>FLEV.indexOf(FL.ev),i=>{FL.ev=FLEV[i]}),chips('flkpc',['A new one','The last one'],x=>x,()=>FL.kp?1:0,i=>{FL.kp=i}),()=>{$('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-fd').value=Math.round(FL.fd*1000)},")
+rep("  $('cl-fr').addEventListener('change',","  $('fl-ch').addEventListener('change',ev=>{fillK=ev.target.checked?1:0;touch()});for(const[id,f]of [['fl-bz',x=>{FL.bz=x}],['fl-fd',x=>{FL.fd=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintOut();touch()});\n  $('cl-fr').addEventListener('change',")
+rep("function cellPaint(){","function cellPaint(){setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller');setT($('fl-fd-o'),FL.fd<.005?'none':Math.round(FL.fd*100)+'%');")
+rep('<button id="rec" type="button" aria-pressed="false">Record</button>','<button id="rec" type="button" aria-pressed="false">Record</button>\n  <button id="reset" type="button">Reset</button>')
+i=s.index('<div class="brow"><span id="fill-l">Fill</span>'); j=s.index('<div class="brow" id="roamrow">',i)
+s=s[:i]+s[j:]
+rep('<div class="mix" role="group" aria-label="The drummer">',"""<p class="sub">Fills</p>
+<div class="brow"><span id="flev-l">Every, bars</span><div class="chips" id="flevc" role="group" aria-labelledby="flev-l"></div></div>
+<div class="brow"><label class="chk"><input type="checkbox" id="fl-ch"> Before a change of scene</label></div>
+<div class="brow"><span id="flkp-l">Each time</span><div class="chips" id="flkpc" role="group" aria-labelledby="flkp-l"></div></div>
+<div class="mix" role="group" aria-label="The fills">
+  <label for="fl-bz">Busy</label><input id="fl-bz" type="range" min="0" max="1000" step="1"><output id="fl-bz-o" for="fl-bz"></output>
+  <label for="fl-fd">Fade</label><input id="fl-fd" type="range" min="0" max="1000" step="1"><output id="fl-fd-o" for="fl-fd"></output>
+</div>
+<p class="dim hint">Fill, the last button over the faders, throws a fill: it lands on the first bar line it has room to reach, and the button blinks while it waits. Touch it again before it starts to call it off. While Fill is chosen, the faders say what each drum does in a fill. Right down, it goes on with its own rhythm. A little up, it rests. Above that, it takes that big a share of the fill. The strips are how long a fill is, in beats, and its gravity. Gravity drops the front of the fill like a ball: it plays, then again and again from its start, each time cut shorter by the same ratio, and it comes to rest exactly on the bar line. Right of the middle it falls like that; left of the middle it goes the other way, from a flutter opening out; in the middle there is none and the fill is played as it is. Fade is how much quieter the shorter pieces are. Busy thins the fill out or fills it in. A new one is drawn each time, or The last one is kept.</p>
+<div class="mix" role="group" aria-label="The drummer">""")
+rep("</style>","#reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow #fmodec button.on{background:var(--free);color:var(--paper);border-color:var(--free)}#flevc button{min-width:0;padding:5px 7px}#fmodec button.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}\n@media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}}\n</style>",s.count("</style>"))
 st=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=8)).strftime('%-d %b, %H:%M')
 m=re.search(r'(<p class="dim" id="build">This copy was built )[^<]*(</p>)',s); assert m
 s=s[:m.start()]+m.group(1)+st+'.'+m.group(2)+s[m.end():]
