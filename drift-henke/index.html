@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift henke</title>
-<meta name="description" content="Drone tones and six faders: five drums and a sequenced synth bass, each through an 8-bit sample cell with its own tune, decay, damping, clock and filter, playing TR-808 sounds, a loop, or your own files.">
+<meta name="description" content="Drone tones and six faders: five drums and a wobbling low bass, each through an 8-bit sample cell with its own tune, decay, damping, clock and filter, playing TR-808 sounds, a loop, or your own files.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -67,7 +67,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 </head>
 <body>
@@ -107,7 +107,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 <div class="top">
   <button id="power" type="button" aria-pressed="false">Start sound</button>
@@ -158,7 +158,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 <style>
 /* this page keeps the square and the four pads on one screen: a small top row, a square that gives up height when the screen is short, the pads, and the bar */
@@ -205,7 +205,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 <style>
 #tl{list-style:none;padding:0;margin-top:6px;border-top:1px solid var(--rule)}
@@ -243,7 +243,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 <style>
 /* the controls: one window per aspect, opened and closed from a bar that stays at the bottom of the screen, so the square never has to scroll away */
@@ -310,15 +310,15 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 #reset{padding-left:8px;padding-right:8px}.top{gap:6px}#figrow{gap:6px}#figrow #fmodec{width:auto;flex:1 1 auto}#fl-btn{min-height:34px;padding:4px 7px;font-size:15px;font-weight:700;flex:none}#fl-go{font-weight:700}#fl-btn.on,#fl-go.on{background:var(--free);color:var(--paper);border-color:var(--free)}#fl-btn.wait,#fl-go.wait{animation:wt .5s steps(2,jump-none) infinite}@keyframes wt{to{opacity:.35}}
 #w-beat{max-height:56vh;max-height:56dvh}.sub.first{border-top:0;margin-top:0;padding-top:4px}#flnc button{min-width:0;padding:5px 7px}#flevc{gap:4px}#flevc button{min-width:0;padding:5px}#flev-l{white-space:nowrap}#flwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}#flwc button{min-width:0;padding:5px 0;line-height:1.15;font-size:15px}#flwc span,#flwc small{display:block}#flwc small{font-size:12px}#clkick[hidden],#clbass[hidden]{display:none}#clkick .chips,#clbass .chips{gap:4px}
 @media (max-width:379px){#power,#rec,#reset{padding-left:6px;padding-right:6px}.top{gap:5px}#beatline{font-size:11px}.idb h1{font-size:15px}#fl-btn{padding:4px 5px;font-size:14px}}
-#bround[hidden],#bwah[hidden],#bpvrow[hidden]{display:none}#blinec,#bwrc,#bwkc{gap:4px}#bwrc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
+#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}
 </style>
 
 </main>
 <div id="wins">
 <section class="win" id="w-levels" hidden aria-label="Levels">
 <div class="win-h"><span>Levels</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="levels">Close</button></div>
-<div class="brow"><span id="try-l">Try</span><span class="cbtn"><button type="button" id="try-bath">Bath</button><button type="button" id="try-motor">Motor</button></span></div>
-<p class="dim hint">Motor is the opposite of Bath: a dry sequenced bass carrying the beat, with the kick on the beats, the shaker between them, the snare on two and four and nothing else, under your tones as they are. The tempo stays.</p>
+<div class="brow"><span id="try-l">Try</span><span class="cbtn"><button type="button" id="try-bath">Bath</button><button type="button" id="try-motor">Motor</button><button type="button" id="try-dub">Dub</button></span></div>
+<p class="dim hint">Motor is the opposite of Bath: a dry sequenced bass carrying the beat, with the kick on the beats, the shaker between them, the snare on two and four and nothing else, under your tones as they are. Dub is half time: the kick on the one, the snare on the third beat, a few hats, and long wobbling notes under them. Both leave the tempo alone.</p>
 <p class="dim hint">Bath sets a slow, soft place to start from: the Thump on every beat, the skin twice in two bars, the shaker far back on the offbeats, no wood and no snare, sine tones on the root, the fifth and the third, the low bass line, nothing through the amplifier, the room on. Where there is room it is made as a new scene, so the scene you were in is kept. It also slows the whole page to about 56 kicks a minute, because the tempo is not part of a scene.</p>
 <div class="mix" role="group" aria-label="Levels">
   <label for="vol">Volume</label><input id="vol" type="range" min="0" max="1000" step="1" value="650"><output id="vol-o" for="vol"></output>
@@ -335,7 +335,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 29 Dec, 08:18.</p>
+<p class="dim" id="build">This copy was built 29 Dec, 09:22.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -357,9 +357,10 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 <div class="brow"><label class="chk"><input type="checkbox" id="fl-ch"> Before a change of scene</label></div>
 <p class="dim hint">Throw a fill, and Fill at the end of the row over the faders, are the same: a fill lands on the first bar line it has room to reach, and the button blinks while it waits. Touch it again before it starts to call it off. Busy thins the fill out or fills it in. A new one is drawn each time, or The last one is kept.</p>
 <p class="sub">Bass line</p>
-<div class="brow"><span id="bline-l">Line</span><div class="chips" id="blinec" role="group" aria-labelledby="bline-l"></div><span class="cbtn"><button type="button" id="bl-new">New</button><button type="button" id="bl-back">Back</button></span></div>
+<div class="brow"><span id="bline-l">Line</span><div class="chips" id="blinec" role="group" aria-labelledby="bline-l"></div></div>
+<div class="brow"><span>Another</span><span class="cbtn"><button type="button" id="bl-new">New</button><button type="button" id="bl-back">Back</button></span></div>
 <div class="brow" id="bpvrow"><span id="bpv-l">Push, bars</span><div class="chips" id="bpvc" role="group" aria-labelledby="bpv-l"></div></div>
-<p class="dim hint">Sequence is a tight loop of sixteenths on two or three notes: the root, leaps to its octave, sometimes the fifth or a note close by, always from the square. Accents fall between the beats, and once or twice a bar a note slides into the next. The bass's Hits fader is how many of the steps are struck. The beats, where the kick is, are the last to be filled. Steps is how long the loop is, and Turn slides it against the drums. New draws another line and Back returns. Push: every so many bars, the second half of the bar comes a sixteenth early, into the line. By rule is the bass as it was. In the strip, a block is as tall as its note is high, dark for an accent, and joined to the next where it slides.</p>
+<p class="dim hint">Sequence is a tight loop of sixteenths on two or three notes: the root, leaps to its octave, sometimes the fifth or a note close by, always from the square. Accents fall between the beats, and once or twice a bar a note slides into the next. The bass's Hits fader is how many of the steps are struck. The beats, where the kick is, are the last to be filled. Steps is how long the loop is, and Turn slides it against the drums. New draws another line and Back returns. Push: every so many bars, the second half of the bar comes a sixteenth early, into the line. Dub is a few long low notes over two bars, with silence between them and no octaves; its Hits fader is how many notes there are. By rule is the bass as it was. In the strip, a block is as tall as its note is high, dark for an accent, and joined to the next where it slides; on the dub line it is as long as the note, with its wobbles in it.</p>
 <p class="sub">Tempo</p>
 <div class="ctls">
   <div class="ctl"><label for="base">Base pitch</label><output id="base-o" for="base"></output><input type="range" id="base" min="0" max="1000" step="1"><p class="dim hint">The 1/1 column. It also sets the tempo, because the beat is this pitch divided down.</p></div>
@@ -424,11 +425,11 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b
 <div class="brow"><span id="clplay-l">Plays</span><div class="chips" id="clplayc" role="group" aria-labelledby="clplay-l"></div></div>
 <p class="dim hint">Kit's is the kit's sound. For the kick, Tuned is the Knock or the Thump, and Both is the two together. Snare is a small drum with wires and Snap three bursts of noise. Sine puts a sine in place of the sound: its pitches are the square's own notes, taken in turn, so it is in tune with the tones.</p>
 <div id="clkick" hidden><div class="brow"><span id="kkind-l">Tuned kick</span><span class="chips" id="kkindc" role="group" aria-labelledby="kkind-l"></span></div><div><div class="row"><span id="koct-l">Octaves below the base</span><output id="koct-o"></output></div><div class="chips" id="kocts" role="group" aria-labelledby="koct-l"></div></div><label class="chk" hidden><input type="checkbox" id="k-on" checked> Kick</label><div class="brow" id="kfourrow"><span id="kfour-l">Kick plays</span><div class="chips" id="kfourc" role="group" aria-labelledby="kfour-l"></div></div><p class="dim hint">Thump is long, soft and low. Knock is short, round and dry. Both are tuned to the base, this many octaves below it, and are heard when the kick plays Tuned or Both.</p></div>
-<div id="clbass" hidden><div class="brow"><span id="m-boct-l">Pitch</span><div class="chips" id="m-boctc" role="group" aria-labelledby="m-boct-l"></div></div><div id="bround"><div class="brow"><span id="m-bhold-l">Notes</span><div class="chips" id="m-bholdc" role="group" aria-labelledby="m-bhold-l"></div></div></div><div id="bwah"><div class="brow"><span id="bwk-l">Voice</span><div class="chips" id="bwkc" role="group" aria-labelledby="bwk-l"></div></div>
-<div class="brow"><span id="bwr-l">Wahs a beat</span><div class="chips" id="bwrc" role="group" aria-labelledby="bwr-l"></div></div>
-<div class="mix" role="group" aria-label="The wah">
-  <label for="b-wd">Wah</label><input id="b-wd" type="range" min="0" max="1000" step="1"><output id="b-wd-o" for="b-wd"></output>
-</div></div><p class="dim hint">Round is the bass as it was. Wah is a low bass with one slow filter opening and closing over it, in step with the beat: shut on the beat and open between. A plain sine stays under it. Low is dark and round, Vowel says wow, and Two saws is thicker and beats against itself. Wahs a beat is how fast; Mixed changes every half bar. Wah is how far it opens. It goes straight out, with no room on it. As it is, the bass's lowest note is your lowest tone brought down to between 55 and 110 Hz. Octave down puts the whole line an octave lower, its lowest note between 27.5 and 55 Hz: felt more than heard, and a phone's own speaker will give only its overtones, so it wants headphones or real speakers. Octave up puts it an octave higher. Its notes: Plucked fades in a fifth of a second; Rung rings for most of a second; Held goes on until the next note, so an even line becomes a low drone with a pulse in it. The bass is the sixth fader under the square.</p></div>
+<div id="clbass" hidden><div class="brow"><span id="m-boct-l">Pitch</span><div class="chips" id="m-boctc" role="group" aria-labelledby="m-boct-l"></div></div><div id="bround"><div class="brow"><span id="m-bhold-l">Notes</span><div class="chips" id="m-bholdc" role="group" aria-labelledby="m-bhold-l"></div></div></div><div id="bwob"><div class="brow"><span id="bvo-l">Voice</span><div class="chips" id="bvoc" role="group" aria-labelledby="bvo-l"></div></div>
+<div class="brow"><span id="brt-l">Wobbles a beat</span><div class="chips" id="brtc" role="group" aria-labelledby="brt-l"></div></div>
+<div class="mix" role="group" aria-label="The wobble">
+  <label for="b-dp">Wobble</label><input id="b-dp" type="range" min="0" max="1000" step="1"><output id="b-dp-o" for="b-dp"></output>
+</div></div><p class="dim hint">Round is the bass as it was. Wobble is one low voice in two kinds. Sub is a sine that is driven harder and softer, so its overtones bloom and sink. Growl is the same frequency modulation the tones have, pushed in and out over a plain sine. Wobbles a beat is how fast; Mixed gives each note of the dub line a speed of its own. Wobble is how deep. It goes straight out, with no room on it. As it is, the bass's lowest note is your lowest tone brought down to between 55 and 110 Hz. Octave down puts the whole line an octave lower, its lowest note between 27.5 and 55 Hz: felt more than heard, and a phone's own speaker will give only its overtones, so it wants headphones or real speakers. Octave up puts it an octave higher. Its notes: Plucked fades in a fifth of a second; Rung rings for most of a second; Held goes on until the next note, so an even line becomes a low drone with a pulse in it. The bass is the sixth fader under the square.</p></div>
 <div class="brow"><div class="chips" id="clbitc" role="group" aria-label="How finely each value is kept"></div><label class="chk"><input type="checkbox" id="cl-fr"> Free</label></div>
 <div class="mix" role="group" aria-label="One drum's cell">
   <label for="cl-st">Start</label><input id="cl-st" type="range" min="0" max="1000" step="1"><output id="cl-st-o" for="cl-st"></output>
@@ -836,7 +837,7 @@ class Strings{
    With a kit from a loop the kick can still be the tuned one, the loop's, or both together (`kk`), and the fourth row the snare, the snap or the loop's (`sn` 0, 1, 2).
    The same class runs on the audio thread and, where that will not load, on the page thread. */
 class Rings{
-  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,dlev:.7,lo:110,hi:880,grit:0,kit:0,kspd:1,klen:1,kdraw:0,swing:.5,fs:[110],oct:2,len:.45,listen:.5,sev:1,kt:1,kk:1,sn:1,kfT:55,snl:1,shim:0,soft:0,bz:0,bdry:1,bfirst:2,brho:.875,bfade:1,bsm:0,brow:30,cell:null,acc:-1,bwah:null,bsq:null,nest:false,nall:false,eject:.4,pull:.65,nmode:0,nhold:false};
+  constructor(sr){this.sr=sr;this.p={on:false,kick:false,klev:.5,kf:55,blev:.8,slev:.8,dlev:.7,lo:110,hi:880,grit:0,kit:0,kspd:1,klen:1,kdraw:0,swing:.5,fs:[110],oct:2,len:.45,listen:.5,sev:1,kt:1,kk:1,sn:1,kfT:55,snl:1,shim:0,soft:0,bz:0,bdry:1,bfirst:2,brho:.875,bfade:1,bsm:0,brow:30,cell:null,acc:-1,bwob:null,bsq:null,nest:false,nall:false,eject:.4,pull:.65,nmode:0,nhold:false};
     this.fig=[[3,0,0,2,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,2,0,0,0,0,0,2,1,0],[0,0,1,0,0,2,0,0,1,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0],[3,1,2,1,2,1],[1,0,0,0,0,0,0,0,1,0,0,2,0,0,0,0],[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]];
     this.tref=0;this.fb=1.72;this.cb=[];this.cf=[];this.xl=new Float32Array(8192);this.xr=new Float32Array(8192);this.wl=new Float32Array(8192);this.wr=new Float32Array(8192);this.clocked=false;this.pend=null;this.later=null;this.nbr=[16,4,0];this.bcyc=[1];this.nr=[[64,11,0],[16,9,2],[12,5,0],[10,3,0]];this.nk=[16,4,0];this.nd=1;this.nsince=0;this.out=[];this.nmk();this.bzS=null;this.bzOn=false;this.fq=[];this.ev=[];this.bq=null;this.bl=null;this.G=null;this.gc=null;this.gl=new Float32Array(8192);this.gr=new Float32Array(8192);this.tNow=0;this.ns=null;this.seed=0x2545f491;this.v=[];this.side=1;this.ear=.5;this.earT=.5;this.nod=0;this.hc=0;this.hold=[0,0];this.kit=null;this.krate=44100;this.hq={c:2,j:0,d:0};
     const E=t=>Math.exp(-1/(t*sr)),dec=a=>a.map(E);this.KP=E(.014);this.KE=E(.075);this.BD=E(.22);this.SI=E(.05);this.RL=E(.006);this.BR=E(.012);this.BT=E(.5);this.TE=E(.16);this.TR=E(.004);this.S0=E(.07);this.S1=E(.04);this.SB=E(.012);this.SW=E(.09);this.SG=E(.045);
@@ -907,41 +908,36 @@ class Rings{
       let w=x-z1,m=p1*z0+p2*w,y=z1+p2*z0+p3*w;z0=2*m-z0;z1=2*y-z1;w=y-z3;m=q1*z2+q2*w;y=z3+q2*z2+q3*w;z2=2*m-z2;z3=2*y-z3;
       L0[i]+=y*gl;R0[i]+=y*gr}
     v.en2=e;v.dd=d;v.lpd=lp;v.hc=hc;v.hv=hv;v.rg2=rg;v.ct=t;z[0]=z0;z[1]=z1;z[2]=z2;z[3]=z3;return e<4e-4||rg<1e-3}
-  /* ---------- the wah bass ----------
-     One voice that is never started again while it is going: a new note takes the voice over where it is, so nothing clicks and the wah is not cut into.
-     Under it is a plain sine that the wah does not touch, so the bottom stays put. Over that is one of three voices, p.bwah.k:
-     0, low: a square through a low-pass of 24 dB an octave. 1, vowel: a saw through two peaks a mouth has, which travel together from oo (300 and 700 Hz) to ah (760 and 1220), the mouth opening as they go. 2, two saws, a hair apart: they beat once a bar, and go through the low-pass.
-     The wah is one slow wave on that filter, in step with the beat and not with the notes: shut on the beat, open between beats. rt is how many wahs a beat; mixed (rt 0) is 1, 2, 1, 3, 1, 4 in turn, half a bar each, and as these are whole numbers it is always shut when it changes.
-     d is how far it opens. There is some resonance, never much, and nothing opens past about 1500 Hz: the first sound here had a lot of both, struck on every note, and was refused for it.
-     h: 0 plucked, let go at half its step; 1 rung, falls away over a second; 2 held until the next. It goes out on the second pair of channels, which on this page has no room and no echo on it */
-  wah(vel,tap,x){const p=this.p,q=this.bq||{},W=p.bwah,bs=p.bs&&p.bs.length?p.bs:[60],f=bs[Math.max(0,Math.min(bs.length-1,x|0))],lv=p.blev||(tap?.5:0);if(!(lv>0))return;const st=this.sr/(4*Math.max(.2,this.fb)),v=this.v.find(v=>v.k===13&&!v.rel),gt=W.h===0?(q.g?1.06:q.a?.62:.5)*st:(tap?.6:4)*this.sr,a=.6*vel*lv;
-    if(v){v.f0=f;v.gt=v.t+gt;v.at=a;v.gl=q.s?1:0;if(!q.s||v.ae<.5)v.up=1;v.en2=1;v.dd=1;return}
+  /* ---------- the wobble bass ----------
+     One voice, low, that is never started again while it is going: a new note takes it over where it is. There is no saw in it, no square, and no filter with a peak: two sounds here had those, and both were refused as rave.
+     p.bwob.k: 0, sub. A sine and nothing else, driven into a soft clip. The wobble is how hard it is driven and how loud it is: shut, it is a plain sine far down; open, its overtones bloom out of it.
+     1, growl. Frequency modulation, as the square's own tones have: a sine whose phase is pushed by two others, an octave up and in unison, the upper one a little off so that the two turn against each other twice a bar. The wobble is how far it is pushed. A plain sine lies under it, and what is over about 1100 Hz is rounded away.
+     d is how deep the wobble is and rt how many a beat. On the dub line each note brings a rate of its own (rt 0 takes it) and the wobble begins with the note, shut. On the other lines it goes by the beat, and rt 0 is 2, 3, 2, 4, 2, 6, half a bar each.
+     How long a note lasts is the dub line's to say; on the others h says: 0 plucked, 1 rung, 2 held until the next. It goes out on the second pair of channels, which on this page has no room and no echo on it */
+  wob(vel,tap,x){const p=this.p,q=this.bq||{},W=p.bwob,bs=p.bs&&p.bs.length?p.bs:[60],f=bs[Math.max(0,Math.min(bs.length-1,x|0))],lv=p.blev||(tap?.5:0);if(!(lv>0))return;const st=this.sr/(4*Math.max(.2,this.fb)),v=this.v.find(v=>v.k===13&&!v.rel),gt=q.len?(q.len-.12)*st:W.h===0?(q.g?1.06:q.a?.62:.5)*st:(tap?.8:4)*this.sr,a=.6*vel*lv,rt=q.len?(W.rt||q.rt||2):-1;
+    if(v){v.f0=f;v.gt=v.t+gt;v.at=a;v.gl=q.s?1:0;if(!q.s||v.ae<.5)v.up=1;if(!q.s)v.lp=0;v.rt=rt;v.en2=1;v.dd=1;return}
     for(const v of this.v)if(v.row===5){v.rel=1;v.gt=0}
-    this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:.37,ps:0,gt,ae:0,up:1,gl:0,s:[0,0,0,0,0,0,0,0],lv:0,rel:0})}
-  wahPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[1,2,1,3,1,4][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;return .5-.5*Math.cos(6.283185307*(u-Math.floor(u)))}
-  wahRun(v,L,R,a,b,t0){const sr=this.sr,W=this.p.bwah||v.W,s=v.s,TAU=6.283185307,d=Math.max(0,Math.min(1,W.d)),kd=W.h===1?Math.exp(-1/(.55*sr)):W.h===0?Math.exp(-1/(.16*sr)):1,kr=Math.exp(-1/(.018*sr)),up=1/(.006*sr),glS=1-Math.exp(-1/(.03*sr)),glN=1-Math.exp(-1/(.0025*sr)),df=.25*this.fb;
-    v.W=W;if(!this.p.bwah&&!v.rel){v.rel=1;v.gt=0}   /* another sound has been chosen, or none: this one is let go */
-    if(v.K!==W.k){v.K=W.k;v.m=null;s.fill(0)}   /* another of the voices: its filters start from rest */
-    let{t,ph,p2,ps,ae,fg,a:am,m,G}=v;if(!fg)fg=v.f;const bl=(x,q)=>x<q?(x/=q,x+x-x*x-1):x>1-q?(x=(x-1)/q,x*x+x+x+1):0,ka=1-Math.exp(-1/(.004*sr));
-    let c1=v.c1,c2=v.c2;
+    this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,rt,m:0,x1:0,y1:0,l1:0,l2:0,rel:0})}
+  wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;return u-Math.floor(u)}
+  wobRun(v,L,R,a,b,t0){const sr=this.sr,W=this.p.bwob||v.W,TAU=6.283185307,d=Math.max(0,Math.min(1,W.d)),dub=v.rt>0,kd=dub||W.h===2?1:Math.exp(-1/((W.h===1?.55:.16)*sr)),kr=Math.exp(-1/(.022*sr)),glS=1-Math.exp(-1/(.055*sr)),glN=1-Math.exp(-1/(.003*sr)),ka=1-Math.exp(-1/(.005*sr)),km=1-Math.exp(-1/(.0025*sr)),hp=Math.exp(-TAU*18/sr),dlp=v.rt*this.fb/sr,lc=1-Math.exp(-TAU*1100/sr),of=.5*this.fb/sr;
+    v.W=W;if(!this.p.bwob&&!v.rel){v.rel=1;v.gt=0}   /* another sound has been chosen, or none: this one is let go */
+    let{t,ph,p2,ae,fg,a:am,m,lp,x1,y1,l1,l2}=v;if(!fg)fg=v.f;
     for(let i=a;i<b;i++,t++){fg+=(v.gl?glS:glN)*(v.f-fg);am+=ka*(v.at-am);
-      if(t>=v.gt)ae*=kr;else if(v.up){ae+=up*(1.02-ae)*2.2;if(ae>=1){ae=1;v.up=0}}else ae*=kd;
-      if(!((t|0)&15)||m==null){m=this.wahPos(t0+i/sr,W);if(W.k===1){const o=Math.min(1,m*d*1.35);c1=300*Math.pow(760/300,o);c2=700*Math.pow(1220/700,o);G=1-Math.exp(-TAU*(170*Math.pow(12,o))/sr)}else{const fc=Math.min(1500,(110+.5*fg)*Math.pow(2,4.4*d*m)),g=Math.tan(Math.PI*fc/sr);G=g/(1+g)}}
-      const q=fg/sr;ph+=q;if(ph>=1)ph-=1;ps=ph;let x;
-      if(W.k===0){let h=ph+.5;if(h>=1)h-=1;x=.95*((ph<.5?1:-1)+bl(ph,q)-bl(h,q))}
-      else if(W.k===1)x=1.1*(2*ph-1-bl(ph,q));
-      else{const q2=(fg+df)/sr;p2+=q2;if(p2>=1)p2-=1;x=.75*(2*ph-1-bl(ph,q)+2*p2-1-bl(p2,q2))}
-      let y;
-      if(W.k===1){/* two band-passes, and a gentle roof over them */
-        y=0;for(let n=0;n<2;n++){const g=Math.PI*(n?c2:c1)/sr*1.0,k=n?.22:.26,j=n*2,a1=1/(1+g*(g+k)),v3=x-s[j+1],v1=a1*s[j]+g*a1*v3,v2=s[j+1]+g*v1;s[j]=2*v1-s[j];s[j+1]=2*v2-s[j+1];y+=(n?.8:1.1)*k*v1*2.4}
-        s[4]+=G*(y-s[4]);s[5]+=G*(s[4]-s[5]);y=s[5]*2.6}
-      else{const z=1-G,k=1.3,S=G*G*G*z*s[0]+G*G*z*s[1]+G*z*s[2]+z*s[3];let u=Math.tanh(.8*(x*1.7-k*S)/(1+k*G*G*G*G));for(let n=0;n<4;n++){const w=(u-s[n])*G;u=w+s[n];s[n]=u+w}y=u*1.5}
-      const o=(.16*Math.sin(TAU*ps)+.62*Math.tanh(1.3*y))*ae*am;L[i]+=o;R[i]+=o}
-    v.t=t;v.ph=ph;v.p2=p2;v.ps=ps;v.ae=ae;v.fg=fg;v.a=am;v.m=m;v.G=G;v.c1=c1;v.c2=c2;return t>=v.gt&&ae<3e-4}
+      if(t>=v.gt)ae*=kr;else if(v.up){ae+=(1.02-ae)*2.2/(.007*sr);if(ae>=1){ae=1;v.up=0}}else ae*=kd;
+      let u;if(dub){lp+=dlp;if(lp>=1)lp-=1;u=lp}else u=(i&7)&&v.u!=null?v.u:this.wobPos(t0+i/sr,W);v.u=u;
+      const c=.5-.5*Math.cos(TAU*u);m+=km*(c-m);
+      const q=fg/sr;ph+=q;if(ph>=1)ph-=1;p2+=2*q+of;if(p2>=1)p2-=1;const s=Math.sin(TAU*ph),o=1-d*.82*(1-m);let y;
+      if(W.k===1){const I=.2+7*d*m;y=Math.sin(TAU*ph+I*(.72*Math.sin(TAU*p2)+.42*s));const z=y-x1+hp*y1;x1=y;y1=z;l1+=lc*(z-l1);l2+=lc*(l1-l2);y=.6*Math.tanh(2.4*l2)*o+.26*s}
+      else{const D=1+11*d*m,B=.3*d*m;y=(Math.tanh(D*s+B)-Math.tanh(B))/Math.tanh(D);const z=y-x1+hp*y1;x1=y;y1=z;l1+=lc*(z-l1);y=.8*l1*o+.12*s}
+      const w=y*ae*am;L[i]+=w;R[i]+=w}
+    v.t=t;v.ph=ph;v.p2=p2;v.ae=ae;v.fg=fg;v.a=am;v.m=m;v.lp=lp;v.x1=x1;v.y1=y1;v.l1=l1;v.l2=l2;return t>=v.gt&&ae<3e-4}
   /* the sequenced line. p.bsq: e which steps are struck, m which note, a which are accents, g which are tied to the next; pv, every so many bars the second half of the bar comes a sixteenth early */
-  seq(s){const Q=this.p.bsq,n=Q.e.length,md=(x,m)=>((x%m)+m)%m,push=Q.pv>1&&md(Math.floor(s/16),Q.pv)===Q.pv-1&&md(s,16)>=8,j=md(push?s+1:s,n);if(!Q.e[j])return;const L=this.bl,ac=this.p.acc>=0?this.p.acc:.2;
+  seq(s){const Q=this.p.bsq,n=Q.e.length,md=(x,m)=>((x%m)+m)%m,push=Q.pv>1&&md(Math.floor(s/16),Q.pv)===Q.pv-1&&md(s,16)>=8,j=md(push?s+1:s,n);if(!Q.e[j])return;
+    /* the dub line: l how many steps a note lasts, r how many wobbles a beat it has, s whether it slides from the note before */
+    if(Q.l){this.bq={len:Q.l[j],rt:Q.r[j],s:!!Q.s[j]};this.hq={c:3,j,d:0,o:s};this.hit(5,1.05,false,Q.m[j]);this.bq=null;return}
+    const L=this.bl,ac=this.p.acc>=0?this.p.acc:.2;
     this.bq={a:Q.a[j],g:Q.g[j],s:!!(L&&L.g&&L.s===s-1)};this.bl={s,g:Q.g[j]};this.hq={c:Q.a[j]?3:2,j,d:0,o:s};this.hit(5,Q.a[j]?1.05:1.05*(1-ac),false,Q.m[j]);this.bq=null}
-  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;if(cc&&cc.sn)this.sine(i,vel,tap,x);else if(cc&&i===5&&this.p.bwah)this.wah(vel,tap,x);else this.hit0(i,vel,tap,x);if(cc)for(let q=n0;q<this.v.length;q++)this.cellIn(this.v[q],i,cc);if(i<5&&this.p.bz>.005&&(((this.p.brow|0)>>i)&1))for(let q=n0;q<this.v.length;q++)this.v[q].bz=1}
+  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;if(cc&&cc.sn)this.sine(i,vel,tap,x);else if(cc&&i===5&&this.p.bwob)this.wob(vel,tap,x);else this.hit0(i,vel,tap,x);if(cc)for(let q=n0;q<this.v.length;q++)this.cellIn(this.v[q],i,cc);if(i<5&&this.p.bz>.005&&(((this.p.brow|0)>>i)&1))for(let q=n0;q<this.v.length;q++)this.v[q].bz=1}
   hit0(i,vel,tap,x){const p=this.p,a=p.cell?vel:vel*(.975+.05*this.rnd()),dl=(p.dlev||(tap?.7:0))*(i===3?(p.snl>=0?p.snl:1):1),TH=1.19,SN=.31;   /* snl: the fourth row's own level, over the drums' */
     /* a kit from a loop plays the row, unless the kick is to be the tuned one or the fourth row the snare or the snap */
     const both=i===0&&p.kk===2;
@@ -1043,7 +1039,7 @@ class Rings{
       else if(v.k===0){const at=.003*sr,hold=.03*sr,KP=this.KP,KE=this.KE;let ph=v.ph,pe=v.pe,en=v.en;
         for(let i=a;i<b;i++,t++){ph+=TAU*v.f*(1+1.9*pe)/sr;pe*=KP;const env=t<at?t/at:t<hold?1:(en*=KE),y=Math.tanh(1.7*Math.sin(ph)*env)*1.07*v.a;L[i]+=y;R[i]+=y}
         v.ph=ph;v.pe=pe;v.en=en;dead=en<2e-4}
-      else if(v.k===13){dead=this.wahRun(v,L,R,a,b,this.tNow);t=v.t}
+      else if(v.k===13){dead=this.wobRun(v,L,R,a,b,this.tNow);t=v.t}
       else if(v.k===1){const at=.004*sr,dc=v.rel?this.BR:(v.dc?(t>2*sr?this.BT:v.dc):this.BD),dp=this.KP;let ph=v.ph,en=v.en,pe=v.pe;
         /* under 60 Hz the note is given more of its second harmonic and some of its third, so that a bass set an octave down can still be made out on small speakers */
         const lo=v.f<60?Math.min(1,(60-v.f)/30):0,h2=.35+.25*lo,h3=.2*lo;
@@ -1550,16 +1546,18 @@ function bgNew(){BCH.push(JSON.stringify(BC));if(BCH.length>12)BCH.shift();const
   const rs=[0,4,5,5,7,9].filter(x=>x!==m);BC={n,r:rs[Math.floor(R()*rs.length)]};rngKey='';paintOut();touch()}
 function bgBack(){while(BCH.length){let b=null;try{b=JSON.parse(BCH.pop())}catch(e){}if(bcOk(b)){BC=b;break}}rngKey='';paintOut();touch()}
 /* ---------- the bass: its line and its sound ----------
-   bLine: 0 by rule, as before; 1 a sequence. Each keeps a ring of its own in BRG, and the bass's fader, Steps and Turn work whichever is chosen.
-   bSnd: 0 round, the bass as it was; 1 the wah (wah.js). bWk is which of its three voices, bWr how many wahs a beat, bWd how far it opens. bHold, how long a note rings, goes for both.
-   The sequence is drawn from one number, bSd, by the rules below, and nothing in it is written out by hand. bPv: every so many bars its second half comes a sixteenth early */
-const BPV=[0,2,4,8],SQN=32,BWR=[.5,1,2,3,4,0];
-let bLine=1,bSnd=1,bWk=0,bWr=1,bWd=.6,bPv=2,bSd=12,BRG=[[16,4,0],[16,11,0]],SQH=[];DR[5]=BRG[1].slice();
-const bState=()=>({bLine,bSnd,bWk,bWr,bWd:+bWd.toFixed(3),bPv,bSd,BRG:BRG.map(q=>q.slice())}),
+   bLine: 0 by rule, as before; 1 a sequence of sixteenths; 2 dub, a few long notes with gaps. Each keeps a ring of its own in BRG, and the bass's fader, Steps and Turn work whichever is chosen.
+   bSnd: 0 round, the bass as it was; 1 the wobble (wob.js). bVo is which of its two voices, bRt how many wobbles a beat, bDp how deep. bHold is how long a note rings, where the line does not say.
+   The sequence and the dub line are drawn from one number, bSd, by the rules below, and nothing in it is written out by hand. bPv: every so many bars its second half comes a sixteenth early */
+const BPV=[0,2,4,8],SQN=32,BRT=[1,2,3,4,6,0];
+let bLine=2,bSnd=1,bVo=1,bRt=5,bDp=.75,bPv=2,bSd=11,BRG=[[16,4,0],[16,11,0],[32,5,0]],SQH=[];DR[5]=BRG[2].slice();
+const bState=()=>({bLine,bSnd,bVo,bRt,bDp:+bDp.toFixed(3),bPv,bSd,BRG:BRG.map(q=>q.slice())}),
   /* q is a save or a scene, its DR already taken. One from before the sequence is as it was; the page as it was last left takes the sequence up (now) */
-  bPut=(q,now)=>{const n=(v,c)=>typeof v==='number'&&v>=0&&v<=1?v:c,ok=g=>Array.isArray(g)&&g.length===2&&g.every(r=>drOk([r,r,r,r,r]));if(ok(q.BRG))BRG=q.BRG.map(r=>r.slice(0,3));
-    if(q.bLine===0||q.bLine===1){bLine=q.bLine;bSnd=q.bSnd===0?0:1}else if(now){BRG[0]=DR[5].slice();bLine=1;bSnd=1;DR[5]=[16,DR[5][1]?11:0,0];if(Math.abs(CL[5].ct-.5)<.001)CL[5].ct=.66}else{bLine=0;bSnd=0}
-    bWd=n(q.bWd,bWd);if([0,1,2].includes(q.bWk))bWk=q.bWk;if(BWR[q.bWr]!==undefined)bWr=q.bWr;if(BPV[q.bPv]!==undefined)bPv=q.bPv;if(Number.isInteger(q.bSd)&&q.bSd>0)bSd=q.bSd},
+  bPut=(q,now)=>{const n=(v,c)=>typeof v==='number'&&v>=0&&v<=1?v:c,ok=g=>Array.isArray(g)&&(g.length===2||g.length===3)&&g.every(r=>drOk([r,r,r,r,r]));if(ok(q.BRG)){BRG=q.BRG.map(r=>r.slice(0,3));if(BRG.length<3)BRG.push([32,5,0])}
+    if([0,1,2].includes(q.bLine)){bLine=q.bLine;bSnd=q.bSnd===0?0:1}else{bLine=0;bSnd=0}
+    /* as last left, by a version that had no dub line: it goes over to it, and what it had is kept under its own name */
+    if(now&&q.bVo==null){const k=DR[5][1];BRG[bLine]=DR[5].slice();bLine=2;bSnd=1;bRt=5;DR[5]=[32,k?5:0,0];if(Math.abs(CL[5].ct-.5)<.001)CL[5].ct=.66}
+    bDp=n(q.bDp,bDp);if(q.bVo===0||q.bVo===1)bVo=q.bVo;if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;if(BPV[q.bPv]!==undefined)bPv=q.bPv;if(Number.isInteger(q.bSd)&&q.bSd>0)bSd=q.bSd},
   bLineSet=i=>{if(i===bLine)return;BRG[bLine]=DR[5].slice();bLine=i;DR[5]=BRG[i].slice();rngKey=''};
 /* the rules. Sixteenths. A cell of three, four, six or eight steps goes round and starts again with the bar, so a three or a six leans across the beat and is set right at the line.
    Two or three notes: the root, its octave, and in some lines the fifth or a neighbour the square has. The cell starts on the root; its leaps are mostly to the octave and fall off the beat.
@@ -1579,19 +1577,32 @@ function sqMake(sd){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>=0;z^
 /* the line as it is played: the ring's steps, hits and turn put on it */
 function sqNow(){const[n,k,r]=DR[5],S=sqMake(bSd),ord=[...Array(n).keys()].sort((x,y)=>S.w[y]-S.w[x]||x-y).slice(0,Math.min(k,n)),e=new Array(n).fill(0),m=e.slice(),a=e.slice(),g=e.slice();for(const j of ord)e[(j+r)%n]=1;for(let j=0;j<n;j++){const i=(j+r)%n;m[i]=S.m[j];a[i]=S.a[j];g[i]=S.g[j]}
   for(let j=0;j<n;j++)if(g[j]&&!(e[j]&&e[(j+1)%n]))g[j]=0;return{e,m,a,g,pv:BPV[bPv]}}
-/* the notes of the sequence: the root, the fifth, the octave, the neighbour. The fifth is the square's own, or the nearest it has; the neighbour is the next note it has, if that is close */
-const bNotes=()=>{const b=bassNotes();if(!bLine)return b;const r=b[0];let v=null;for(const x of b){const q=x/r;if(q>1.3&&q<1.7&&(v==null||Math.abs(Math.log2(q/1.5))<Math.abs(Math.log2(v/1.5))))v=q}if(v==null)v=equal?Math.pow(2,7/12):1.5;const n=b.length>1&&b[1]/r>1.04&&b[1]/r<1.36?b[1]/r:v;return[r,r*v,2*r,r*n].map(x=>+x.toFixed(2))};
+/* the dub line's rules. Two bars. The first note is on the one, low and long. After it a few more, on the steps that lean away from the beat; hardly ever where a half-time snare is, on the third beat. w is how much a step wants a note, and the fader takes that many.
+   No octaves. Most notes are the root; the others are the near neighbour above it or the fifth brought below it. Some slide in from the note before.
+   l is how long a note would last; it is cut off by the next, and often a step before it, so there is silence in the line. r is its wobble: a long note has 2, 3, 4 or 6 a beat and never the same as the last; a short one has a single wobble for its whole length */
+function dbMake(sd){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>=0;z^=z>>>17;z^=z<<5;z>>>=0;return z/4294967296};R();R();R();
+  const B=[.9,.05,.25,.6,.1,.15,.75,.3,.02,.1,.7,.45,.1,.15,.65,.3],w=[],m=[],l=[],r=[],s=[],c=[],pk=a=>a[Math.floor(R()*a.length)];
+  for(let j=0;j<SQN;j++){const p=j%16,x=R();w[j]=j?B[p]+.5*R():3;m[j]=!j||x<.6?0:x<.82?3:4;l[j]=!p?pk([6,6,8,10]):pk([2,3,3,4,4,6]);r[j]=pk([2,2,3,3,4,4,6]);s[j]=j&&R()<.35?1:0;c[j]=R()<.55?1:0}return{w,m,l,r,s,c}}
+function dbNow(){const[n,k,t]=DR[5],S=dbMake(bSd),ord=[...Array(n).keys()].sort((x,y)=>S.w[y]-S.w[x]||x-y).slice(0,Math.min(k,n)).sort((x,y)=>x-y),z=()=>new Array(n).fill(0),e=z(),m=z(),a=z(),l=z(),r=z(),s=z();let was=0;
+  ord.forEach((j,i)=>{const nx=i+1<ord.length?ord[i+1]:ord[0]+n,gap=nx-j,len=Math.max(1,Math.min(S.l[j],gap>2&&S.c[j]?gap-1:gap)),q=(j+t)%n;let v=len<4?4/len:S.r[j];if(v===was&&len>=4)v=v===3?4:3;was=v;e[q]=1;m[q]=S.m[j];l[q]=len;r[q]=v;s[q]=S.s[j]});return{e,m,a,g:z(),pv:0,l,r,s}}
+const blNow=()=>bLine===2?dbNow():sqNow();
+/* the notes of the sequence and the dub line: the root, the fifth, the octave, the neighbour, the fifth below. The fifth is the square's own, or the nearest it has; the neighbour is the next note it has, if that is close */
+const bNotes=()=>{const b=bassNotes();if(!bLine)return b;const r=b[0];let v=null;for(const x of b){const q=x/r;if(q>1.3&&q<1.7&&(v==null||Math.abs(Math.log2(q/1.5))<Math.abs(Math.log2(v/1.5))))v=q}if(v==null)v=equal?Math.pow(2,7/12):1.5;const n=b.length>1&&b[1]/r>1.04&&b[1]/r<1.36?b[1]/r:v;return[r,r*v,2*r,r*n,r*v/2].map(x=>+x.toFixed(2))};
 function sqNew(){SQH.push(bSd);if(SQH.length>24)SQH.shift();bSd=1+Math.floor(Math.random()*1e9);rngKey='';paintOut();touch()}
 function sqBack(){if(SQH.length)bSd=SQH.pop();rngKey='';paintOut();touch()}
 const blNew=()=>bLine?sqNew():bgNew(),blBack=()=>bLine?sqBack():bgBack();
-/* the bass's Turn strip: a block for each step struck, as tall as its note is high, dark for an accent, and joined to the next where it slides */
-function sqDraw(g,G,live,pos,run){const Q=sqNow(),n=Q.e.length,cw=G.sw/n,H=[9,16,24,13],bot=G.yt+FDS-3;for(let j=0;j<n;j++){const x=G.sx+j*cw;if(j%4===0&&j){g.fillStyle=C.rule;g.fillRect(Math.round(x)-.5,G.yt+1,1,FDS-2)}
-    if(Q.e[j]){const h=H[Q.m[j]];g.globalAlpha=(live?1:.4)*(Q.a[j]?1:.5);g.fillStyle=run&&live&&j===pos?C.free:C.ink;g.fillRect(x+1,bot-h,Math.max(2,(Q.g[j]?cw:cw*.72)-1),h);g.globalAlpha=1}else{g.fillStyle=C.rule;g.fillRect(x+cw/2-1,G.yt+FDS/2-1,2,2)}}
+/* the bass's Turn strip: a block for each step struck, as tall as its note is high, dark for an accent, and joined to the next where it slides. On the dub line a block is as long as its note and has its wobbles drawn in it */
+function sqDraw(g,G,live,pos,run){const Q=blNow(),n=Q.e.length,cw=G.sw/n,H=[14,16,24,20,9],bot=G.yt+FDS-3;for(let j=0;j<n;j++){const x=G.sx+j*cw;if(j%4===0&&j){g.fillStyle=C.rule;g.fillRect(Math.round(x)-.5,G.yt+1,1,FDS-2)}
+    if(!Q.e[j]){if(!Q.l){g.fillStyle=C.rule;g.fillRect(x+cw/2-1,G.yt+FDS/2-1,2,2)}}else if(!Q.l){const h=H[Q.m[j]];g.globalAlpha=(live?1:.4)*(Q.a[j]?1:.5);g.fillStyle=run&&live&&j===pos?C.free:C.ink;g.fillRect(x+1,bot-h,Math.max(2,(Q.g[j]?cw:cw*.72)-1),h);g.globalAlpha=1}}
+  if(Q.l)for(let j=0;j<n;j++)if(Q.e[j]){const on=run&&live&&((pos-j+n)%n)<Q.l[j],h=H[Q.m[j]]+2,T=BRT[bRt]||Q.r[j];g.globalAlpha=live?1:.4;g.fillStyle=on?C.free:C.ink;for(let x=0;x<Q.l[j]*cw-1.5;x++){const y=h*(1-(bSnd&&!CL[5].sn?bDp*.8:0)*(.5+.5*Math.cos(6.2832*x/cw/4*T))),X=G.sx+((j*cw+x)%G.sw);g.fillRect(X,bot-y,1.2,y)}g.globalAlpha=1}
   if(run){g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(G.sx+pos*cw+.75,G.yt+1.75,Math.max(2,cw-1.5),FDS-3.5)}}
-function bCtl(){const sn=!!CL[5].sn;$('bround').hidden=sn;$('bwah').hidden=sn||bSnd!==1;$('b-wd').value=Math.round(bWd*1000);setT($('b-wd-o'),bWd<.005?'shut':Math.round(bWd*100)+'%');$('bpvrow').hidden=!bLine;$('bl-back').disabled=!(bLine?SQH:BCH).length}
-function bInit(){$('bl-new').addEventListener('click',blNew);$('bl-back').addEventListener('click',blBack);$('b-wd').addEventListener('input',ev=>{bWd=+ev.target.value/1000;paintOut();touch()});$('try-motor').addEventListener('click',motorTry)}
+function bCtl(){const sn=!!CL[5].sn;$('bround').hidden=sn;$('bwob').hidden=sn||bSnd!==1;if(bLine===2&&bSnd===1)$('bround').hidden=true;$('b-dp').value=Math.round(bDp*1000);setT($('b-dp-o'),bDp<.005?'none':Math.round(bDp*100)+'%');$('bpvrow').hidden=bLine!==1;$('bl-back').disabled=!(bLine?SQH:BCH).length}
+function bInit(){$('bl-new').addEventListener('click',blNew);$('bl-back').addEventListener('click',blBack);$('b-dp').addEventListener('input',ev=>{bDp=+ev.target.value/1000;paintOut();touch()});$('try-motor').addEventListener('click',motorTry);$('try-dub').addEventListener('click',dubTry)}
 /* Motor: the sequence in the middle of a plain kit, with the tones left as they are above it. Kick on the beats, shaker on the offbeats, snare on two and four, no skin and no wood, and the drummer not leaning. A new scene where there is room */
-function motorTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:1,bSnd:1,bPv:2,bOct:1,BRG:[BRG[0].slice(),[16,11,0]],DR:[[16,4,0],[16,0,0],[16,4,2],[16,0,0],[16,2,4],[16,11,0]],kOn:true,kLvl:.65,dLvl:.6,bLvl:.65,mListen:0,r3Swing:.5});q.CL=clCopy(CL);q.CL[5].sn=0;
+function motorTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:1,bSnd:1,bPv:2,bOct:1,BRG:[BRG[0].slice(),[16,11,0],BRG[2].slice()],DR:[[16,4,0],[16,0,0],[16,4,2],[16,0,0],[16,2,4],[16,11,0]],kOn:true,kLvl:.65,dLvl:.6,bLvl:.65,mListen:0,r3Swing:.5});q.CL=clCopy(CL);q.CL[5].sn=0;
+  plWant=-1;plPut(q);rev=true;$('rev').checked=true;if(ctx)wet.gain.setTargetAtTime(.6,ctx.currentTime,.15);paintPlaces();paintCtl();paintOut();touch()}
+/* Dub: half time. The kick on the one and twice more in two bars, the snare on the third beat, a few hats, a little swing, and the dub line under it on the wobble. The tones stay as they are. A new scene where there is room */
+function dubTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:2,bSnd:1,bRt:5,bDp:.75,bOct:1,BRG:[BRG[0].slice(),BRG[1].slice(),[32,5,0]],DR:[[32,3,0],[16,0,0],[32,7,2],[16,0,0],[16,1,8],[32,5,0]],kOn:true,kKind:0,kitKick:0,kLvl:.65,dLvl:.6,bLvl:.7,mListen:.2,r3Swing:.57});q.CL=clCopy(CL);q.CL[5].sn=0;
   plWant=-1;plPut(q);rev=true;$('rev').checked=true;if(ctx)wet.gain.setTargetAtTime(.6,ctx.currentTime,.15);paintPlaces();paintCtl();paintOut();touch()}
 const DMAX=32,DTAP=[0,1,4,2,3],DNAME=i=>i===5?'Bass':i===4?(snKind===1?'Snap':'Snare'):['Kick','Skin','Shaker','Wood'][i],
   drOk=g=>Array.isArray(g)&&(g.length===5||g.length===6)&&g.every(q=>Array.isArray(q)&&q.length>=3&&Number.isInteger(q[0])&&q[0]>=2&&q[0]<=DMAX&&Number.isInteger(q[1])&&q[1]>=0&&q[1]<=q[0]&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<q[0]),
@@ -1616,7 +1627,7 @@ function fdUp(ev){if(fdT.delete(ev.pointerId)){fdPaint();touch()}}
 function fdDraw(){const cv=fcv,r=cv.getBoundingClientRect();if(r.width<2)return;const dp=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),W=r.width,H=r.height,G=fdGeo(W,H),paper=C.paper||'#fff';g.setTransform(dp,0,0,dp,0,0);g.globalAlpha=1;g.fillStyle=paper;g.fillRect(0,0,W,H);
   const K=drK(),run=K>0,mono='ui-monospace,Menlo,Consolas,monospace',held=new Set([...fdT.values()].filter(t=>t.kind==='f').map(t=>t.i));g.textBaseline='middle';
-  for(let i=0;i<6;i++){const q=DR[i],n=q[0],k=Math.min(q[1],n),x0=i*G.cw,live=i===5?bLvl>0:i?dLvl>0:kOn&&kLvl>0,pat=i===5&&bLine?sqNow().e:drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=run&&live&&pat[pos]>0&&!(FL.w[i]>=0&&flPl.some(p=>p.from<=4*K&&p.at>4*K)),sel=i===dSel,tx=x0+9,tw=G.cw-18;
+  for(let i=0;i<6;i++){const q=DR[i],n=q[0],k=Math.min(q[1],n),x0=i*G.cw,live=i===5?bLvl>0:i?dLvl>0:kOn&&kLvl>0,pat=i===5&&bLine?blNow().e:drPat(q),pos=Math.floor(frac(4*K/n)*n),hitNow=run&&live&&pat[pos]>0&&!(FL.w[i]>=0&&flPl.some(p=>p.from<=4*K&&p.at>4*K)),sel=i===dSel,tx=x0+9,tw=G.cw-18;
     /* the name: the chosen drum's is inked in; any name lights as its drum sounds */
     if(sel){g.fillStyle=C.ink;g.fillRect(x0+3,2,G.cw-6,FDT-5)}if(hitNow){g.globalAlpha=.85;g.fillStyle=C.free;g.fillRect(x0+3,2,G.cw-6,FDT-5);g.globalAlpha=1}
     g.font='13px '+mono;g.textAlign='center';g.fillStyle=sel||hitNow?paper:live?C.ink:C.dim;g.fillText(DNAME(i),x0+G.cw/2,FDT/2);
@@ -1839,7 +1850,7 @@ $('kitc').addEventListener('click',ev=>{if(kitOn!==2||!FS.length)return;const r=
   if(fsTap===i){KITH=[];p.splice(z,1);let q2=(q+1)%5;FS[i].q=q2;if(kitF[q2].length>=8)kitF[q2].shift();kitF[q2].push(i);kitVer++;fsKeep()}else fsTap=i;
   if(ctx){try{const b=ctx.createBuffer(1,FS[i].L.length,FS[i].sr),s=ctx.createBufferSource(),g=ctx.createGain();b.copyToChannel(FS[i].L,0);s.buffer=b;g.gain.value=.4/FS[i].pk;s.connect(g);g.connect(rngBus||master);s.start()}catch(e){}}paintOut();touch()});
 /* the panel for one drum's cell */
-const PLAYS=[['Tuned','Kit\u2019s','Both','Sine'],['Kit\u2019s','Sine'],['Kit\u2019s','Sine'],['Kit\u2019s','Sine'],['Snare','Snap','Kit\u2019s','Sine'],['Round','Wah','Sine']],
+const PLAYS=[['Tuned','Kit\u2019s','Both','Sine'],['Kit\u2019s','Sine'],['Kit\u2019s','Sine'],['Kit\u2019s','Sine'],['Snare','Snap','Kit\u2019s','Sine'],['Round','Wobble','Sine']],
   plNow=i=>CL[i].sn?PLAYS[i].length-1:i===0?kitKick:i===4?snKind:i===5?bSnd:0,plSet=(i,k)=>{CL[i].sn=k===PLAYS[i].length-1?1:0;if(!CL[i].sn){if(i===0)kitKick=k;else if(i===4)snKind=k;else if(i===5)bSnd=k}};
 function cellPaint(){flCtl();bCtl();$('clkick').hidden=dSel!==0;$('clbass').hidden=dSel!==5;const i=dSel,c=CL[i],kitty=!c.sn&&(i===0?kitKick>0:i===4?snKind===2:i<5);[...$('clwhoc').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));[...$('clplayc').children].forEach((b,k)=>{b.hidden=k>=PLAYS[i].length;if(!b.hidden){b.textContent=PLAYS[i][k];b.setAttribute('aria-pressed',k===plNow(i))}});[...$('clbitc').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===c.b12));
   $('cl-fr').checked=!!c.fr;$('cl-fr').disabled=!kitty;$('cl-st').disabled=!kitty||!!c.fr;$('cl-st').value=Math.round(c.st*1000);$('cl-rp').value=Math.round(c.rp*1000);$('cl-acc').value=Math.round(cAcc*1000);setT($('cl-st-o'),c.st<.005?'none':Math.round(c.st*60)+'%');setT($('cl-rp-o'),c.rp<.005?'none':Math.round(c.rp*100)+'%');setT($('cl-acc-o'),cAcc<.005?'none':cAcc>.97?'only accents':'\u2212'+(-20*Math.log10(1-cAcc)).toFixed(1)+' dB');
@@ -1847,7 +1858,7 @@ function cellPaint(){flCtl();bCtl();$('clkick').hidden=dSel!==0;$('clbass').hidd
 $('kitfile').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;setT($('kit-msg'),'Reading '+f.name+' \u2026');await loadFile(f);
   if(lOwn&&lName===f.name){if(!kitOn)snKind=2;kitOn=1;KITH=[];kitVer++;paintCtl();paintOut();touch()}else setT($('kit-msg'),'That file could not be read as sound.')});
 function rngP(){const fs=dots.filter(d=>!d.k).map(fOf).sort((a,b)=>a-b).map(x=>+x.toFixed(1)),lo0=fs.length?fs[0]:base,hi0=fs.length?fs[fs.length-1]:base;
-  return{nest:true,nall:true,eject:0,pull:.5,nmode:0,nhold:true,bgen:1,brest:BC.r,on:!!playing,kick:!!playing&&kOn,kt:kKind,kk:kitKick,sn:snKind===2&&!kitLive()?0:snKind,kfT:+kf().toFixed(2),snl:+(7*snLvl*snLvl).toFixed(3),klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,bdec:BDEC[bHold],slev:0,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3),shim:sShim,soft:sSoft,bs:bNotes(),bwah:bSnd&&!CL[5].sn?{k:bWk,rt:BWR[bWr],d:+bWd.toFixed(3),h:bHold}:null,bsq:bLine?sqNow():null,dlev:+(2.2*dLvl*dLvl).toFixed(3),lo:+foldTo(lo0,95).toFixed(1),hi:+foldTo(hi0,720).toFixed(1),grit:0,kit:kitLive()?1:0,kspd:1,klen:1,cell:cellP(),acc:+cAcc.toFixed(3),kdraw:kitDraw?1:2,listen:mListen,sev:SEV[sEvery]}}
+  return{nest:true,nall:true,eject:0,pull:.5,nmode:0,nhold:true,bgen:1,brest:BC.r,on:!!playing,kick:!!playing&&kOn,kt:kKind,kk:kitKick,sn:snKind===2&&!kitLive()?0:snKind,kfT:+kf().toFixed(2),snl:+(7*snLvl*snLvl).toFixed(3),klev:1.3*kLvl*kLvl,kf:kfK(),blev:2.2*bLvl*bLvl,bdec:BDEC[bHold],slev:0,swing:r3Swing,fs:fs.length?fs:[+base.toFixed(1)],oct:sOct,len:+sLenS().toFixed(3),shim:sShim,soft:sSoft,bs:bNotes(),bwob:bSnd&&!CL[5].sn?{k:bVo,rt:BRT[bRt],d:+bDp.toFixed(3),h:bHold}:null,bsq:bLine?blNow():null,dlev:+(2.2*dLvl*dLvl).toFixed(3),lo:+foldTo(lo0,95).toFixed(1),hi:+foldTo(hi0,720).toFixed(1),grit:0,kit:kitLive()?1:0,kspd:1,klen:1,cell:cellP(),acc:+cAcc.toFixed(3),kdraw:kitDraw?1:2,listen:mListen,sev:SEV[sEvery]}}
 /* Scenes. A scene is the figure and the origin (where it is and how it travels), with how the kick, the snare, the guitars, the levels and the notes are set. The page keeps up to four, and each remembers how it was left.
    A touch on a scene's button goes there at once. With Roam on, at every fourth bar line the piece may be thrown to another scene, and it stays in each for between half and one and a half times as many bars as Roam says, in whole fours.
    While the Tones window's Change is going, that owns the notes and a scene leaves them alone */
@@ -2458,7 +2469,7 @@ function boot(data){
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
     chips('notesc',SETS,x=>x[0],()=>noteSet,i=>{if(i!==noteSet)notePrev=noteSet;flipSeg=null;setNotes(i)}),chips('flipc',FLIPS,x=>x?x+(x===1?' bar':''):'Off',()=>nFlip,i=>{nFlip=i;flipSeg=null}),chips('tunec',['Just','Piano'],x=>x,()=>equal?1:0,i=>{equal=!!i;paintList()}),chips('feedc',['Off','On'],x=>x,()=>fz?1:0,i=>{gFeed=1;fz=!!i;gSet=0;ampSet()}),chips('pickc',PICKS,x=>x[0],()=>gMode,i=>{gMode=i;gSet=0}),
     chips('ltryc',LTRY,x=>x[0],loopTryNow,loopTry),chips('lonec',['One at a time','All at once'],x=>x,()=>lOne?0:1,i=>{lOne=i?0:1;texSend()}),chips('leveryc',['Every snap','2nd','4th','8th'],x=>x,()=>lEvery,i=>{lEvery=i;texSend()}),
-    chips('edrowdc',['Kick','Skin','Wood','Snare','Shaker'],x=>x,()=>edQ,i=>{edQ=i;edPage=0;paintOut()}),chips('edrowbc',['Stab','Fuzz','Bass'],x=>x,()=>edQ-5,i=>{edQ=5+i;edPage=0;paintOut()}),chips('edpagec',['Bar 1','Bar 2','Bar 3','Bar 4'],x=>x,()=>edPage,i=>{edPage=i}),chips('roamc',ROAMS.slice(1),x=>String(x),()=>(plRoam||roamLast)-1,i=>{plRoam=roamLast=i+1;chMode=2;plSeg=null;paintOut()}),chips('chmodec',['By hand','The form','Roam'],x=>x,()=>chMode,i=>{if(fCap)capStop();chMode=i;plRoam=i===2?(roamLast||2):0;plSeg=null;fPadSeen=null;if(i!==0&&plWant>=0){plWant=-1;fillCancel()}paintOut()}),chips('linec',['At once','The next bar','The next pad'],x=>x,()=>lineK,i=>{lineK=i}),chips('funitc',FUNITS,x=>String(x),()=>FUNITS.indexOf(fUnit),i=>{fUnit=FUNITS[i];fPadSeen=null;paintOut()}),chips('blinec',['By rule','Sequence'],x=>x,()=>bLine,i=>bLineSet(i)),chips('bpvc',BPV,x=>x?String(x):'Off',()=>bPv,i=>{bPv=i}),chips('bwkc',['Low','Vowel','Two saws'],x=>x,()=>bWk,i=>{bWk=i}),chips('bwrc',BWR,x=>x===.5?'½':x?String(x):'Mixed',()=>bWr,i=>{bWr=i}),chips('flevc',FLEV,x=>x?String(x):'Off',()=>FLEV.indexOf(FL.ev),i=>{FL.ev=FLEV[i]}),chips('flkpc',['A new one','The last one'],x=>x,()=>FL.kp?1:0,i=>{FL.kp=i}),chips('flnc',FLN,x=>String(x),()=>FLN.indexOf(FL.n),i=>{FL.n=FLN[i]}),chips('flgkc',['Off','Hits','Echo','Tones'],x=>x,()=>FL.g<.005?0:FL.gk,i=>{if(!i)FL.g=0;else{FL.gk=i;if(FL.g<.005)FL.g=.6}}),flCtl,chips('fmpagec',['1','2','3','4'],x=>x,()=>fmPage,i=>{fmPage=i}),chips('ednotec',[1,2,3,4,5,6,7,8,9],x=>String(x),()=>edNote-1,i=>{edNote=i+1;if(rngPost)rngPost({tap:5,x:i})}),chips('kitsrcc',['808','Loop','Files'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;KITH=[];kitVer++}paintOut()}),chips('kitdrawc',['In turn','By chance'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
+    chips('edrowdc',['Kick','Skin','Wood','Snare','Shaker'],x=>x,()=>edQ,i=>{edQ=i;edPage=0;paintOut()}),chips('edrowbc',['Stab','Fuzz','Bass'],x=>x,()=>edQ-5,i=>{edQ=5+i;edPage=0;paintOut()}),chips('edpagec',['Bar 1','Bar 2','Bar 3','Bar 4'],x=>x,()=>edPage,i=>{edPage=i}),chips('roamc',ROAMS.slice(1),x=>String(x),()=>(plRoam||roamLast)-1,i=>{plRoam=roamLast=i+1;chMode=2;plSeg=null;paintOut()}),chips('chmodec',['By hand','The form','Roam'],x=>x,()=>chMode,i=>{if(fCap)capStop();chMode=i;plRoam=i===2?(roamLast||2):0;plSeg=null;fPadSeen=null;if(i!==0&&plWant>=0){plWant=-1;fillCancel()}paintOut()}),chips('linec',['At once','The next bar','The next pad'],x=>x,()=>lineK,i=>{lineK=i}),chips('funitc',FUNITS,x=>String(x),()=>FUNITS.indexOf(fUnit),i=>{fUnit=FUNITS[i];fPadSeen=null;paintOut()}),chips('blinec',['By rule','Sequence','Dub'],x=>x,()=>bLine,i=>bLineSet(i)),chips('bpvc',BPV,x=>x?String(x):'Off',()=>bPv,i=>{bPv=i}),chips('bvoc',['Sub','Growl'],x=>x,()=>bVo,i=>{bVo=i}),chips('brtc',BRT,x=>x?String(x):'Mixed',()=>bRt,i=>{bRt=i}),chips('flevc',FLEV,x=>x?String(x):'Off',()=>FLEV.indexOf(FL.ev),i=>{FL.ev=FLEV[i]}),chips('flkpc',['A new one','The last one'],x=>x,()=>FL.kp?1:0,i=>{FL.kp=i}),chips('flnc',FLN,x=>String(x),()=>FLN.indexOf(FL.n),i=>{FL.n=FLN[i]}),chips('flgkc',['Off','Hits','Echo','Tones'],x=>x,()=>FL.g<.005?0:FL.gk,i=>{if(!i)FL.g=0;else{FL.gk=i;if(FL.g<.005)FL.g=.6}}),flCtl,chips('fmpagec',['1','2','3','4'],x=>x,()=>fmPage,i=>{fmPage=i}),chips('ednotec',[1,2,3,4,5,6,7,8,9],x=>String(x),()=>edNote-1,i=>{edNote=i+1;if(rngPost)rngPost({tap:5,x:i})}),chips('kitsrcc',['808','Loop','Files'],x=>x,()=>kitOn,i=>{if(i!==kitOn){kitOn=i;KITH=[];kitVer++}paintOut()}),chips('kitdrawc',['In turn','By chance'],x=>x,()=>kitDraw,i=>{kitDraw=i}),
     chips('m-sevc',['Off','Every cycle','2nd','4th'],x=>x,()=>sEvery,i=>{sEvery=i}),chips('figviewc',['Drums','Bass'],x=>x,()=>figView,i=>{figView=i}),chips('m-boctc',['Octave down','As it is','Octave up'],x=>x,()=>bOct,i=>{bOct=i}),chips('m-bholdc',['Plucked','Rung','Held'],x=>x,()=>bHold,i=>{bHold=i}),chips('m-etc',ETIMES,x=>String(x),()=>eTime,i=>{eTime=i}),chips('m-stepsc',['Backbeat','Mixed','One bar','Two bars','Uneven'],x=>x,()=>figKind,i=>{figKind=i}),chips('kfourc',['The figure','Four on the floor'],x=>x,()=>kFour,i=>{kFour=i;if(i){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),chips('figfourc',['Floor'],x=>x,()=>kFour?0:-1,()=>{kFour=kFour?0:1;if(kFour){kOn=true;$('k-on').checked=true}rngKey='';paintOut()}),
     chips('lstagc',['Together','Staggered'],x=>x,()=>lStag,i=>{lStag=i;texSend()}),
     chips('r3selc',R3NAME.concat(['All']),x=>x,()=>r3All?3:r3Sel,i=>{if(i===3)r3All=true;else{r3All=false;r3Sel=i}}),chips('r3kickc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),chips('kkindc',['Thump','Knock'],x=>x,()=>kKind,i=>{kKind=i}),
