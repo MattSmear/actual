@@ -258,6 +258,31 @@ s=s[:i]+'<div id="clbass" hidden>'+rows[0]+'<div id="bround">'+rows[1]+"""</div>
 rep('<button type="button" id="try-bath">Bath</button>','<button type="button" id="try-bath">Bath</button><button type="button" id="try-motor">Motor</button><button type="button" id="try-dub">Dub</button>')
 rep('<p class="dim hint">Bath sets a slow, soft place',"<p class=\"dim hint\">Motor is the opposite of Bath: a dry sequenced bass carrying the beat, with the kick on the beats, the shaker between them, the snare on two and four and nothing else, under your tones as they are. Dub is half time: the kick on the one, the snare on the third beat, a few hats, and long wobbling notes under them. Both leave the tempo alone.</p>\n<p class=\"dim hint\">Bath sets a slow, soft place")
 rep("</style>","#bround[hidden],#bwob[hidden],#bpvrow[hidden]{display:none}#blinec,#brtc,#bvoc{gap:4px}#blinec button{min-width:0;padding:5px 9px}#brtc button{min-width:0;padding:5px 8px}#bl-new,#bl-back{min-height:38px}\n</style>",s.count("</style>"))
+# ---------------- the amplifier: three kinds that bend each tone by itself, in place of the fuzz (bliss.js) ----------------
+i=s.index("function ampSet(){if(!ctx||!amps)return;"); j=s.index("/* tell the strings what to play, when it has changed",i)
+s=s[:i]+open(P+'scripts/bliss.js',encoding='utf-8').read()+s[j:]
+i=s.index("function ampPlace(){if(!ctx||!amps||!fz)return;"); j=s.index("function strTick(run)",i); s=s[:i]+s[j:]
+rep("const AMPLEV=.27;   /* set so that three tones through the amplifier are about as loud as the same three plain (measured: from 2 dB over to 1 dB under, from no Gain to full). Its own slider, at its middle, gave .4 */","const AMPLEV=.8;   /* as the plain tones have it: the amplifier gives back as much as it is given */")
+rep("let fz=false,gFeed=1,gMode=1,gK=7,gN=16,gRot=0,gSet=0,gGain=.3,gBlur=.6,gGlide=.25,gTone=.75,","let fz=false,gFeed=1,gMode=1,gK=7,gN=16,gRot=0,gSet=0,gGain=.55,gBlur=.4,gGlide=.2,gTone=.6,")
+i=s.index("  gIn=ctx.createGain();gTon=ctx.createGain();gTon.gain.value=0;toneIn.connect(gTon);"); j=s.index("  /* when the tones go through the amplifier they get the arm as well",i)
+s=s[:i]+"  gIn=ctx.createGain();gPre=null;ampBuild();\n"+s[j:]
+i=s.index("  /* The guitars. Two of them, one to each side, each through its own chain"); j=s.index("  gBus=ctx.createGain();gBus.gain.value=0;gBus.connect(master);",i); s=s[:i]+"  /* the amplifier's way out, with a little of the room on it: it has a tail of its own */\n"+s[j:]
+rep("gBus.connect(master);{const gs=ctx.createGain();gs.gain.value=.6;gBus.connect(gs);gs.connect(conv)}","gBus.connect(master);{const gs=ctx.createGain();gs.gain.value=.3;gBus.connect(gs);gs.connect(conv)}")
+i=s.index("function irSet(fbk){if(!ctx||!amps"); j=s.index("  glLfo.frequency.setTargetAtTime(fbk/8,ctx.currentTime,.05)}",i); s=s[:i]+"function irSet(fbk){if(!ctx||!glLfo||!(fbk>0))return;const k=fbk.toFixed(4);if(k===irKey)return;irKey=k;\n"+s[j:]
+# each tone's own path
+rep("d.g.connect(d.dl);d.dl.connect(d.gl);d.gl.connect(merger,0,0);d.g.connect(d.dr);","const pl=ampJoin(d);pl.connect(d.dl);d.dl.connect(d.gl);d.gl.connect(merger,0,0);pl.connect(d.dr);")
+rep("function detach(d){","function detach(d){ampPart(d);")
+rep("d.ga.gain.setTargetAtTime(d.amp*(1-am/2),now,.05);","d.ga.gain.setTargetAtTime(d.amp*(1-am/2),now,.05);ampTone(d);")
+# its state: which kind, in saves and scenes. A save from the fuzz comes over to the first kind, with the sliders where this amplifier starts, since they meant something else
+s=re.sub(r"const plTake=\(\)=>\(\{dr:1,","const plTake=()=>({dr:1,gA,",s,count=1); rep("const snap=()=>({v:3,dr:1,","const snap=()=>({v:3,dr:1,gA,")
+rep("gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);","if(q.gA==null)q=Object.assign({},q,AMPD);gA=ix(q.gA,GAMPS,0);gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);")
+rep("gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);","if(s.gA==null)Object.assign(s,AMPD);gA=idx('gA',GAMPS,0);gGain=num('gGain',0,1,gGain);gBlur=num('gBlur',0,1,gBlur);")
+rep("DEFALL=allTake();PL=[];Object.assign(DEFALL.PL[0],{gGain:.75,gBlur:.9,gGlide:.4,gTone:.55});","DEFALL=allTake();PL=[];")
+rep("if(airFirst){gGain=.75;gBlur=.9;gGlide=.4;gTone=.55;airFirst=false}","airFirst=false;")
+# the window
+rep("chips('feedc',['Off','On'],x=>x,()=>fz?1:0,i=>{gFeed=1;fz=!!i;gSet=0;ampSet()})","chips('feedc',['Off'].concat(GAMPS),x=>x,()=>fz?gA+1:0,i=>{gFeed=1;fz=!!i;if(i)gA=i-1;gSet=0;ampSet()})")
+i=s.index('<p class="dim hint">The amplifier is for the tones. On puts them through it'); j=s.index('</p>',i)+4
+s=s[:i]+"""<p class="dim hint">The amplifier is for the tones, and works on each of them by itself, so a chord stays as clear as it was and every tone keeps its swell. Bloom grows the overtones above each tone, and they come up and sink with its swell; Gain is how many. Halo leaves the tones as they are and hangs their octaves and twelfths over them in a long tail; Gain is how much of those. Rotary is a gentler Bloom through a slowly turning speaker. Blur is the tail: how much of the sound is heard as a haze of several seconds. Glide lets the tones sag in pitch and come back, once in two bars. Tone is how bright it is. It is as loud as Tones, in the Levels window, makes it.</p>"""+s[j:]
 st=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=8)).strftime('%-d %b, %H:%M')
 m=re.search(r'(<p class="dim" id="build">This copy was built )[^<]*(</p>)',s); assert m
 s=s[:m.start()]+m.group(1)+st+'.'+m.group(2)+s[m.end():]
