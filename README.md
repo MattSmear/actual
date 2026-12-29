@@ -265,9 +265,29 @@ Drift monotonous with two things cut out and its drums and bass on six faders, i
 
 It installs to a home screen the same way, from `/drift-drifter/`.
 
+## Drift henke
+
+Drift drifter with every drum and the bass put through a sample cell of its own, in `drift-henke/`. Drift drifter is left as it is.
+
+- **The cell** follows the published description of [MicroDrum](https://www.roberthenke.com/technology/microdrum.html), Robert Henke's Max for Live device. It is written from that description alone. None of MicroDrum's code or sounds is in this repository, and he had no part in this page.
+- **The faders hold more than hits.** Seven buttons over them say what they hold: Hits, Level, Tune, Decay, Damp, Down and Cut. Several fingers can hold several faders in any of them.
+  - Tune is the speed of the drum's clock, two octaves either way, in ratios of whole numbers up to 6, or in semitones when the tones are on the piano's steps.
+  - Decay shortens the sound. Damp fades what is above 500 Hz sooner than the rest.
+  - Down keeps one value in two, three and so on up to sixteen, for a coarser clock. Cut is a low-pass of 24 dB an octave.
+- **8 bit and 12 bit**, one or the other for each drum. The 8 bits are companded, as old drum machines had them (a sign, three bits of exponent, four of step), so the error falls with the sound and is nothing when the sound is nothing. Measured as the page opens: 35 to 45 dB under each drum, and 48 to 72 dB under it above 5 kHz. The bass opens at 12 bits.
+- **Free** never starts a sound from its beginning. The sound goes round without stopping and each hit opens it wherever it is, so no two hits are quite alike. The shaker opens with it on.
+- **Sine** puts a sine in place of a drum's sound, through the same cell. Its pitches are the square's own notes, taken in turn, in the drum's register.
+- **Start** leaves off the front of a sound, **Scatter** throws each hit left or right by chance, and **Accent** is how far the other hits lie under the first of a drum's lap.
+- **Files** is a third kit beside 808 and Loop: several sounds, or a zip with sounds in it. MicroDrum.zip can be loaded as it is downloaded from Henke's page. The files are read on the device and kept in its browser, never sent anywhere. Each goes to a drum by its name, or by how it sounds. In the picture, a touch plays a sound and a second touch gives it to the next drum. The reader was tested with a zip made for the purpose (WAV at 8 and 16 bits, AIFF), not yet with MicroDrum's own.
+- **What went out to make room:** Grit, the kit's Speed and Length, the Kick, Snare and Bass sliders in the Levels window (they are on the faders, under Level), and the line of text over the faders. New and Back, for the bass, are beside the scenes.
+- Not here from MicroDrum: Gate, as a rhythm on faders has no note lengths, and playing a sound across a keyboard.
+- Scenes keep the cells. A first visit starts from Drift drifter as it was left.
+
+It installs to a home screen the same way, from `/drift-henke/`.
+
 ## Drift drifted
 
-Drift drifter as it was before its drums went back onto rings, in `drift-drifted/`. Drift drifter itself keeps the rings.
+Drift drifter as it was before its drums went back onto rings, in `drift-drifted/`. Drift drifter itself has since gone from rings to faders.
 
 - The drums are the figure again: five lanes (kick, skin, wood, snare, shaker), each a row of steps that goes round at its own length, written by New from the usual odds of a drum kit or by hand as pads, with Floor, Back, and the Beat window's kinds of figure and Stray.
 - Everything else is Drift drifter's: the tones, the bass line under Bass, scenes and the Form window, the kit, the room, recording, and the amplifier, which takes the tones only, has no guitar on the square and is heard from where each tone's circle is. No stab, no Fuzz row voice, no echo.

@@ -1,0 +1,118 @@
+# Drift henke: Drift drifter with every drum and the bass put through a sample cell of its own, after the published description of MicroDrum, Robert Henke's Max for Live device (cell.js), the cells played on the same six faders, and a kit from the player's own files (henke.js).
+# Made from the built page of Drift drifter. None of MicroDrum's code or sounds is here: the player loads its zip on their own device.
+import os,re,datetime
+P='/home/claude/'
+s=open(P+'drift-drifter/index.html',encoding='utf-8').read()
+def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:110])
+    s=s.replace(a,b)
+
+# ---------------- its own name, save and takes; a first visit starts from Drift drifter as it was left ----------------
+rep('<title>Drift drifter</title>','<title>Drift henke</title>')
+rep('<h1>Drift drifter</h1>','<h1>Drift henke</h1>')
+m=re.search(r'<meta name="claude:search" content="[^"]*">',s); assert m
+s=s.replace(m.group(0),'<meta name="claude:search" content="Drift henke: a phone sound instrument. Drone tones in small-number ratios on a touch square, with five drums and a bass on six faders, each through an 8-bit sample cell with its own tune, decay, damping, clock and filter. Plays TR-808 sounds, a loop, or your own files.">')
+rep("const KEY='driftdrifter.v1'","const KEY='drifthenke.v1'")
+rep("localStorage.getItem(KEY)||localStorage.getItem('driftmonotonous.v1')||'null')","localStorage.getItem(KEY)||localStorage.getItem('driftdrifter.v1')||localStorage.getItem('driftmonotonous.v1')||'null')")
+rep("'drift-drifter-takes'","'drift-henke-takes'")
+rep("return'drift-drifter-take-'","return'drift-henke-take-'")
+rep("'Drift drifter take '","'Drift henke take '")
+
+# ---------------- the engine: a cell for each row ----------------
+rep("  hit(i,vel,tap,x){const n0=this.v.length;this.hit0(i,vel,tap,x);",
+    open(P+'scripts/cell.js',encoding='utf-8').read()+"  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;if(cc&&cc.sn)this.sine(i,vel,tap,x);else this.hit0(i,vel,tap,x);if(cc)for(let q=n0;q<this.v.length;q++)this.cellIn(this.v[q],i,cc);")
+rep("a=vel*(.975+.05*this.rnd()),dl=","a=p.cell?vel:vel*(.975+.05*this.rnd()),dl=")   # the device sets volume in two steps and nothing between
+rep("nest:false,nall:false,eject:.4,","cell:null,acc:-1,nest:false,nall:false,eject:.4,")
+rep("this.wl=new Float32Array(8192);","this.cf=[];this.xl=new Float32Array(8192);this.xr=new Float32Array(8192);this.wl=new Float32Array(8192);")
+rep("len:S.L.length,g:S.g||1,","len:S.L.length,r:S.r||0,g:S.g||1,")
+rep("const kinc=this.krate/this.sr*","const kinc=(S.r||this.krate)/this.sr*")
+rep("const v=this.v[q],L=bzOn&&v.bz?EL:L0,R=bzOn&&v.bz?ER:R0;let t=v.t,dead=false;\n      if(v.k===0){",
+    "const v=this.v[q],cc=v.ce?this.p.cell[v.row]:null,L=cc?this.xl:bzOn&&v.bz?EL:L0,R=cc?this.xr:bzOn&&v.bz?ER:R0;let t=v.t,dead=false;if(cc){L.fill(0,a,b);R.fill(0,a,b);if(v.f0>0&&v.k!==12)v.f=v.f0*cc.tn}\n      if(cc&&(v.k===9||v.k===12)){dead=this.cellSrc(v,cc,a,b);t+=b-a}\n      else if(v.k===0){")
+rep("      v.t=t;if(dead)this.v.splice(q,1)}}","      if(cc&&this.cellOut(v,cc,L0,R0,a,b))dead=true;v.t=t;if(dead)this.v.splice(q,1)}}")
+# two loudnesses, the accent's and the rest's
+rep("if(p.nest){const R=this.nr,","if(p.nest){const R=this.nr,av=(cl,x)=>cl===2&&p.acc>=0?1-p.acc:x,")
+rep("this.hit(0,[0,.5,.84,1][cl]*(1+.14*d)*nod)}}\n","this.hit(0,av(cl,[0,.5,.84,1][cl])*(1+.14*d)*nod)}}\n")
+rep("if(i===0)this.hit(1,[0,0,.8,1][cl]*(1+.3*d));else if(i===1)this.hit(4,[0,.38,.7,1][cl]*(1+1.1*d)","if(i===0)this.hit(1,av(cl,[0,0,.8,1][cl])*(1+.3*d));else if(i===1)this.hit(4,av(cl,[0,.38,.7,1][cl])*(1+1.1*d)")
+rep("else if(i===2)this.hit(2,[0,0,.75,1][cl]*(1+.5*d));else this.hit(3,[0,0,.8,1][cl]*(1+.3*d))}","else if(i===2)this.hit(2,av(cl,[0,0,.75,1][cl])*(1+.5*d));else this.hit(3,av(cl,[0,0,.8,1][cl])*(1+.3*d))}")
+
+# ---------------- the page: the cells, the faders' other uses, the files ----------------
+rep("$('kitfile').addEventListener('change',async ev=>",open(P+'scripts/henke.js',encoding='utf-8').read()+"$('kitfile').addEventListener('change',async ev=>")
+rep("grit:mGrit,kit:kitLive()?1:0,kspd:+(.5+kitSpd).toFixed(3),klen:+kitLen.toFixed(3),","grit:0,kit:kitLive()?1:0,kspd:1,klen:1,cell:cellP(),acc:+cAcc.toFixed(3),")
+rep("if(t.kind==='f'){const k=clamp(","if(t.kind==='f'&&fMode){const x=clamp(1-(p.y-G.y0)/G.fh,0,1);if(Math.abs(x-fmGet(t.i))>.002){fmPut(t.i,x);fdChg()}}\n  else if(t.kind==='f'){const k=clamp(")
+rep("    /* the fader: a line for every hit it could hold, filled to the hits it has */","    if(fMode){cellBar(g,i,tx,G.y0,tw,G.fh,live,sel,held.has(i));g.font='12px '+mono;g.fillStyle=live?C.ink:C.dim;g.fillText(fmTxt(i),x0+G.cw/2,G.yr+FDR/2);continue}\n    /* the fader: a line for every hit it could hold, filled to the hits it has */")
+rep("function fdPaint(){","function fdPaint(){cellPaint();")
+rep('<div class="pm" id="figrow"><span class="chips" id="figviewc"','<div class="pm" id="figrow"><span class="chips" id="fmodec" role="group" aria-label="What the faders hold"></span><span class="chips" id="figviewc"')
+# New and Back for the bass go up beside the scenes, as the row over the faders is now full
+_nb='<span class="cbtn" id="fignb"><button type="button" id="fig-new">New</button><button type="button" id="fig-back">Back</button></span>'
+rep(_nb,'')
+rep('<span class="cbtn"><button type="button" id="rroam"',_nb+'<span class="cbtn"><button type="button" id="rroam"')
+# saves and scenes
+rep("const snap=()=>({v:3,dr:1,DR,dSel,","const snap=()=>({v:3,dr:1,CL:clCopy(CL),cAcc,fMode,kitF,DR,dSel,")
+rep("const plTake=()=>({dr:1,","const plTake=()=>({dr:1,CL:clCopy(CL),cAcc,")
+rep("gFeed=1;if(drOk(s.DR))","gFeed=1;if(clOk(s.CL))CL=clCopy(s.CL);cAcc=num('cAcc',0,1,cAcc);fMode=idx('fMode',FMODES,0);if(drOk(s.DR))")
+rep("gFeed=1;if(drOk(q.DR))","gFeed=1;if(clOk(q.CL))CL=clCopy(q.CL);cAcc=n(q.cAcc,cAcc,0,1);if(drOk(q.DR))")
+rep("kitOn=s.kitOn===1?1:0;","kitOn=s.kitOn===1||s.kitOn===2?s.kitOn:0;")
+rep("  paints.push(chips('divs',","  fsBack(s?s.kitF:null);FMODES.forEach((n,k)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{fMode=k;paintOut();touch()});$('fmodec').appendChild(b)});\n"
+    "  for(const[id,n,f]of [['clwhoc',6,k=>{dSel=k}],['clplayc',4,k=>plSet(dSel,k)],['clbitc',2,k=>{CL[dSel].b12=k}]])for(let k=0;k<n;k++){const b=document.createElement('button');b.type='button';b.textContent=id==='clwhoc'?['Kick','Skin','Shaker','Wood','Snare','Bass'][k]:id==='clbitc'?['8 bit','12 bit'][k]:'';b.addEventListener('click',()=>{f(k);paintOut();touch()});$(id).appendChild(b)}\n"
+    "  $('cl-fr').addEventListener('change',ev=>{CL[dSel].fr=ev.target.checked?1:0;paintOut();touch()});for(const[id,f]of [['cl-st',x=>{CL[dSel].st=x}],['cl-rp',x=>{CL[dSel].rp=x}],['cl-acc',x=>{cAcc=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintOut();touch()});\n"
+    "  paints.push(chips('divs',")
+# the third kit
+rep("kitLive=()=>kitOn?!!(KIT&&srcL):true;","kitLive=()=>kitOn===1?!!(KIT&&srcL):true;")
+rep("function kitMsg(){if(!kitOn){const T=k8();return{kit:{rate:44100,rows:kit8.map((p,q)=>{const ss=","function kitMsg(){if(kitOn!==1){const T=k8();return{kit:{rate:44100,rows:kit8.map((p,q)=>{if(kitOn===2&&kitF[q].length){const ff=kitF[q].map(i=>FS[i]);let top=1e-6;for(const x of ff)if(x.pk>top)top=x.pk;return ff.map(x=>({L:x.L,R:x.L,r:x.sr,g:1/top,f:0}))}const ss=")
+rep("function kitNew(){if(kitOn&&!KIT)return;if(kitOn)kitWant=null;KITH.push(JSON.stringify(kitOn?kitPools:kit8));if(KITH.length>12)KITH.shift();if(kitOn)kitDeal(false);","function kitNew(){if(kitOn===1&&!KIT||kitOn===2&&!FS.length)return;if(kitOn===1)kitWant=null;KITH.push(JSON.stringify([kit8,kitPools,kitF][kitOn]));if(KITH.length>12)KITH.shift();if(kitOn===2)fsDeal(false);else if(kitOn)kitDeal(false);")
+rep("const P=JSON.parse(KITH.pop());if(kitOn)kitPools=P;","const P=JSON.parse(KITH.pop());if(kitOn===2){if(kitFOk(P))kitF=P}else if(kitOn)kitPools=P;")
+rep("if(!kitOn){kit8Pic(run);return}","if(kitOn!==1){kit8Pic(run);return}")
+rep("  kit8.forEach((p,q)=>{const y=q*rh,on=q?","  kit8.map((p,q)=>kitOn===2&&kitF[q].length?kitF[q].map(i=>FS[i].n):p).forEach((p,q)=>{const y=q*rh,on=q?")
+rep("c.fillText(n,x+(cw-3)/2,y+rh/2+.5)});c.globalAlpha=1})}","{let t=n;while(t.length>2&&c.measureText(t).width>cw-7)t=t.slice(0,-1);c.fillText(t,x+(cw-3)/2,y+rh/2+.5)}});c.globalAlpha=1})}")
+rep("setT($('kit-t'),kitOn?(","setT($('kit-t'),kitOn===2?(FS.length?kitF.reduce((n,a)=>n+a.length,0)+' of '+FS.length+' sounds':'no files yet, 808 plays'):kitOn?(")
+rep("chips('kitsrcc',['808','Loop'],","chips('kitsrcc',['808','Loop','Files'],")
+rep("if(!kitOn)snKind=2;kitOn=1;","if(!kitOn)snKind=2;kitOn=1;KITH=[];kitVer++;")
+rep("chips('kitkkc',['Tuned','Kit\\'s','Both'],x=>x,()=>kitKick,i=>{kitKick=i}),chips('kitsnc',['Snare','Snap','Kit\\'s'],x=>x,()=>snKind,i=>{snKind=i}),","")
+rep("$('kitkkrow').hidden=false;{const c3=$('kitsnc').children[2];if(c3)c3.hidden=false}","")
+rep("setT($('kit-spd-o'),(.5+kitSpd).toFixed(2)+'×');setT($('kit-len-o'),Math.round(kitLen*100)+'%');","")
+rep("$('kit-spd').value=Math.round(kitSpd*1000);$('kit-len').value=Math.round(kitLen*1000);","")
+rep("ms('kit-spd',x=>{kitSpd=x/1000});ms('kit-len',x=>{kitLen=x/1000});","")
+
+# ---------------- the Kit window: which sounds, then one drum's cell ----------------
+i=s.index('<section class="win" id="w-kit"'); j=s.index('</section>',i)
+s=s[:i]+'''<section class="win" id="w-kit" hidden aria-label="Kit">
+<div class="win-h"><span>Kit</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="kit">Close</button></div>
+<div class="brow"><span id="kit-src-l">Sounds</span><div class="chips" id="kitsrcc" role="group" aria-labelledby="kit-src-l"></div></div>
+<p class="dim hint">808 is the TR-808's own sounds, recorded from the machine. Loop cuts the kit out of a loop: every hit found in it goes to the drum it suits best. Files is a kit of your own sounds.</p>
+<div class="acts" id="fsload" hidden><label class="btn" for="fsfile">Load sounds</label><input type="file" id="fsfile" class="vh" multiple accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg,.zip,application/zip"><span class="dim" id="fs-msg" aria-live="polite"></span></div>
+<p class="dim hint">Choose several sounds, or a zip with sounds in it. MicroDrum.zip, from <a href="https://www.roberthenke.com/technology/microdrum.html" target="_blank" rel="noopener">Robert Henke's page</a>, can be loaded as it is downloaded. Files are read on this device and kept in this browser for next time; they are never sent anywhere. Each sound goes to a drum by its name, or by how it sounds where the name does not say. In the picture, touch a sound to hear it, and touch it again to give it to the next drum. A drum with no file of its own keeps its 808 sounds.</p>
+<div class="acts" id="loopload" hidden><label class="btn" for="kitfile">Load a loop</label><input type="file" id="kitfile" class="vh" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg"><span class="dim" id="kit-msg" aria-live="polite"></span></div>
+<canvas id="kitc" role="img" aria-label="The kit: each drum and its sounds, or the loop with the hits in the kit shaded."></canvas>
+<div class="pm" id="kitrow"><span class="cbtn"><button type="button" id="kit-new">New kit</button><button type="button" id="kit-back">Back</button></span><span class="dim" id="kit-t"></span></div>
+<p class="dim hint">The picture is each drum and its sounds, and one lights as it is played. New kit draws again, one to four sounds a drum, or from a loop half or more of each drum's hits. Back returns to the kit before.</p>
+<p class="sub">One drum</p>
+<div class="chips" id="clwhoc" role="group" aria-label="Which drum"></div>
+<div class="brow"><span id="clplay-l">Plays</span><div class="chips" id="clplayc" role="group" aria-labelledby="clplay-l"></div></div>
+<p class="dim hint">Kit's is the kit's sound. For the kick, Tuned is the Knock or the Thump, whichever the Beat window has, and Both is the two together. Snare is a small drum with wires and Snap three bursts of noise. Sine puts a sine in place of the sound: its pitches are the square's own notes, taken in turn, so it is in tune with the tones.</p>
+<div class="brow"><div class="chips" id="clbitc" role="group" aria-label="How finely each value is kept"></div><label class="chk"><input type="checkbox" id="cl-fr"> Free</label></div>
+<div class="mix" role="group" aria-label="One drum's cell">
+  <label for="cl-st">Start</label><input id="cl-st" type="range" min="0" max="1000" step="1"><output id="cl-st-o" for="cl-st"></output>
+  <label for="cl-rp">Scatter</label><input id="cl-rp" type="range" min="0" max="1000" step="1"><output id="cl-rp-o" for="cl-rp"></output>
+</div>
+<p class="dim hint">Every drum, and the bass, goes through a sample cell of its own. The rest of the cell is on the faders under the square. Tune is the speed of its clock, in the square's small-number ratios, or in semitones when the tones have the piano's tuning. Decay shortens the sound. Damp fades what is above 500 Hz sooner than the rest. Down keeps one value in two, three and so on up to sixteen, for a coarser clock. Cut takes the top off. 8 bit is the uneven steps of the old drum machines, whose roughness rises and falls with the sound; 12 bit is nearly clean. Free never starts a sound from its beginning: the sound goes round without stopping, and each hit opens it wherever it is, so no two hits are quite alike. Start leaves off the front of the sound. Scatter throws each hit to the left or the right by chance.</p>
+<p class="sub">All of them</p>
+<div class="brow"><span id="kit-draw-l">Each hit</span><div class="chips" id="kitdrawc" role="group" aria-labelledby="kit-draw-l"></div></div>
+<div class="mix" role="group" aria-label="Accent">
+  <label for="cl-acc">Accent</label><input id="cl-acc" type="range" min="0" max="1000" step="1"><output id="cl-acc-o" for="cl-acc"></output>
+</div>
+<p class="dim hint">In turn: each hit a drum plays is the next of its sounds, going round. By chance: every hit is drawn. A drum has two loudnesses: the first hit of its lap is the accent, and Accent is how far the others lie under it.</p>
+<p class="dim" id="kit-credit">The cell follows Robert Henke's description of <a href="https://www.roberthenke.com/technology/microdrum.html" target="_blank" rel="noopener">MicroDrum</a>, a Max for Live device. None of its code or sounds is in this page, and he had no part in it. The 808 sounds are from the Roland TR-808 Rhythm Composer Sound Sample Set 1.0.0 (1994) by Michael Fischer (Technopolis).</p>
+'''+s[j:]
+rep("</style>","\n/* the kick's, the snare's and the bass's levels are on the faders, and Grit is in the cells */\nlabel[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=b-lvl],#b-lvl,#b-lvl-o,label[for=m-grit],#m-grit,#m-grit-o,#fig-t{display:none!important}\n"
+    "#fmodec{gap:3px;width:100%}#figrow #fmodec button{flex:1 1 auto;min-width:0;padding:4px 4px;font-size:15px}#scrow{gap:6px}#scrow #fignb button{padding:4px 5px;font-size:15px}#scrow #places button{min-width:28px}#clwhoc,#clplayc{gap:4px}#clwhoc button{min-width:0;padding:5px 7px;min-height:36px}#clwhoc{margin-top:8px}#cl-fr:disabled,#w-kit input[type=range]:disabled{opacity:.35}#clplayc button[hidden]{display:none}\n"
+    "@media (max-width:429px){#scrow button,#scrow #places button{padding:4px 5px;font-size:15px}#scrow #places{gap:4px}#scrow #places button{min-width:25px}}\n"
+    "@media (max-width:379px){#figrow #fmodec button{padding:4px 2px;font-size:14px}#scrow button,#scrow #fignb button{padding:4px 4px;font-size:14px}#scrow #places{gap:4px}#scrow #places button{padding:4px 5px;min-width:24px}#clwhoc button{padding:5px 4px;font-size:15px}}\n</style>",s.count("</style>"))
+# what the other windows say
+rep(" Grit puts the drums and the bass through an old sampler's coarser clock.</p>","</p>")
+rep("<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. Each is a Euclidean rhythm:","<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood, snare and bass. The buttons over them say what they hold: Hits is the rhythm, Level how loud each is, and Tune, Decay, Damp, Down and Cut are each drum's sample cell, explained in the Kit window. Each drum is a Euclidean rhythm:")
+st=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=8)).strftime('%-d %b, %H:%M')
+m=re.search(r'(<p class="dim" id="build">This copy was built )[^<]*(</p>)',s); assert m
+s=s[:m.start()]+m.group(1)+st+'.'+m.group(2)+s[m.end():]
+os.makedirs(P+'drift-henke',exist_ok=True)
+open(P+'drift-henke/index.html','w',encoding='utf-8').write(s); print('built',len(s.encode()))
