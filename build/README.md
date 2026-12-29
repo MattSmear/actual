@@ -1,0 +1,55 @@
+# How the pages are made
+
+The pages in this repository are built by scripts, and until 28 Dec 2026 those scripts lived only in the workspace of one chat. This folder is a copy of them, so that the work can go on from a fresh workspace.
+
+## What is here
+
+- `scripts/`: the builders (`mk_*.py`), the sound engines they put into the pages (`*.js`), and a few tests (`*.mjs`).
+- `base/drift-bliss-strike.html`: the one page the current chain starts from, as it is made for a Claude artifact (no service worker, no manifest link).
+
+## The chain for the three newest pages
+
+1. `mk_monotonous.py` reads `drift-bliss-strike/index.html`, changes it by exact text replacements, and puts in `mono.js` (the drum, bass and kit engine, class `Rings`), `catchlib.js` and `sp12.js`. It writes `drift-monotonous/index.html`.
+2. `mk_drifter.py` reads that built page, changes it the same way, and puts in `k808.js`. It writes `drift-drifter/index.html`.
+3. `mk_drifted.py` reads the same built page and writes `drift-drifted/index.html`.
+
+`mk_site.py <folder> "<short name>" "<description>"`, run from the folder above `scripts/`, copies a built page into the site folder and adds the manifest link, the icons and the service worker.
+
+The older pages have their own builders here (`mk_ring.py`, `mk_fuzz.py` and so on). Their starting pages are not in this folder. Each page's artifact copy is what its builder wrote, and the site copy is that plus the lines `mk_site.py` adds.
+
+## Putting it back in a fresh workspace
+
+Every path in the scripts starts with `/home/claude`.
+
+```
+git clone https://github.com/MattSmear/actual /home/claude/actual
+mkdir -p /home/claude/scripts /home/claude/drift-bliss-strike /home/claude/drift-monotonous /home/claude/drift-drifter /home/claude/drift-drifted
+cp /home/claude/actual/build/scripts/* /home/claude/scripts/
+cp /home/claude/actual/build/base/drift-bliss-strike.html /home/claude/drift-bliss-strike/index.html
+cd /home/claude/scripts && python3 mk_monotonous.py && python3 mk_drifter.py
+```
+
+If the workspace has another home, change the prefix in the scripts in one pass.
+
+After changing a script, copy it back into `build/scripts/` in the same commit as the page it changed. Nothing else keeps this folder true.
+
+## Checking a build
+
+- `python3 -c "import ast;ast.parse(open('mk_drifter.py').read())"` before running a builder. A builder that stops with an error leaves the old page in place, and a pipe into `grep` hides the error: read the builder's last line.
+- Take the largest `<script>` out of the built page and run `node --check` on it.
+- `e808.mjs` and `ebass.mjs` run the engine with no browser.
+- The other tests drive the page in headless Chrome at phone size through Playwright (`rmlib.mjs`, `k8lib.mjs`), from a local server: `cd /home/claude && python3 -m http.server 8790`. They record a take with the page's own Record button and measure it. They were written against one workspace's Chrome and Playwright paths, which are at the top of `rmlib.mjs`.
+- Add `?pagethread` to a page's address to run its engines on the page's own thread, which is what a phone falls back to. Test both.
+
+A test can show that hits land on their steps and that levels are what they should be. It cannot show that anything sounds good. Nothing in this repository was heard by the one who wrote it.
+
+## Things that have gone wrong
+
+- An engine is a class handed to an audio worklet as text. Everything it uses has to be inside the class. A mistake there shows as silence, not as an error.
+- Replacements are by exact text and are counted. One that matches nothing stops the build, which is what is wanted. Cutting by position instead has destroyed work once.
+- The page's drums wait for the bar line when a scene changes. Anything new sent to the engine with the drums has to wait with them (`later` in `mono.js`).
+- A browser on the site keeps one saved state for each page under its own key (`driftdrifter.v1` and so on). A new field needs a default for saves that lack it, and scenes inside a save need the same.
+
+## Sounds that are not made by the page
+
+`scripts/k808.js` holds 25 of the 116 sounds of the Roland TR-808 Rhythm Composer Sound Sample Set 1.0.0 (1994) by Michael Fischer (Technopolis): his samples, each cut where it has faded out. `mk808.py` wrote that file from the set as repackaged in the npm package `@fluid-music/tr-808` (0.0.2). The set's own text calls the samples absolutely free and states no terms. No other recording is in this repository. A loop that a page plays is the player's own file, read on their device.

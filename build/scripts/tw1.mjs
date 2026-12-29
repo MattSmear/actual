@@ -1,0 +1,13 @@
+import { b } from './rmlib.mjs';
+const db = x => (20 * Math.log10(x + 1e-9)).toFixed(1);
+const BASE = 'http://localhost:8790/drift-drifter/';
+// 1. the bar and the windows on four screens
+for (const [w, hh] of [[390, 734], [390, 650], [360, 640], [430, 860]]) { const ctx = await b.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('power').click()); await p.waitForTimeout(500);
+  const bar = await p.evaluate(() => { const B = document.getElementById('bar'), bs = [...B.querySelectorAll('button')].filter(x => x.offsetParent); const tops = new Set(bs.map(x => Math.round(x.getBoundingClientRect().top))); return { rows: tops.size, labels: bs.map(x => x.textContent).join(' '), clipped: bs.filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), h: Math.round(B.getBoundingClientRect().height) } });
+  const res = {}; for (const win of ['levels', 'tones', 'fuzz']) { await p.evaluate(wn => document.getElementById('b-' + wn).click(), win); await p.waitForTimeout(250);
+    res[win] = await p.evaluate(wn => { const W = document.getElementById('w-' + wn), wr = W.getBoundingClientRect(), out = { title: W.querySelector('.win-h span').textContent, win: [Math.round(wr.top), Math.round(wr.bottom)], scroll: [W.scrollHeight, W.clientHeight], n: 0, bad: [], vis: [] };
+      for (const e of W.querySelectorAll('input[type=range],button,input[type=checkbox]')) { if (!e.offsetParent) continue; out.n++; if (e.type === 'range') out.vis.push(e.id); W.scrollTop = 0; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); if (!(hit === e || e.contains(hit))) out.bad.push((e.id || e.textContent.trim().slice(0, 12)) + ' <- ' + (hit ? (hit.id || hit.tagName) : 'nothing')) } W.scrollTop = 0; return out }, win);
+    if (w === 390 && hh === 734) await p.screenshot({ path: `/home/claude/scripts/out/tw-${win}.png` }); await p.evaluate(wn => document.getElementById('b-' + wn).click(), win); await p.waitForTimeout(150) }
+  console.log(`${w}x${hh}: bar "${bar.labels}" in ${bar.rows} row, ${bar.h} px${bar.clipped.length ? ', CLIPPED ' + bar.clipped : ''} | ` + Object.entries(res).map(([k, v]) => `${v.title}: ${v.n} controls, ${v.win.join('-')}, content ${v.scroll.join('/')}, sliders ${v.vis.join(',')}${v.bad.length ? ' COVERED: ' + v.bad.join(', ') : ''}`).join(' | ') + `; errors: ${errs.join('; ') || 'none'}`); await ctx.close() }
+await b.close(); process.exit(0);

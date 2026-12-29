@@ -1,0 +1,18 @@
+import fs from 'fs';
+const load = f => new Function(fs.readFileSync(f, 'utf8') + '\nreturn Rings')();
+const Old = load('keep/mono-v14-nall.js'), New = load('mono.js');
+const sr = 48000, fb = 1.875, bar = 4 / fb;
+const mkKit = () => ({ rate: 44100, rows: [3, 3, 2, 4, 5].map((n, q) => Array.from({ length: n }, (_, z) => { const L = new Float32Array(2000); for (let i = 0; i < 2000; i++)L[i] = .5 * Math.sin(i * (.02 + .01 * z + .03 * q)) * Math.exp(-i / 500); return { L, R: L, g: 1, f: q === 0 ? 50 : 0 } })) });
+function run(E, p, secs, extra = [], spy = false) { const h = new E(sr); h.set({ clock: { at: 0, tref: 0, fb } }); h.set({ p: { on: true, kick: true, klev: .64, kf: 60, kfT: 60, kt: 0, blev: 0, slev: 0, dlev: 1, lo: 120, hi: 720, grit: 0, fs: [120, 150, 180], listen: 0, nest: true, nall: true, nhold: true, eject: 0, ...p }, nrings: [[16, 3, 0], [16, 8, 0], [12, 5, 0], [16, 2, 4]], nkrg: [16, 4, 0] }); for (const m of extra) h.set(m);
+  const M = Math.round(secs * sr), B = 128, L = new Float32Array(M), a = new Float32Array(B), b = new Float32Array(B), c = new Float32Array(B), d = new Float32Array(B), log = [];
+  if (spy) { const h0 = h.hit0.bind(h); let stp = 0; const st = h.step.bind(h); h.step = s => { stp = s; st(s) }; h.hit0 = (i, vel, tap, x) => { const n0 = h.v.length; h0(i, vel, tap, x); for (let q = n0; q < h.v.length; q++) { const v = h.v[q]; if (v.k === 9) log.push([stp, v.row, h.kit[v.row].indexOf(v.S), +(v.inc * sr / 44100).toFixed(3)]) } } }
+  for (let i = 0; i + B <= M; i += B) { h.render(a, b, B, i / sr, c, d); L.set(a, i) } return { L, log, h } }
+const same = (x, y) => { for (let i = 0; i < x.length; i++)if (x[i] !== y[i]) return false; return true };
+console.log('no kit, every drum on its fader, old engine against new, 8 bars: every sample the same:', same(run(Old, {}, 8 * bar).L, run(New, {}, 8 * bar).L));
+for (const kd of [0, 1]) console.log(`a kit, drawn the old way (${kd ? 'by chance' : 'keeps its hit'}), old against new: the same:`, same(run(Old, { kit: 1, kk: 1, sn: 2, kdraw: kd }, 8 * bar, [{ kit: mkKit() }]).L, run(New, { kit: 1, kk: 1, sn: 2, kdraw: kd }, 8 * bar, [{ kit: (() => { const k = mkKit(); k.rows.forEach(r => r.forEach(S => { S.f = 0 })); return k })() }]).L));
+{ const r = run(New, { kit: 1, kk: 1, sn: 2, kdraw: 2 }, 6 * bar, [{ kit: mkKit() }], true), nm = ['kick', 'skin', 'wood', 'snare', 'shaker'], sizes = [3, 3, 2, 4, 5];
+  for (let q = 0; q < 5; q++) { const seq = r.log.filter(x => x[1] === q); console.log(`${nm[q]} (${sizes[q]} sounds): steps ${seq.slice(0, 10).map(x => x[0]).join(' ')} | sounds ${seq.slice(0, 16).map(x => x[2]).join(' ')}`) }
+  const bad = r.L.some(v => !Number.isFinite(v)); console.log('finite:', !bad) }
+for (const [kt, kfT, kf] of [[0, 60, 60], [0, 30, 60], [0, 45, 90], [1, 60, 120], [0, 75, 75]]) { const r = run(New, { kit: 1, kk: 1, sn: 2, kdraw: 2, kt, kfT, kf }, 1 * bar, [{ kit: mkKit() }], true), k = r.log.find(x => x[1] === 0), o = r.log.find(x => x[1] === 1); console.log(`kick kind ${kt ? 'Knock' : 'Thump'}, Thump at ${kfT} Hz, Knock at ${kf} Hz: the 50 Hz bass drum is played at ${k[3]} times its speed (${(50 * k[3]).toFixed(1)} Hz); the skin at ${o[3]}`) }
+{ // taps go through a drum's sounds
+  const h = new New(sr); h.set({ clock: { at: 0, tref: 0, fb } }); h.set({ p: { on: false, kit: 1, kk: 1, sn: 2, kdraw: 2, dlev: 1, klev: .6 } }); h.set({ kit: mkKit() }); const got = []; for (let t = 0; t < 7; t++) { const n0 = h.v.length; h.set({ tap: 4 }); got.push(h.kit[4].indexOf(h.v[h.v.length - 1].S)) } console.log('seven touches on the shaker\'s name play sounds', got.join(' ')) }
