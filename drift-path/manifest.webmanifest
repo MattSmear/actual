@@ -1,0 +1,25 @@
+{
+  "name": "Drift path",
+  "short_name": "Path",
+  "description": "Drone tones that walk paths you draw, stepping from note to note, with five drums and a bass on six faders. The bass wobbles as the tones' swells come into step.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

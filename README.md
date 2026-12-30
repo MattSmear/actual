@@ -304,6 +304,21 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 
 It installs to a home screen the same way, from `/drift-henke/`.
 
+## Drift path
+
+Drift henke with tones that walk and a bass that listens to them, in `drift-path/`. Drift henke is as it was. A first visit starts from Drift henke as it was left.
+
+- **Tones that walk.** In the Paths window (the Origin window of the pages before, with the origin's own path below), choose My path under Tones and drag a tone: the crossings you pass become its path, drawn as a dotted line, and the tone walks it there and back for as long as it sounds, at the pace you drew it.
+  - It steps. On a sixteenth it is put on the crossing the path has reached, as a finger would put it: its pitch goes from one note of the set to the next, and its swell from one row's rate to the next. Only the last 30 ms glide.
+  - The beats chips give the next path drawn its length: 4, 6, 8, 12, 16, 24 or 32 beats there and back. Each tone keeps the number it was drawn with, and every path is counted from the same beat, so paths of 8 and 12 beats come round together every 24.
+  - A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. Stop them all leaves every tone where it is. A tap takes a tone away, as ever.
+  - Paths are crossings of the grid, so they keep their shape when the note set or the origin changes, and play other notes. They are kept in the save and in each scene.
+- **The wobble, taken from the swells.** Swells is a new choice among the bass wobble's rates in the Kit window, and the one this page begins on. Each tone's swell is a pointer going round; the wobble is how long the sum of the pointers is, squared. It is fully open when every swell is at its top at once and shuts as they part.
+  - What moves in it is only the differences between the swells' rates: tones swelling 1 and 3/2 times a beat give a wobble of 1/2 a beat. All of it stays on the beat, so where the circles sit on the square is the bass's rhythm, and a tone that walks to another row changes it.
+  - A steady tone is a pointer that stands at the top. One tone alone is measured against the beat, so the wobble is that tone's own swell. With no tone sounding, each note has its own wobble as before.
+  - Wander and the swells' resets are followed: the page sends the engine each swell's clock when it changes.
+- Adding `?probe` to the address gives the tests a look at the tones and the clock from outside. It changes nothing that sounds.
+
 ## Drift drifted
 
 Drift drifter as it was before its drums went back onto rings, in `drift-drifted/`. Drift drifter itself has since gone from rings to faders.
