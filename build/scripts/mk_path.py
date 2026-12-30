@@ -40,6 +40,12 @@ rep("dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))","dots:dots.map(d
 rep("dots=q.dots.slice(0,24).map(d=>mkDot(d.c,d.r,d.vol,d.k,d.sg));","dots=q.dots.slice(0,24).map(d=>tpIn(mkDot(d.c,d.r,d.vol,d.k,d.sg),d.tp));")
 rep("dots.push(mkDot(o.c,o.r,o.vol,0,0));","dots.push(tpIn(mkDot(o.c,o.r,o.vol,0,0),o.tp));")
 rep("const snap=()=>({v:3,dr:1,gA,","const snap=()=>({v:3,dr:1,gA,tpN,")
+# a scene's paths pick up where they left off: the count of the scene being left is kept, and the one coming in takes its own up again
+rep("function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}",
+    "function plGoto(i){if(i===plI||!PL[i])return;const tb=tpLine(rngAt);PL[plI]=plTake();tpLeave(PL[plI],tb);plI=i;tpEnter(PL[i],tb);plPut(PL[i]);touch()}")
+rep("function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();PL.push(plTake());plI=PL.length-1;rngPaint();touch()}",
+    "function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();tpLeave(PL[plI],tpLine(null));PL.push(plTake());plI=PL.length-1;rngPaint();touch()}")
+rep("PL.splice(plI,1);plI=Math.min(plI,PL.length-1);plPut(PL[plI]);touch()}","PL.splice(plI,1);plI=Math.min(plI,PL.length-1);tpEnter(PL[plI],tpLine(null));plPut(PL[plI]);touch()}")
 rep("kSpd=num('kSpd',0,1,.5);","kSpd=num('kSpd',0,1,.5);if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];")
 # the window: it is Paths now, with the tones first and the origin after
 rep('<section class="win" id="w-origin" hidden aria-label="Origin">\n<div class="win-h"><span>Origin</span>','<section class="win" id="w-origin" hidden aria-label="Paths">\n<div class="win-h"><span>Paths</span>')
@@ -47,7 +53,7 @@ rep('aria-controls="w-origin">Origin</button>','aria-controls="w-origin">Paths</
 rep('<div class="ctls">\n  <div><span id="org-l">Origin</span>',
 '''<div class="ctls">
   <div><span id="tp-l">Tones</span><div class="chips" id="tps" role="group" aria-labelledby="tp-l"></div><p class="dim" id="tp-say" aria-live="polite"></p><button type="button" id="tp-clear" hidden>Stop them all</button><p class="dim hint">Still: a drag moves a tone, and it stays where you leave it. My path: a drag draws a path for the tone through the crossings you pass, and the tone walks it there and back, at the pace you drew it. It steps: on a sixteenth it goes from one note to the next, and from one swell to the next as it changes row. A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. A tap takes a tone away, as ever.</p></div>
-  <div><span id="tpn-l">The next path you draw goes there and back every <output id="tp-n-o" for="tp-n"></output></span><input id="tp-n" type="range" min="0" max="1000" step="1" aria-labelledby="tpn-l"><p class="dim hint">From 1 beat to 32. Whole beats are the wide stops; up to 8 beats there are quarter beats between them, and up to 16, halves. Each tone keeps the length it was drawn with, and all paths are counted from the same beat. So a path of 3 beats meets the bar every 12 beats, and one of 4¼ beats comes round a sixteenth later each time.</p></div>
+  <div><span id="tpn-l">The next path you draw goes there and back every <output id="tp-n-o" for="tp-n"></output></span><input id="tp-n" type="range" min="0" max="1000" step="1" aria-labelledby="tpn-l"><p class="dim hint">From 1 beat to 32. Whole beats are the wide stops; up to 8 beats there are quarter beats between them, and up to 16, halves. Each tone keeps the length it was drawn with, and all the paths in a scene are counted from the same beat. So a path of 3 beats meets the bar every 12 beats, and one of 4¼ beats comes round a sixteenth later each time. The count stops while another scene plays: when a scene comes back, its paths carry on from where they left off, so a path longer than its scene's turn is heard through, a turn at a time.</p></div>
 </div>
 <p class="sub">The origin</p>
 <div class="ctls">

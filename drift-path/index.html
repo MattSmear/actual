@@ -347,7 +347,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 30 Dec, 14:55.</p>
+<p class="dim" id="build">This copy was built 30 Dec, 15:08.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -483,7 +483,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 <div class="win-h"><span>Paths</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="origin">Close</button></div>
 <div class="ctls">
   <div><span id="tp-l">Tones</span><div class="chips" id="tps" role="group" aria-labelledby="tp-l"></div><p class="dim" id="tp-say" aria-live="polite"></p><button type="button" id="tp-clear" hidden>Stop them all</button><p class="dim hint">Still: a drag moves a tone, and it stays where you leave it. My path: a drag draws a path for the tone through the crossings you pass, and the tone walks it there and back, at the pace you drew it. It steps: on a sixteenth it goes from one note to the next, and from one swell to the next as it changes row. A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. A tap takes a tone away, as ever.</p></div>
-  <div><span id="tpn-l">The next path you draw goes there and back every <output id="tp-n-o" for="tp-n"></output></span><input id="tp-n" type="range" min="0" max="1000" step="1" aria-labelledby="tpn-l"><p class="dim hint">From 1 beat to 32. Whole beats are the wide stops; up to 8 beats there are quarter beats between them, and up to 16, halves. Each tone keeps the length it was drawn with, and all paths are counted from the same beat. So a path of 3 beats meets the bar every 12 beats, and one of 4¼ beats comes round a sixteenth later each time.</p></div>
+  <div><span id="tpn-l">The next path you draw goes there and back every <output id="tp-n-o" for="tp-n"></output></span><input id="tp-n" type="range" min="0" max="1000" step="1" aria-labelledby="tpn-l"><p class="dim hint">From 1 beat to 32. Whole beats are the wide stops; up to 8 beats there are quarter beats between them, and up to 16, halves. Each tone keeps the length it was drawn with, and all the paths in a scene are counted from the same beat. So a path of 3 beats meets the bar every 12 beats, and one of 4¼ beats comes round a sixteenth later each time. The count stops while another scene plays: when a scene comes back, its paths carry on from where they left off, so a path longer than its scene's turn is heard through, a turn at a time.</p></div>
 </div>
 <p class="sub">The origin</p>
 <div class="ctls">
@@ -1977,9 +1977,9 @@ function plPut(q){if(!q)return;q=kOnFix(q);const n=(v,cur,lo,hi)=>typeof v==='nu
   if(q.gA==null)q=Object.assign({},q,AMPD);gA=ix(q.gA,GAMPS,0);gGain=n(q.gGain,gGain,0,1);gBlur=n(q.gBlur,gBlur,0,1);gGlide=n(q.gGlide,gGlide,0,1);gTone=n(q.gTone,gTone,0,1);gLvl=.5;gPan=n(q.gPan,gPan,0,1);if(q.lOne===0||q.lOne===1)lOne=q.lOne;lHold=ix(q.lHold,HOLDS,lHold);lEvery=ix(q.lEvery,EVERY,lEvery);tonesLvl=n(q.tonesLvl,tonesLvl,0,1);
   pOn=q.pOn!==false;pLvl=n(q.pLvl,pLvl,0,1);lBpk=ix(q.lBpk,BPKS,lBpk);lTone=n(q.lTone,lTone,0,1);lGrit=n(q.lGrit,lGrit,0,1);lWow=n(q.lWow,lWow,0,1);lGrav=n(q.lGrav,lGrav,0,1);lSnip=ix(q.lSnip,SNIPS,lSnip);lFade=n(q.lFade,lFade,0,1);lDuck=n(q.lDuck,lDuck,0,1);if(q.lStag===0||q.lStag===1)lStag=q.lStag;
   pOn=false;if(ctx)toneBus.gain.setTargetAtTime(toneGain(),ctx.currentTime,.05);if(!flipOn()&&q.noteSet!==noteSet&&SETS[q.noteSet]){notePrev=noteSet;setNotes(q.noteSet)}ampSet();rngKey='';strKey='';texSend();paintCtl();paintOut()}
-function plGoto(i){if(i===plI||!PL[i])return;PL[plI]=plTake();plI=i;plPut(PL[i]);touch()}
-function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();PL.push(plTake());plI=PL.length-1;rngPaint();touch()}
-function plDrop(){if(PL.length<2)return;{const o=plI;FORMP=FORMP.map(v=>v>o?v-1:v);plWant=-1}PL.splice(plI,1);plI=Math.min(plI,PL.length-1);plPut(PL[plI]);touch()}
+function plGoto(i){if(i===plI||!PL[i])return;const tb=tpLine(rngAt);PL[plI]=plTake();tpLeave(PL[plI],tb);plI=i;tpEnter(PL[i],tb);plPut(PL[i]);touch()}
+function plAdd(){if(PL.length>=4)return;PL[plI]=plTake();tpLeave(PL[plI],tpLine(null));PL.push(plTake());plI=PL.length-1;rngPaint();touch()}
+function plDrop(){if(PL.length<2)return;{const o=plI;FORMP=FORMP.map(v=>v>o?v-1:v);plWant=-1}PL.splice(plI,1);plI=Math.min(plI,PL.length-1);tpEnter(PL[plI],tpLine(null));plPut(PL[plI]);touch()}
 function plTick(){const n=ROAMS[plRoam],run=ctx&&playing&&ctx.state==='running';if(!run||!n||PL.length<2||r3Touch){plSeg=null;return}
   /* Roam counts in threes of bars when its number is a multiple of three, and in fours otherwise. plSeg is the line, in those threes or fours, at which the next throw falls.
      A stay is drawn afresh each time, between half and one and a half times Roam's number: 3 bars for Roam 3; 3, 6 or 9 for 6; 6 to 18 for 12; 12 to 36 for 24; 4 for Roam 4; 4, 8 or 12 for 8; 8 to 24 for 16; 16 to 48 for 32 */
@@ -2227,8 +2227,14 @@ let tpOn=false,tpN=8,tpDrag=false;
 const tpOut=d=>d.tp?{n:d.tp.n,D:+d.tp.D.toFixed(3),p:d.tp.p.map(q=>[+q.t.toFixed(3),q.c,q.r])}:undefined,
   tpIn=(d,t)=>{if(t&&t.n>=1&&t.n<=32&&Array.isArray(t.p)&&t.p.length>1&&t.D>0&&t.p.every(q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)))d.tp={n:t.n,D:+t.D,p:t.p.slice(0,64).map(q=>({t:Math.max(0,+q[0]),c:q[1]|0,r:q[2]|0}))};return d},
   tpCell=(P,b)=>{let ph=frac(b/P.n)*2*P.D;if(ph>P.D)ph=2*P.D-ph;let i=P.p.length-1;while(i>0&&P.p[i].t>ph)i--;return P.p[i]};
-function tpStep(){if(!ctx||!playing||ctx.state!=='running')return;const k=Math.floor(beatPos(ctx.currentTime+.03)*4);let ch=false;
-  for(const d of dots){if(!d.tp||d.drag||d.k||d.tq===k)continue;d.tq=k;const q=tpCell(d.tp,k/4),c=clamp(q.c,0,NC-1),r=clamp(q.r,0,NR-1);if(c!==d.c||r!==d.r){place(d,c,r);ch=true}}
+/* a scene's paths keep one count of beats, and the count stops while another scene plays: when the scene comes back, each path carries on from where it left off.
+   tpOff is the beat at which the playing scene's count stood at nothing. tpB holds the count each other scene had reached when it was left; it is kept only while the page is open, so after a reload every scene starts its paths from their beginnings.
+   tpHold is the beat at which a scene just come in begins to walk: the page brings a scene in a twentieth of a second before its line, and its tones wait there for the line.
+   tpLine is the beat of a change: its line, if it has one (given in the drums' steps), or the sixteenth now being played */
+let tpOff=0,tpHold=0;const tpB=new WeakMap(),tpLine=at=>ctx&&fbCur?(at!=null&&playing&&ctx.state==='running'?at/(4*hpNow()):Math.floor(beatPos(ctx.currentTime+.03)*4)/4):0,
+  tpLeave=(q,tb)=>{if(q)tpB.set(q,tb-tpOff)},tpEnter=(q,tb)=>{tpOff=tb-(tpB.get(q)||0);tpHold=tb};
+function tpStep(){if(!ctx||!playing||ctx.state!=='running')return;const k=Math.floor(beatPos(ctx.currentTime+.03)*4);let ch=false;if(k/4<tpHold-1e-6){if(tpHold-k/4<1)return;tpHold=0}
+  for(const d of dots){if(!d.tp||d.drag||d.k||d.tq===k)continue;d.tq=k;const q=tpCell(d.tp,k/4-tpOff),c=clamp(q.c,0,NC-1),r=clamp(q.r,0,NR-1);if(c!==d.c||r!==d.r){place(d,c,r);ch=true}}
   if(ch)paintList()}
 /* ---------- the swells, told to the bass ----------
    Each tone's swell is a cosine with a clock of its own. d.sw keeps that clock: at time T it stood at p (in turns, 0 the top of the swell) and it runs at f a second.
@@ -2238,7 +2244,7 @@ const swKeep=(d,t)=>{const w=d.sw;if(w){w.p=frac(w.p+w.f*(t-w.T));w.T=t;w.f=lfoF
 function swSend(now,run){if(!run||!rngPost||now-swAt<.08)return;const a=[];for(const d of dots){if(d.k||!d.a)continue;const w=d.sw;a.push(w?[+w.f.toFixed(5),+w.p.toFixed(5),+w.T.toFixed(4)]:[0,0,0])}
   const sig=resetN+'/'+bMul+JSON.stringify(a);if(sig===swLast&&now-swAt<2)return;swLast=sig;swAt=now;rngPost({sw:a,rn:resetN,mu:bMul})}
 /* for the tests, and only when the address asks for it: a look at the tones and the clock from outside */
-if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],mul:()=>bMul,geo:()=>({NC,NR,TOP,BOTPAD}),place};
+if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],scene:()=>plI,tpOff:()=>tpOff,mul:()=>bMul,geo:()=>({NC,NR,TOP,BOTPAD}),place};
 function tick(dt){
   const now=ctx?ctx.currentTime:0,run=ctx&&playing&&ctx.state==='running';
   if(run){if(now>=clockBusy&&(base!==aBase||div!==aDiv||kOct!==aOct||kHpb!==aHpb))applyClock(now);if(now>=clockBusy)resets(now)}
