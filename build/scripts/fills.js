@@ -53,9 +53,9 @@ function flInit(){$('fl-btn').addEventListener('click',flThrow);$('fl-go').addEv
    Everything back to how the page is when nothing has been set on it, but with no tones on the square: all the scenes, the form, the kit, the cells, the fills, the levels, the tuning and the tempo. The sound goes on if it was on. Takes, and any loop or sounds that were loaded, stay.
    For half a minute the same button brings back what was there */
 let DEFALL=null,rsUndo=null,rsT=0;
-const allTake=()=>JSON.parse(JSON.stringify({PL:(PL.length?(PL[plI]=plTake(),PL):[plTake()]),plI,g:{base,div,kHpb,kOct,vol,rev,kitOn,kit8,kitDraw,fMode,dSel,chMode,lineK,fUnit,FORMP,fillK,plRoam,roamLast,kF:kitF}}));
+const allTake=()=>JSON.parse(JSON.stringify({PL:(PL.length?(PL[plI]=plTake(),PL):[plTake()]),plI,g:{base,div,kHpb,kOct,vol,rev,kitOn,kit8,kitDraw,kSpd,fMode,dSel,chMode,lineK,fUnit,FORMP,fillK,plRoam,roamLast,kF:kitF}}));
 function allPut(o){const a=JSON.parse(JSON.stringify(o)),g=a.g;if(fCap)capStop();plWant=-1;fillCancel();
-  base=g.base;div=g.div;kHpb=g.kHpb;kOct=g.kOct;vol=g.vol;rev=g.rev;kitOn=g.kitOn;kit8=g.kit8;kitDraw=g.kitDraw;fMode=g.fMode;dSel=g.dSel;chMode=g.chMode;lineK=g.lineK;fUnit=g.fUnit;FORMP=g.FORMP;fillK=g.fillK;plRoam=g.plRoam;roamLast=g.roamLast;if(FS.length&&kitFOk(g.kF)&&g.kF.some(q=>q.length))kitF=g.kF;
+  base=g.base;div=g.div;kHpb=g.kHpb;kOct=g.kOct;vol=g.vol;rev=g.rev;kitOn=g.kitOn;kit8=g.kit8;kitDraw=g.kitDraw;kSpd=typeof g.kSpd==='number'?g.kSpd:.5;fMode=g.fMode;dSel=g.dSel;chMode=g.chMode;lineK=g.lineK;fUnit=g.fUnit;FORMP=g.FORMP;fillK=g.fillK;plRoam=g.plRoam;roamLast=g.roamLast;if(FS.length&&kitFOk(g.kF)&&g.kF.some(q=>q.length))kitF=g.kF;
   KITH=[];BCH=[];kitVer++;fPadSeen=null;plSeg=null;fmPage=0;PL=a.PL;plI=a.plI;plPut(PL[plI]);if(ctx){const t=ctx.currentTime;if(playing)master.gain.setTargetAtTime(vol*vol,t,.05);wet.gain.setTargetAtTime(rev?.6:0,t,.15)}
   paintPlaces();paintCtl();paintList();paintOut();dirty=true;save()}
 function rsEnd(){clearTimeout(rsT);rsUndo=null;setT($('reset'),'Reset')}

@@ -38,7 +38,11 @@ rep("else if(i===2)this.hit(2,[0,0,.75,1][cl]*(1+.5*d));else this.hit(3,[0,0,.8,
 
 # ---------------- the page: the cells, the faders' other uses, the files ----------------
 rep("$('kitfile').addEventListener('change',async ev=>",open(P+'scripts/henke.js',encoding='utf-8').read()+"$('kitfile').addEventListener('change',async ev=>")
-rep("grit:mGrit,kit:kitLive()?1:0,kspd:+(.5+kitSpd).toFixed(3),klen:+kitLen.toFixed(3),","grit:0,kit:kitLive()?1:0,kspd:1,klen:1,cell:cellP(),acc:+cAcc.toFixed(3),")
+rep("grit:mGrit,kit:kitLive()?1:0,kspd:+(.5+kitSpd).toFixed(3),klen:+kitLen.toFixed(3),","grit:0,kit:kitLive()?1:0,kspd:kitOn===1?+kSpdX().toFixed(4):1,klen:1,cell:cellP(),acc:+cAcc.toFixed(3),")
+# a loop's sounds can go at a quarter to four times their speed
+rep("*Math.max(.25,Math.min(2,p.kspd||1))*tn;","*Math.max(.25,Math.min(4,p.kspd||1))*tn;")
+# a loop's hits come to its drum most of the way level: one that was 12 dB under the drum's loudest plays 3 dB under it
+rep("g:.8/top}","g:.8/top*Math.pow(top/Math.max(s.pk,.05*top),.75)}")
 rep("if(t.kind==='f'){const k=clamp(","if(t.kind==='f'&&fMode){const x=clamp(1-(p.y-G.y0)/G.fh,0,1);if(Math.abs(x-fmGet(t.i))>.002){fmPut(t.i,x);fdChg()}}\n  else if(t.kind==='f'){const k=clamp(")
 rep("    /* the fader: a line for every hit it could hold, filled to the hits it has */","    if(fMode){cellBar(g,i,tx,G.y0,tw,G.fh,live,sel,held.has(i));g.font='12px '+mono;g.fillStyle=live?C.ink:C.dim;g.fillText(fmTxt(i),x0+G.cw/2,G.yr+FDR/2);continue}\n    /* the fader: a line for every hit it could hold, filled to the hits it has */")
 rep("function fdPaint(){","function fdPaint(){cellPaint();")
@@ -48,14 +52,14 @@ _nb='<span class="cbtn" id="fignb"><button type="button" id="fig-new">New</butto
 rep(_nb,'')
 rep('<span class="cbtn"><button type="button" id="rroam"',_nb+'<span class="cbtn"><button type="button" id="rroam"')
 # saves and scenes
-rep("const snap=()=>({v:3,dr:1,DR,dSel,","const snap=()=>({v:3,dr:1,CL:clCopy(CL),cAcc,fMode,kitF,DR,dSel,")
+rep("const snap=()=>({v:3,dr:1,DR,dSel,","const snap=()=>({v:3,dr:1,CL:clCopy(CL),cAcc,fMode,kitF,DR,dSel,kSpd,")
 rep("const plTake=()=>({dr:1,","const plTake=()=>({dr:1,CL:clCopy(CL),cAcc,")
-rep("gFeed=1;if(drOk(s.DR))","gFeed=1;if(clOk(s.CL))CL=clCopy(s.CL);cAcc=num('cAcc',0,1,cAcc);fMode=idx('fMode',FMODES,0);if(drOk(s.DR))")
+rep("gFeed=1;if(drOk(s.DR))","gFeed=1;if(clOk(s.CL))CL=clCopy(s.CL);cAcc=num('cAcc',0,1,cAcc);kSpd=num('kSpd',0,1,.5);fMode=idx('fMode',FMODES,0);if(drOk(s.DR))")
 rep("gFeed=1;if(drOk(q.DR))","gFeed=1;if(clOk(q.CL))CL=clCopy(q.CL);cAcc=n(q.cAcc,cAcc,0,1);if(drOk(q.DR))")
 rep("kitOn=s.kitOn===1?1:0;","kitOn=s.kitOn===1||s.kitOn===2?s.kitOn:0;")
 rep("  paints.push(chips('divs',","  fsBack(s?s.kitF:null);FMODES.forEach((n,k)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{fMode=k;paintOut();touch()});$('fmodec').appendChild(b)});\n"
     "  for(const[id,n,f]of [['clwhoc',6,k=>{dSel=k}],['clplayc',4,k=>plSet(dSel,k)],['clbitc',2,k=>{CL[dSel].b12=k}]])for(let k=0;k<n;k++){const b=document.createElement('button');b.type='button';b.textContent=id==='clwhoc'?['Kick','Skin','Shaker','Wood','Snare','Bass'][k]:id==='clbitc'?['8 bit','12 bit'][k]:'';b.addEventListener('click',()=>{f(k);paintOut();touch()});$(id).appendChild(b)}\n"
-    "  $('cl-fr').addEventListener('change',ev=>{CL[dSel].fr=ev.target.checked?1:0;paintOut();touch()});for(const[id,f]of [['cl-st',x=>{CL[dSel].st=x}],['cl-rp',x=>{CL[dSel].rp=x}],['cl-acc',x=>{cAcc=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintOut();touch()});\n"
+    "  $('cl-fr').addEventListener('change',ev=>{CL[dSel].fr=ev.target.checked?1:0;paintOut();touch()});for(const[id,f]of [['cl-st',x=>{CL[dSel].st=x}],['cl-rp',x=>{CL[dSel].rp=x}],['cl-acc',x=>{cAcc=x}],['kit-spd',x=>{kSpd=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintOut();touch()});\n"
     "  paints.push(chips('divs',")
 # the third kit
 rep("kitLive=()=>kitOn?!!(KIT&&srcL):true;","kitLive=()=>kitOn===1?!!(KIT&&srcL):true;")
@@ -83,6 +87,10 @@ s=s[:i]+'''<section class="win" id="w-kit" hidden aria-label="Kit">
 <div class="acts" id="fsload" hidden><label class="btn" for="fsfile">Load sounds</label><input type="file" id="fsfile" class="vh" multiple accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg,.zip,application/zip"><span class="dim" id="fs-msg" aria-live="polite"></span></div>
 <p class="dim hint">Choose several sounds, or a zip with sounds in it. MicroDrum.zip, from <a href="https://www.roberthenke.com/technology/microdrum.html" target="_blank" rel="noopener">Robert Henke's page</a>, can be loaded as it is downloaded. Files are read on this device and kept in this browser for next time; they are never sent anywhere. Each sound goes to a drum by its name, or by how it sounds where the name does not say. In the picture, touch a sound to hear it, and touch it again to give it to the next drum. A drum with no file of its own keeps its 808 sounds.</p>
 <div class="acts" id="loopload" hidden><label class="btn" for="kitfile">Load a loop</label><input type="file" id="kitfile" class="vh" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg"><span class="dim" id="kit-msg" aria-live="polite"></span></div>
+<div class="mix" id="loopspd" hidden role="group" aria-label="The loop's speed">
+  <label for="kit-spd">Speed</label><input id="kit-spd" type="range" min="0" max="1000" step="1"><output id="kit-spd-o" for="kit-spd"></output>
+</div>
+<p class="dim hint">Speed plays every sound cut from the loop faster or slower, pitch and all: a quarter of its speed at the left, as it is in the middle, four times at the right. Each drum's Tune, on the faders, is on top of it. A loop's hits are brought most of the way level within each drum, so a quiet one is not lost.</p>
 <canvas id="kitc" role="img" aria-label="The kit: each drum and its sounds, or the loop with the hits in the kit shaded."></canvas>
 <div class="pm" id="kitrow"><span class="cbtn"><button type="button" id="kit-new">New kit</button><button type="button" id="kit-back">Back</button></span><span class="dim" id="kit-t"></span></div>
 <p class="dim hint">The picture is each drum and its sounds, and one lights as it is played. New kit draws again, one to four sounds a drum, or from a loop half or more of each drum's hits. Back returns to the kit before.</p>

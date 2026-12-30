@@ -4,7 +4,7 @@
      The first step after a fill is the landing: what the drums play there of their own, they play as an accent.
      Gravity never cuts a sound short. g.a is how much, g.k is what it pulls on:
      1, the hits. The rhythm stays on the grid, and the fill's hits come off it: every hit is struck afresh, but the time between one step of the fill and the next shrinks by the same ratio each time, so they crowd onto the line like a ball coming to rest. The last step is 24^-a of the first, and together they last exactly as long as the fill did.
-        Each is louder than the last by the same ratio as well, from 0.4 of its level up to all of it. One that would land within 30 ms of a hit of its drum's own (a third of a step, if that is less) is left out.
+        Each is louder than the last by the same ratio as well, from 0.65 of its level up to all of it. One that would land within 30 ms of a hit of its drum's own (a third of a step, if that is less) is left out.
      2, an echo. The fill is played as it is, and into a delay as well, three steps long as the fill begins and shrinking exponentially from there. It is one delay whose length changes, as when the time of a tape echo is turned down, so the echoes come closer and climb in pitch as they do. They go from side to side, each duller, and may run on past the line.
      (The third, the tones, is done by the page: see flTones) */
   fillAt(s){const Q=this.fq;while(Q.length&&s>=Q[0].to)Q.shift();for(const f of Q)if(s>=f.from&&s<f.to)return f;return null}
@@ -24,7 +24,7 @@
   near(q,te,ts){const w=Math.min(.03,.3/(4*this.fb)),S=this.ns,snd=s=>{const F=this.fq.find(f=>s>=f.from&&s<f.to);return(!F||(F.on?!!F.on[q]:q===0||q===5))&&!!this.own(q,s)};
     return(ts-te<w&&snd(S))||(te-this.when(S-1)<w&&snd(S-1))}
   gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0))return;
-    if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j,m:Math.pow(.4,1-j/(n-1))})}}
+    if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j,m:Math.pow(.65,1-j/(n-1))})}}
     else if(g.k===2){let d=.75/this.fb;while(d>.9)d/=2;if(!this.gc)this.gc=[new Float32Array(65536),new Float32Array(65536)];this.gc[0].fill(0);this.gc[1].fill(0);this.G={w:0,d:d*this.sr,k:Math.exp(-a*Math.log(24)/(D*this.sr)),D:D*this.sr,l:[0,0],h:[0,0],pk:0,n:0}}}
   /* the echo: what the fill's drums play is in gl and gr, and goes out as it is; the delay is fed with it and with itself, crossed over */
   echo(L0,R0,a,b){const G=this.G,[bl,br]=this.gc,X=this.gl,Y=this.gr,sr=this.sr,lc=1-Math.exp(-6.2832*3200/sr),hc=1-Math.exp(-6.2832*140/sr),lo=.018*sr,l=G.l,h=G.h;let w=G.w,d=G.d;const k=w<G.D?.8:.6;

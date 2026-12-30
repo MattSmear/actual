@@ -1,7 +1,9 @@
 /* ---------- the cells ----------
    One for each fader, in the faders' order: kick, skin, shaker, wood, snare, bass. lv level (skin, shaker, wood; the kick, the snare and the bass have levels of their own), t tune, dc decay, dm damp, dn down, ct cut, st start, rp scatter, b12 twelve bits, fr free, sn a sine in place of the sound */
 const CLN=(ct,o)=>Object.assign({lv:.7,t:.5,dc:1,dm:0,dn:0,ct,st:0,rp:0,b12:0,fr:0,sn:0},o),CLDEF=()=>[CLN(.55),CLN(.74,{dn:1/9,dm:.35,rp:.3}),CLN(.86,{lv:.92,dn:1/9,fr:1,rp:.35}),CLN(.86,{dn:1/9,rp:.6}),CLN(.8,{dn:1/9,dm:.25}),CLN(.5,{b12:1})];
-let CL=CLDEF(),fMode=0,cAcc=.2;
+let CL=CLDEF(),fMode=0,cAcc=.2,kSpd=.5;
+/* the speed of every sound cut from a loop: a quarter to four times, the middle of the slider as it is. Each drum's Tune is on top of it */
+const kSpdX=()=>Math.abs(kSpd-.5)<.012?1:Math.pow(4,2*kSpd-1);
 const FMODES=['Hits','Level','Tune','Decay','Damp','Down','Cut'],FMK=[null,'lv','t','dc','dm','dn','ct'],CK=['lv','t','dc','dm','dn','ct','st','rp'],
   clOk=a=>Array.isArray(a)&&a.length===6&&a.every(c=>c&&CK.every(k=>typeof c[k]==='number'&&c[k]>=0&&c[k]<=1)),clCopy=a=>a.map(c=>{const o={};for(const k of CK)o[k]=+c[k].toFixed(4);for(const k of ['b12','fr','sn'])o[k]=c[k]?1:0;return o}),
   DNS=[1,2,3,4,5,6,8,10,12,16],
@@ -62,4 +64,4 @@ const PLAYS=[['Tuned','Kit\u2019s','Both','Sine'],['Kit\u2019s','Sine'],['Kit\u2
   plNow=i=>CL[i].sn?PLAYS[i].length-1:i===0?kitKick:i===4?snKind:0,plSet=(i,k)=>{CL[i].sn=k===PLAYS[i].length-1?1:0;if(!CL[i].sn){if(i===0)kitKick=k;else if(i===4)snKind=k}};
 function cellPaint(){const i=dSel,c=CL[i],kitty=!c.sn&&(i===0?kitKick>0:i===4?snKind===2:i<5);[...$('clwhoc').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));[...$('clplayc').children].forEach((b,k)=>{b.hidden=k>=PLAYS[i].length;if(!b.hidden){b.textContent=PLAYS[i][k];b.setAttribute('aria-pressed',k===plNow(i))}});[...$('clbitc').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===c.b12));
   $('cl-fr').checked=!!c.fr;$('cl-fr').disabled=!kitty;$('cl-st').disabled=!kitty||!!c.fr;$('cl-st').value=Math.round(c.st*1000);$('cl-rp').value=Math.round(c.rp*1000);$('cl-acc').value=Math.round(cAcc*1000);setT($('cl-st-o'),c.st<.005?'none':Math.round(c.st*60)+'%');setT($('cl-rp-o'),c.rp<.005?'none':Math.round(c.rp*100)+'%');setT($('cl-acc-o'),cAcc<.005?'none':cAcc>.97?'only accents':'\u2212'+(-20*Math.log10(1-cAcc)).toFixed(1)+' dB');
-  [...$('fmodec').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===fMode));$('loopload').hidden=kitOn!==1;$('fsload').hidden=kitOn!==2;setT($('fs-msg'),fsMsg)}
+  [...$('fmodec').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===fMode));$('loopload').hidden=kitOn!==1;$('loopspd').hidden=kitOn!==1;$('kit-spd').value=Math.round(kSpd*1000);setT($('kit-spd-o'),'\u00d7'+kSpdX().toFixed(2));$('fsload').hidden=kitOn!==2;setT($('fs-msg'),fsMsg)}
