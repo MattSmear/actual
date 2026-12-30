@@ -279,6 +279,7 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 - **Sine** puts a sine in place of a drum's sound, through the same cell. Its pitches are the square's own notes, taken in turn, in the drum's register.
 - **Start** leaves off the front of a sound, **Scatter** throws each hit left or right by chance, and **Accent** is how far the other hits lie under the first of a drum's lap.
 - **Files** is a third kit beside 808 and Loop: several sounds, or a zip with sounds in it. MicroDrum.zip can be loaded as it is downloaded from Henke's page. The files are read on the device and kept in its browser, never sent anywhere. Each goes to a drum by its name, or by how it sounds. In the picture, a touch plays a sound and a second touch gives it to the next drum. The reader was tested with a zip made for the purpose (WAV at 8 and 16 bits, AIFF), not yet with MicroDrum's own.
+- **The bass's level** is in the Levels window as well as on its fader. The kick's and the snare's are on their faders.
 - **A loop's speed.** With Loop chosen, Speed in the Kit window plays every sound cut from the loop at a quarter of its speed up to four times, pitch and all. The middle of the slider is the loop as it is. Each drum's Tune is on top of it.
 - **A loop's hits are brought most of the way level within each drum**: one that was 12 dB under its drum's loudest plays 3 dB under it. Before 30 Dec 2026 each kept the level it had in the loop, so a drum given soft hits and full ones played some of its hits much quieter than others.
 - **Fills** are the first thing in the Beat window. Throw a fill, there, and Fill, over the faders, are the same: a fill lands on the first bar line it has room to reach, and a touch while it waits calls it off. Fills also come every so many bars, or before a change of scene.
@@ -313,10 +314,11 @@ Drift henke with tones that walk and a bass that listens to them, in `drift-path
   - The beats chips give the next path drawn its length: 4, 6, 8, 12, 16, 24 or 32 beats there and back. Each tone keeps the number it was drawn with, and every path is counted from the same beat, so paths of 8 and 12 beats come round together every 24.
   - A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. Stop them all leaves every tone where it is. A tap takes a tone away, as ever.
   - Paths are crossings of the grid, so they keep their shape when the note set or the origin changes, and play other notes. They are kept in the save and in each scene.
-- **The wobble, taken from the swells.** Swells is a new choice among the bass wobble's rates in the Kit window, and the one this page begins on. Each tone's swell is a pointer going round; the wobble is how long the sum of the pointers is, squared. It is fully open when every swell is at its top at once and shuts as they part.
-  - What moves in it is only the differences between the swells' rates: tones swelling 1 and 3/2 times a beat give a wobble of 1/2 a beat. All of it stays on the beat, so where the circles sit on the square is the bass's rhythm, and a tone that walks to another row changes it.
-  - A steady tone is a pointer that stands at the top. One tone alone is measured against the beat, so the wobble is that tone's own swell. With no tone sounding, each note has its own wobble as before.
-  - Wander and the swells' resets are followed: the page sends the engine each swell's clock when it changes.
+- **The wobble's speed, taken from the swells.** Swelling is a new choice among the bass wobble's rates in the Kit window, and the one this page begins on. The tones' swells set how fast the bass wobbles: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall (6 to the power of how far up they are, taken together). So the wobble hurries and slackens with the tones.
+  - A steady tone counts as always up, so with every tone steady the wobble runs 6 a beat. With no tone sounding it goes as Mixed does.
+  - The wobble starts afresh whenever the swells are put back on the kick. Wander is followed: the page sends the engine each swell's clock when it changes.
+  - Notes last as they do at any numbered rate: plucked, rung or held.
+  - The first version, on the morning of 30 Dec 2026, took the wobble's depth from the differences between the swells' rates. It was refused by ear ("swells sounds lame") and is gone.
 - Adding `?probe` to the address gives the tests a look at the tones and the clock from outside. It changes nothing that sounds.
 
 ## Drift drifted

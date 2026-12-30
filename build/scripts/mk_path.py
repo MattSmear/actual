@@ -1,4 +1,4 @@
-# Drift path: Drift henke with tones that walk a drawn path (paths.js) and a wobble taken from the tones' swells (couple.js).
+# Drift path: Drift henke with tones that walk a drawn path (paths.js) and a wobble whose speed is taken from the tones' swells (couple.js).
 # Made from the built page of Drift henke, which it leaves as it is.
 import os,re,datetime
 P='/home/claude/'
@@ -12,7 +12,7 @@ def rep(a,b,n=1):
 rep('<title>Drift henke</title>','<title>Drift path</title>')
 rep('<h1>Drift henke</h1>','<h1>Drift path</h1>')
 m=re.search(r'<meta name="claude:search" content="[^"]*">',s); assert m
-s=s.replace(m.group(0),'<meta name="claude:search" content="Drift path: a phone sound instrument. Drone tones in small-number ratios on a touch square that walk paths you draw, stepping from note to note, with five drums and a bass on six faders. The bass wobbles as the tones\' swells come into step.">')
+s=s.replace(m.group(0),'<meta name="claude:search" content="Drift path: a phone sound instrument. Drone tones in small-number ratios on a touch square that walk paths you draw, stepping from note to note, with five drums and a bass on six faders. The bass wobbles faster as the tones swell.">')
 rep("const KEY='drifthenke.v1'","const KEY='driftpath.v1',firstPath=(()=>{try{return!localStorage.getItem('driftpath.v1')}catch(e){return false}})()")
 rep("localStorage.getItem(KEY)||localStorage.getItem('driftdrifter.v1')","localStorage.getItem(KEY)||localStorage.getItem('drifthenke.v1')||localStorage.getItem('driftdrifter.v1')")
 rep("'drift-henke-takes'","'drift-path-takes'")
@@ -64,15 +64,17 @@ rep("for(const d of dots)if(d.lfo){d.lfo.frequency.setValueAtTime(lfoF(d),tc);d.
 rep("if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}","if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){swKeep(d,now+.01);d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}")
 rep("I=fmIdx();voiceSend();","I=fmIdx();voiceSend();swSend(now,run);")
 # the engine
-rep("  set(o){if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step","  set(o){if(o.sw)this.sw=o.sw;if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step")
+rep("  set(o){if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step","  set(o){if(o.sw){this.sw=o.sw;this.swn=o.rn|0}if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step")
 rep("  wobPos(t,W){",open(P+'scripts/couple.js',encoding='utf-8').read()+"  wobPos(t,W){")
 rep("const c=(.5-.5*Math.cos(TAU*(v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);",
-    "if(W.rt===-2&&(!(i&7)||v.cr==null))v.cr=this.swR(t0+i/sr);const c=(W.rt===-2&&v.cr>=0?v.cr:.5-.5*Math.cos(TAU*(v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);")
+    "if(W.rt===-2&&(!(i&7)||v.cr==null))v.cr=this.swPh(t0+i/sr);const c=(.5-.5*Math.cos(TAU*(W.rt===-2&&v.cr>=0?v.cr:v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);")
 # a rate of its own among the wobble's, and the one this page begins on
+# only Each note gives each note a wobble of its own and a length to match: with the swells setting the speed, notes last as they do at any other speed
+rep("v=this.v.find(v=>v.k===13&&!v.rel),one=W.rt<0,n1=","v=this.v.find(v=>v.k===13&&!v.rel),one=W.rt===-1,n1=")
 rep("BRT=[1,2,3,4,6,0,-1];","BRT=[1,2,3,4,6,0,-1,-2];")
-rep("x=>x<0?'Each note':x?String(x):'Mixed'","x=>x===-2?'Swells':x<0?'Each note':x?String(x):'Mixed'")
+rep("x=>x<0?'Each note':x?String(x):'Mixed'","x=>x===-2?'Swelling':x<0?'Each note':x?String(x):'Mixed'")
 rep("let bLine=1,bSnd=1,bVo=1,bRt=6,","let bLine=1,bSnd=1,bVo=1,bRt=7,")
-rep("Mixed changes speed, by the half bar, or by the note on the dub line.","Mixed changes speed, by the half bar, or by the note on the dub line. Swells takes the wobble from the tones: it opens as their swells come to their tops together and shuts as they part, so what moves in it is the differences between the swells, and where the circles sit on the square is the bass's rhythm. One tone alone gives the bass its own swell.")
+rep("Mixed changes speed, by the half bar, or by the note on the dub line.","Mixed changes speed, by the half bar, or by the note on the dub line. Swelling takes the wobble's speed from the tones: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall, so the wobble hurries and slackens with the tones. A steady tone counts as always up. It starts afresh whenever the swells are put back on the kick. With no tone sounding it goes as Mixed does.")
 
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
