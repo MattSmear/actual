@@ -1,0 +1,82 @@
+# Drift path: Drift henke with tones that walk a drawn path (paths.js) and a wobble taken from the tones' swells (couple.js).
+# Made from the built page of Drift henke, which it leaves as it is.
+import os,re,datetime
+P='/home/claude/'
+s=open(P+'drift-henke/index.html',encoding='utf-8').read()
+def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:110])
+    s=s.replace(a,b)
+
+# ---------------- its own name, save and takes; a first visit starts from Drift henke as it was left, with the wobble on the swells ----------------
+rep('<title>Drift henke</title>','<title>Drift path</title>')
+rep('<h1>Drift henke</h1>','<h1>Drift path</h1>')
+m=re.search(r'<meta name="claude:search" content="[^"]*">',s); assert m
+s=s.replace(m.group(0),'<meta name="claude:search" content="Drift path: a phone sound instrument. Drone tones in small-number ratios on a touch square that walk paths you draw, stepping from note to note, with five drums and a bass on six faders. The bass wobbles as the tones\' swells come into step.">')
+rep("const KEY='drifthenke.v1'","const KEY='driftpath.v1',firstPath=(()=>{try{return!localStorage.getItem('driftpath.v1')}catch(e){return false}})()")
+rep("localStorage.getItem(KEY)||localStorage.getItem('driftdrifter.v1')","localStorage.getItem(KEY)||localStorage.getItem('drifthenke.v1')||localStorage.getItem('driftdrifter.v1')")
+rep("'drift-henke-takes'","'drift-path-takes'")
+rep("return'drift-henke-take-'","return'drift-path-take-'")
+rep("'Drift henke take '","'Drift path take '")
+rep("fsBack(s?s.kitF:null);","if(firstPath&&s){if(bSnd===1)bRt=7;for(const q of PL)if(q&&q.bSnd===1)q.bRt=7}fsBack(s?s.kitF:null);")
+
+# ---------------- tones that walk ----------------
+rep("function tick(dt){",open(P+'scripts/paths.js',encoding='utf-8').read()+"function tick(dt){")
+rep("amp:0,lfoT:0,","amp:0,lfoT:0,tp:null,tq:-1,sw:null,")
+rep("headStep(dt);faceStep(dt);orgStep(dt);","headStep(dt);faceStep(dt);orgStep(dt);tpStep();")
+# a drag draws the path, or with Still chosen takes a walking tone's path away
+rep("d.drag=true;drags.set(ev.pointerId,{d,x:p.x,y:p.y,t:performance.now(),fresh,moved:false});touch();paintList()});",
+    "d.drag=true;drags.set(ev.pointerId,{d,x:p.x,y:p.y,t:performance.now(),fresh,moved:false,tp:tpOn&&!d.k?[{t:0,c:d.c,r:d.r}]:null});if(tpOn&&!d.k)d.tp=null;touch();paintList()});")
+rep("if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved||s.fresh){place(s.d,p.c,p.r);touch()}});",
+    "if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved||s.fresh){if(s.moved&&!s.tp&&s.d.tp)s.d.tp=null;place(s.d,p.c,p.r);if(s.tp){const L=s.tp[s.tp.length-1];if((L.c!==s.d.c||L.r!==s.d.r)&&s.tp.length<64)s.tp.push({t:(performance.now()-s.t)/1000,c:s.d.c,r:s.d.r})}touch()}});")
+rep("s.d.drag=false;if(!cancel&&!s.fresh&&!s.moved&&performance.now()-s.t<450)removeDot(s.d);go();touch();paintList()}",
+    "s.d.drag=false;if(!cancel&&s.tp&&s.tp.length>1){const T=(performance.now()-s.t)/1000;s.d.tp={n:tpN,D:Math.max(T,s.tp[s.tp.length-1].t+.05),p:s.tp};s.d.tq=-1}if(!cancel&&!s.fresh&&!s.moved&&performance.now()-s.t<450)removeDot(s.d);go();touch();paintList();paintCtl()}")
+# the paths, drawn under the tones: dotted, through the crossings
+rep("  for(const d of dots){measure(d);const p=dotXY(d),x=p.x,y=p.y,rad=",
+    "  {const cx=q=>(clamp(q.c,0,NC-1)+.5)*cw,cy=q=>bot-(clamp(q.r,0,NR-1)+.5)*rh,ln=(pp,a)=>{if(pp.length<2)return;g.strokeStyle=C.free;g.globalAlpha=a;g.lineWidth=2.5;g.lineCap='round';g.setLineDash([.5,6]);g.beginPath();pp.forEach((q,i)=>i?g.lineTo(cx(q),cy(q)):g.moveTo(cx(q),cy(q)));g.stroke();g.setLineDash([]);g.lineCap='butt';g.lineWidth=1;g.globalAlpha=1};for(const d of dots)if(d.tp)ln(d.tp.p,.6);for(const q of drags.values())if(q.tp)ln(q.tp,1)}\n"
+    "  for(const d of dots){measure(d);const p=dotXY(d),x=p.x,y=p.y,rad=")
+# kept in saves and in scenes
+rep("dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))","dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg,tp:tpOut(d)}))",2)
+rep("dots=q.dots.slice(0,24).map(d=>mkDot(d.c,d.r,d.vol,d.k,d.sg));","dots=q.dots.slice(0,24).map(d=>tpIn(mkDot(d.c,d.r,d.vol,d.k,d.sg),d.tp));")
+rep("dots.push(mkDot(o.c,o.r,o.vol,0,0));","dots.push(tpIn(mkDot(o.c,o.r,o.vol,0,0),o.tp));")
+rep("const snap=()=>({v:3,dr:1,gA,","const snap=()=>({v:3,dr:1,gA,tpN,")
+rep("kSpd=num('kSpd',0,1,.5);","kSpd=num('kSpd',0,1,.5);if(s&&TPNS.includes(s.tpN))tpN=s.tpN;")
+# the window: it is Paths now, with the tones first and the origin after
+rep('<section class="win" id="w-origin" hidden aria-label="Origin">\n<div class="win-h"><span>Origin</span>','<section class="win" id="w-origin" hidden aria-label="Paths">\n<div class="win-h"><span>Paths</span>')
+rep('aria-controls="w-origin">Origin</button>','aria-controls="w-origin">Paths</button>')
+rep('<div class="ctls">\n  <div><span id="org-l">Origin</span>',
+'''<div class="ctls">
+  <div><span id="tp-l">Tones</span><div class="chips" id="tps" role="group" aria-labelledby="tp-l"></div><p class="dim" id="tp-say" aria-live="polite"></p><button type="button" id="tp-clear" hidden>Stop them all</button><p class="dim hint">Still: a drag moves a tone, and it stays where you leave it. My path: a drag draws a path for the tone through the crossings you pass, and the tone walks it there and back, at the pace you drew it. It steps: on a sixteenth it goes from one note to the next, and from one swell to the next as it changes row. A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. A tap takes a tone away, as ever.</p></div>
+  <div><span id="tpn-l">The next path you draw goes there and back every</span><div class="chips" id="tpns" role="group" aria-labelledby="tpn-l"></div><p class="dim hint">Beats. Each tone keeps the number it was drawn with, and all paths are counted from the same beat, so paths of 8 and 12 beats come round together every 24.</p></div>
+</div>
+<p class="sub">The origin</p>
+<div class="ctls">
+  <div><span id="org-l">Origin</span>''')
+rep("chips('orgs',HEADS,","chips('tps',TPM,x=>x,()=>tpOn?1:0,i=>{tpOn=!!i}),chips('tpns',TPNS,x=>x+' beats',()=>TPNS.indexOf(tpN),i=>{tpN=TPNS[i]}),()=>{const n=dots.filter(d=>d.tp).length;setT($('tp-say'),n?n+(n>1?' tones are':' tone is')+' walking':'');$('tp-clear').hidden=!n},chips('orgs',HEADS,")
+rep("$('org-clear').addEventListener('click',","$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});\n$('org-clear').addEventListener('click',")
+rep("</style>","#tps button,#tpns button{min-width:0}#tpns{gap:4px}#tpns button{padding:5px 8px}#tp-say{margin:5px 0 0}#tp-say:empty{display:none}#tp-clear{margin-top:6px;min-height:38px}#tp-clear[hidden]{display:none}\n</style>",s.count("</style>"))
+
+# ---------------- the wobble, taken from the swells ----------------
+# the page keeps each swell's clock and tells the engine
+rep("d.lfo=d.lg=null;if(!amRate(d))return;","d.lfo=d.lg=null;d.sw=null;if(!amRate(d))return;")
+rep("o.start(T);d.lfo=o;d.lg=g;d.lfoT=T}","o.start(T);d.lfo=o;d.lg=g;d.lfoT=T;d.sw={T,p:frac(amRate(d)*(beatPos(T)-K0)+amFlip(d)),f:lfoF(d)}}")
+rep("for(const d of dots)if(d.lfo){d.lfo.frequency.setValueAtTime(lfoF(d),tc);d.devA=d.dev}","for(const d of dots)if(d.lfo){swKeep(d,tc);d.lfo.frequency.setValueAtTime(lfoF(d),tc);d.devA=d.dev}")
+rep("if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}","if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){swKeep(d,now+.01);d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}")
+rep("I=fmIdx();voiceSend();","I=fmIdx();voiceSend();swSend(now,run);")
+# the engine
+rep("  set(o){if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step","  set(o){if(o.sw)this.sw=o.sw;if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step")
+rep("  wobPos(t,W){",open(P+'scripts/couple.js',encoding='utf-8').read()+"  wobPos(t,W){")
+rep("const c=(.5-.5*Math.cos(TAU*(v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);",
+    "if(W.rt===-2&&(!(i&7)||v.cr==null))v.cr=this.swR(t0+i/sr);const c=(W.rt===-2&&v.cr>=0?v.cr:.5-.5*Math.cos(TAU*(v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);")
+# a rate of its own among the wobble's, and the one this page begins on
+rep("BRT=[1,2,3,4,6,0,-1];","BRT=[1,2,3,4,6,0,-1,-2];")
+rep("x=>x<0?'Each note':x?String(x):'Mixed'","x=>x===-2?'Swells':x<0?'Each note':x?String(x):'Mixed'")
+rep("let bLine=1,bSnd=1,bVo=1,bRt=6,","let bLine=1,bSnd=1,bVo=1,bRt=7,")
+rep("Mixed changes speed, by the half bar, or by the note on the dub line.","Mixed changes speed, by the half bar, or by the note on the dub line. Swells takes the wobble from the tones: it opens as their swells come to their tops together and shuts as they part, so what moves in it is the differences between the swells, and where the circles sit on the square is the bass's rhythm. One tone alone gives the bass its own swell.")
+
+stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
+m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
+s=s.replace(m.group(0),'This copy was built '+stamp+'.</p>')
+os.makedirs(P+'drift-path',exist_ok=True)
+open(P+'drift-path/index.html','w',encoding='utf-8').write(s)
+print('built',len(s))
