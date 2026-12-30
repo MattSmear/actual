@@ -14,9 +14,9 @@ function tpStep(){if(!ctx||!playing||ctx.state!=='running')return;const k=Math.f
 /* ---------- the swells, told to the bass ----------
    Each tone's swell is a cosine with a clock of its own. d.sw keeps that clock: at time T it stood at p (in turns, 0 the top of the swell) and it runs at f a second.
    The engine is sent the clocks of all the tones that sound, and how many beats lie between the swells' resets, when they change and at least every two seconds; a steady tone is a clock that stands at the top */
-let swLast='',swAt=0;
+let swLast='',swAt=0,bMul=0;   /* bMul: the swells are added (0) or multiplied (1) before they set the wobble's speed */
 const swKeep=(d,t)=>{const w=d.sw;if(w){w.p=frac(w.p+w.f*(t-w.T));w.T=t;w.f=lfoF(d)}};
 function swSend(now,run){if(!run||!rngPost||now-swAt<.08)return;const a=[];for(const d of dots){if(d.k||!d.a)continue;const w=d.sw;a.push(w?[+w.f.toFixed(5),+w.p.toFixed(5),+w.T.toFixed(4)]:[0,0,0])}
-  const sig=resetN+JSON.stringify(a);if(sig===swLast&&now-swAt<2)return;swLast=sig;swAt=now;rngPost({sw:a,rn:resetN})}
+  const sig=resetN+'/'+bMul+JSON.stringify(a);if(sig===swLast&&now-swAt<2)return;swLast=sig;swAt=now;rngPost({sw:a,rn:resetN,mu:bMul})}
 /* for the tests, and only when the address asks for it: a look at the tones and the clock from outside */
-if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],geo:()=>({NC,NR,TOP,BOTPAD}),place};
+if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],mul:()=>bMul,geo:()=>({NC,NR,TOP,BOTPAD}),place};

@@ -64,7 +64,7 @@ rep("for(const d of dots)if(d.lfo){d.lfo.frequency.setValueAtTime(lfoF(d),tc);d.
 rep("if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}","if(d.lfo&&Math.abs(d.dev-d.devA)>1e-5){swKeep(d,now+.01);d.lfo.frequency.setValueAtTime(lfoF(d),now+.01);d.devA=d.dev}")
 rep("I=fmIdx();voiceSend();","I=fmIdx();voiceSend();swSend(now,run);")
 # the engine
-rep("  set(o){if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step","  set(o){if(o.sw){this.sw=o.sw;this.swn=o.rn|0}if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step")
+rep("  set(o){if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step","  set(o){if(o.sw){this.sw=o.sw;this.swn=o.rn|0;this.swm=o.mu?1:0}if(o.clock)this.pend=o.clock;\n    /* a figure and settings marked `at` wait for that step")
 rep("  wobPos(t,W){",open(P+'scripts/couple.js',encoding='utf-8').read()+"  wobPos(t,W){")
 rep("const c=(.5-.5*Math.cos(TAU*(v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);",
     "if(W.rt===-2&&(!(i&7)||v.cr==null))v.cr=this.swPh(t0+i/sr);const c=(.5-.5*Math.cos(TAU*(W.rt===-2&&v.cr>=0?v.cr:v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);")
@@ -74,7 +74,14 @@ rep("v=this.v.find(v=>v.k===13&&!v.rel),one=W.rt<0,n1=","v=this.v.find(v=>v.k===
 rep("BRT=[1,2,3,4,6,0,-1];","BRT=[1,2,3,4,6,0,-1,-2];")
 rep("x=>x<0?'Each note':x?String(x):'Mixed'","x=>x===-2?'Swelling':x<0?'Each note':x?String(x):'Mixed'")
 rep("let bLine=1,bSnd=1,bVo=1,bRt=6,","let bLine=1,bSnd=1,bVo=1,bRt=7,")
-rep("Mixed changes speed, by the half bar, or by the note on the dub line.","Mixed changes speed, by the half bar, or by the note on the dub line. Swelling takes the wobble's speed from the tones: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall, so the wobble hurries and slackens with the tones. A steady tone counts as always up. It starts afresh whenever the swells are put back on the kick. With no tone sounding it goes as Mixed does.")
+# added or multiplied: a choice that shows with Swelling, kept with the bass in saves and scenes
+rep("const bState=()=>({bMg:1,bLine,bSnd,bVo,bRt,","const bState=()=>({bMg:1,bMul,bLine,bSnd,bVo,bRt,")
+rep("if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;","if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;bMul=q.bMul?1:0;")
+rep('<div class="brow"><span id="brt-l">Wobbles a beat</span><div class="chips" id="brtc" role="group" aria-labelledby="brt-l"></div></div>',
+    '<div class="brow"><span id="brt-l">Wobbles a beat</span><div class="chips" id="brtc" role="group" aria-labelledby="brt-l"></div></div>\n<div class="brow" id="bmulrow" hidden><span id="bmul-l">The swells are</span><div class="chips" id="bmulc" role="group" aria-labelledby="bmul-l"></div></div>')
+rep("chips('brtc',BRT,","chips('bmulc',['Added','Multiplied'],x=>x,()=>bMul,i=>{bMul=i}),()=>{$('bmulrow').hidden=BRT[bRt]!==-2},chips('brtc',BRT,")
+rep("</style>","#bmulrow[hidden]{display:none}#bmulc{gap:4px}#bmulc button{min-width:0;padding:5px 9px}\n</style>",s.count("</style>"))
+rep("Mixed changes speed, by the half bar, or by the note on the dub line.","Mixed changes speed, by the half bar, or by the note on the dub line. Swelling takes the wobble's speed from the tones: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall, so the wobble hurries and slackens with the tones. A steady tone counts as always up. Added: the speed follows how far up the swells are on average. Multiplied: the swells are multiplied together, so the wobble is fast only when they are all up at once and slow the rest of the time, and the differences between the swells' rates come into its rhythm. It starts afresh whenever the swells are put back on the kick. With no tone sounding it goes as Mixed does.")
 
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
