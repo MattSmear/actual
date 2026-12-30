@@ -1,6 +1,6 @@
 // fills and their gravity, with no browser: do the hits close up as the ratio says, what the echo does and that it ends, does the rest of the kit go on, how loud
 import fs from 'fs';
-const page = fs.readFileSync('/home/claude/drift-henke/index.html', 'utf8'), i0 = page.indexOf('class Rings{'), Rings = new Function(page.slice(i0, page.indexOf('\n}\n', i0) + 3) + '\nreturn Rings')();
+const page = fs.readFileSync(process.argv[2] || '/home/claude/drift-henke/index.html', 'utf8'), i0 = page.indexOf('class Rings{'), Rings = new Function(page.slice(i0, page.indexOf('\n}\n', i0) + 3) + '\nreturn Rings')();
 const K8T = new Function(page.match(/const K8T=\[\[.*?\]\];/s)[0] + 'return K8T')(), K = {}; for (const [n, q, f, b] of K8T) { const u = Buffer.from(b, 'base64'), L = new Float32Array(u.length >> 1); let pk = 0; for (let i = 0; i < L.length; i++) { L[i] = u.readInt16LE(2 * i) / 32768; pk = Math.max(pk, Math.abs(L[i])) } K[n] = { L, R: L, g: 1 / pk, f: q === 0 ? f : 0 } }
 const kit = { rate: 44100, rows: [['BD0050'], ['MC50'], ['CL'], ['SD5050'], ['CH']].map(r => r.map(n => K[n])) }, sr = 48000, fb = 1.875, B = 128, st = sr / (4 * fb), Z = [16, 0, 0];
 const cell = () => ({ tn: 1, dc: 0, dm: 0, dn: 1, ct: 21000, st: 0, rp: 0, b12: true, fr: false, sn: false, lv: 1 });

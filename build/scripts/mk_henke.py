@@ -114,17 +114,20 @@ rep("<p class=\"dim hint\">Six faders under the square: kick, skin, shaker, wood
 # ---------------- the fills: thrown by hand, every so many bars, or before a change; which drums, how long, how busy; and gravity (gravity.js, fills.js) ----------------
 rep("  step(s){if(this.later&&s>=this.later.at)this.takeLater();",open(P+'scripts/gravity.js',encoding='utf-8').read()+"  step(s){if(this.later&&s>=this.later.at)this.takeLater();")
 rep("    /* a fill: for the steps from `from` up to `to` the skin, wood, snare and shaker play these in place of their rows (a row left out is silent); the kick, the bass and the stab go on as written */\n    if('fill' in o)this.fill=o.fill&&o.fill.rows&&o.fill.to>o.fill.from?o.fill:null;","    if('fill' in o)this.fillIn(o.fill);")
-rep("this.bzOn=false;this.fill=null;","this.bzOn=false;this.fq=[];this.ev=[];this.G=null;this.gc=null;this.gl=new Float32Array(8192);this.gr=new Float32Array(8192);")
-rep("if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,","const Fl=this.fillAt(s),fon=q=>!Fl||(Fl.on?!!Fl.on[q]:q===0||q===5),")
+rep("this.bzOn=false;this.fill=null;","this.bzOn=false;this.fq=[];this.ev=[];this.G=null;this.fland=null;this.gc=null;this.gl=new Float32Array(8192);this.gr=new Float32Array(8192);")
+rep("if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,","const Fl=this.fillAt(s),land=this.fland===s,fx=q=>Fl&&Fl.st!==2&&Fl.rows[q]?Fl.rows[q][s-Fl.from]|0:0,fon=q=>!Fl||(Fl.on?!!Fl.on[q]:q===0||q===5),")
+# the landing: the first step after a fill is struck as an accent
+rep("let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}","let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}if(land)nod=1.2;if(Fl)this.fland=Fl.to;else if(land)this.fland=null;")
 rep("const R=this.nr,av=","if(Fl&&Fl.g&&!Fl.st){Fl.st=1;this.gravGo(Fl,s,fon)}const R=this.nr,av=")
-rep("kh=this.nkpat[kj];if(kh&&p.kick){","kh=this.nkpat[kj];if(kh&&p.kick&&fon(0)){")
+rep("kh=this.nkpat[kj];if(kh&&p.kick){const cl=kh===2||md(s,8)===0?3:2;","kh=this.nkpat[kj];if(kh&&p.kick&&fon(0)){const cl=kh===2||md(s,8)===0||land||fx(0)===3?3:2;")
 i=s.index("      if(Fl){const sk=fa(1),w=fa(2)"); j=s.index("      else for(let i=0;i<4;i++){if(!p.nall",i)
-s=s[:i]+"      if(Fl&&Fl.st!==2)for(let q=0;q<6;q++){const x=fon(q)?0:fa(q);if(x)this.fhit(q,x,s-Fl.from,d,!!Fl.g)}\n"+s[j:].replace("      else for(let i=0;i<4;i++){if(!p.nall","      for(let i=0;i<4;i++){if(!fon([1,4,2,3][i]))continue;if(!p.nall",1)
+s=s[:i]+"      if(Fl&&Fl.st!==2)for(let q=0;q<6;q++){const x=fx(q);if(x&&!(fon(q)&&this.own(q,s)))this.fhit(q,x,s-Fl.from,d,!!Fl.g)}\n"+s[j:].replace("      else for(let i=0;i<4;i++){if(!p.nall","      for(let i=0;i<4;i++){if(!fon([1,4,2,3][i]))continue;if(!p.nall",1)
+rep("const cl=hh===2?3:2;Qn(cl,j,turn(R[i],this.nord[i],j));","const cl=hh===2||land||fx([1,4,2,3][i])===3?3:2;Qn(cl,j,turn(R[i],this.nord[i],j));")
 rep("if(p.bgen){const B=this.nbr,","if(!fon(5)){}else if(p.bgen){const B=this.nbr,")
 rep("  run(L0,R0,SL,SR,a,b){if(b<=a)return;const sr=this.sr,","  run(L0,R0,SL,SR,a,b){if(b<=a)return;if(this.G){this.gl.fill(0,a,b);this.gr.fill(0,a,b)}const sr=this.sr,")
 rep("if(cc&&this.cellOut(v,cc,L0,R0,a,b))dead=true;v.t=t;if(dead)this.v.splice(q,1)}}","if(cc&&this.cellOut(v,cc,v.fl&&this.G?this.gl:L0,v.fl&&this.G?this.gr:R0,a,b))dead=true;v.t=t;if(dead)this.v.splice(q,1)}\n    if(this.G)this.echo(L0,R0,a,b)}")
 rep("for(;;){const ts=this.when(this.ns);if(ts>=t1)break;const at=Math.max(i0,Math.min(n-1,Math.round((ts-t0)*sr)));this.run(L,R,SL,SR,i0,at);i0=at;this.step(this.ns);this.ns++}",
-    "for(;;){const ts=this.when(this.ns),E=this.ev[0],te=E?E.t:1e15,tn=Math.min(ts,te);if(tn>=t1)break;const at=Math.max(i0,Math.min(n-1,Math.round((tn-t0)*sr)));this.run(L,R,SL,SR,i0,at);i0=at;if(te<ts){this.ev.shift();if(this.p.on)this.fhit(E.q,E.x,E.o,0,false)}else{this.step(this.ns);this.ns++}}")
+    "for(;;){const ts=this.when(this.ns),E=this.ev[0],te=E?E.t:1e15,tn=Math.min(ts,te);if(tn>=t1)break;const at=Math.max(i0,Math.min(n-1,Math.round((tn-t0)*sr)));this.run(L,R,SL,SR,i0,at);i0=at;if(te<ts){this.ev.shift();if(this.p.on&&!this.near(E.q,te,ts))this.fhit(E.q,E.x,E.o,0,false,E.m)}else{this.step(this.ns);this.ns++}}")
 # the page
 i=s.index("/* the fills: a beat, or half a bar, before a change."); j=s.index("/* a touch on a scene's button */",i)
 s=s[:i]+open(P+'scripts/fills.js',encoding='utf-8').read()+s[j:]
@@ -169,10 +172,10 @@ FILLS="""<p class="sub first">Fills</p>
   <label for="fl-g">Gravity</label><input id="fl-g" type="range" min="0" max="1000" step="1"><output id="fl-g-o" for="fl-g"></output>
 </div>
 <div class="brow"><span id="flgk-l">Pulls on</span><div class="chips" id="flgkc" role="group" aria-labelledby="flgk-l"></div></div>
-<p class="dim hint">Gravity is how steeply it falls, and right down is off: the fill as it is. Hits: the fill closes up onto the bar line, each step shorter than the last by the same ratio, every hit struck afresh. Echo: the fill is played as it is, into a delay whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
+<p class="dim hint">A fill adds to the rhythm and takes nothing out of it, and the first beat after it is struck as an accent. Gravity is how steeply it falls, and right down is off: the fill as it is, on the grid. Hits: the rhythm stays where it is and the fill's hits come off the grid over it, far apart at first, each gap shorter than the last by the same ratio and each hit louder, crowding onto the first beat of the next bar. Echo: the fill's hits go into a delay as well, whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
 <div class="brow"><span id="fln-l">Beats long</span><div class="chips" id="flnc" role="group" aria-labelledby="fln-l"></div></div>
 <div id="flwc" role="group" aria-label="What each drum does in a fill"></div>
-<p class="dim hint">Touch a drum to change what it does in a fill: play in it, rest, or go on with its own rhythm. A drum that plays, but is given nothing in the fill that is drawn, goes on as well, so only a drum that rests falls silent. A touch counts at once, in the middle of a fill too. With none playing and some at rest, a fill is a gap.</p>
+<p class="dim hint">Touch a drum to change what it does in a fill. Adds: it keeps its own rhythm, and the fill's hits are put in around it; where one would land on a hit of its own, its own is the one struck. Goes on: its own rhythm and nothing more. Rests: silent, so with some at rest a fill has a gap in it. A touch counts at once, in the middle of a fill too.</p>
 <div class="mix" role="group" aria-label="The fills">
   <label for="fl-bz">Busy</label><input id="fl-bz" type="range" min="0" max="1000" step="1"><output id="fl-bz-o" for="fl-bz"></output>
 </div>

@@ -1,10 +1,10 @@
 /* ---------- the fills ----------
-   FL is how the fills are now, and belongs to the scene. w: what each drum does in a fill, in the faders' order: -1 goes on with its own rhythm, 0 rests, 1 plays. n beats long. bz how busy. ev every so many bars, 0 not. kp keeps the same fill every time, sd is which one.
+   FL is how the fills are now, and belongs to the scene. w: what each drum does in a fill, in the faders' order: -1 goes on with its own rhythm, 0 rests, 1 adds: it goes on, and the fill's hits are put in as well. n beats long. bz how busy. ev every so many bars, 0 not. kp keeps the same fill every time, sd is which one.
    g is how much gravity, 0 none; gk is what it pulls on: 1 the hits, 2 an echo, 3 the tones */
-const FLN=[1,2,3,4,6,8],FLEV=[0,1,2,3,4,6,8,12,16],flDef=()=>({w:[-1,1,0,1,1,-1],n:2,gk:1,g:0,bz:.5,ev:0,kp:0,sd:1}),
+const FLN=[1,2,3,4,6,8],FLEV=[0,1,2,3,4,6,8,12,16],flDef=()=>({w:[-1,1,-1,1,1,-1],n:2,gk:1,g:0,bz:.5,ev:0,kp:0,sd:1,ad:1}),
   flOk=f=>!!f&&Array.isArray(f.w)&&f.w.length===6&&f.w.every(x=>typeof x==='number')&&FLN.includes(f.n)&&typeof f.g==='number'&&typeof f.bz==='number'&&f.bz>=0&&f.bz<=1&&FLEV.includes(f.ev)&&Number.isInteger(f.sd),
-  /* a save from the first gravity, which cut the fill up, comes back with none */
-  flCopy=f=>({w:f.w.map(x=>x<0?-1:x>0?1:0),n:f.n,gk:[1,2,3].includes(f.gk)?f.gk:1,g:[1,2,3].includes(f.gk)?+clamp(f.g,0,1).toFixed(3):0,bz:+f.bz.toFixed(3),ev:f.ev,kp:f.kp?1:0,sd:f.sd});
+  /* a save from the first gravity, which cut the fill up, comes back with none. One from before fills added (no `ad`), with the parts as they then began, takes the parts as they begin now: the shaker goes on */
+  flCopy=f=>({w:f.w.map(x=>x<0?-1:x>0?1:0).map((x,i,w)=>!f.ad&&i===2&&w.join()==='-1,1,0,1,1,-1'?-1:x),ad:1,n:f.n,gk:[1,2,3].includes(f.gk)?f.gk:1,g:[1,2,3].includes(f.gk)?+clamp(f.g,0,1).toFixed(3):0,bz:+f.bz.toFixed(3),ev:f.ev,kp:f.kp?1:0,sd:f.sd});
 let FL=flDef(),flPl=[],flWait=null,toneIn=null;
 /* the runs the fills are made of: a beat's worth, and half a bar's. 1 skin, 2 wood, 3 snare; and in each, 1 a ghost, 2 a hit, 3 an accent */
 const FILLS=[null,[{3:[1,2,2,3]},{3:[2,0,2,2]},{2:[2,2,0,0],1:[0,0,2,3]},{3:[2,2,0,0],1:[0,0,2,2]},{3:[0,2,0,3]}],
@@ -22,8 +22,8 @@ function flMake(sd,skip){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>
     if(h[0]!==was){was=h[0];const own=Math.max(0,w[was]),o=P.filter(d=>d!==was).map(d=>[d,[1,3,4].includes(d)?(own>0?Math.max(0,w[d]-own):w[d]):w[d]]),T=o.reduce((a,x)=>a+x[1],0);
       if(own>0&&r<own/(own+T))to=was;else{let x=r2*T;to=o.length?o[o.length-1][0]:was;for(const[d,v]of o){if(x<v){to=d;break}x-=v}}}
     if(i<skip)continue;const q=FLROW[to];(rows[q]=rows[q]||new Array(S.length-skip).fill(0))[i-skip]=to===5?1+(i%3===2?1:0):h[1]}
-  /* a drum goes on with its own rhythm if it is set to, and also if it plays but the runs have given it nothing: only a drum that rests is silenced */
-  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{const q=FLROW[d];on[q]=x<0||(x>0&&!(rows[q]&&rows[q].some(v=>v)))?1:0});return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
+  /* a fill adds: every drum goes on with its own rhythm but one that rests, and the engine puts the rows in around it */
+  const on=[0,0,0,0,0,0];w.forEach((x,d)=>{on[FLROW[d]]=x?1:0});return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
 /* a fill that ends on step `at`. If there is no longer room for all of it, its end is played */
 function flPlan(at,hand){if(!rngPost||!chRun())return false;const s=chStep();flPl=flPl.filter(p=>p.at>s-16);if(flPl.some(p=>p.at===at))return false;const N=4*FL.n,from=Math.max(at-N,Math.ceil(s+.4));if(at-from<2)return false;
   if(!FL.kp)FL.sd=1+Math.floor(Math.random()*1e9);const f=flMake(FL.sd,N-(at-from));rngPost({fill:Object.assign(f,{from,to:at})});if(FL.g>.004&&FL.gk===3)flTones(from,at);flPl.push({at,from,sd:FL.sd,n:FL.n,on:f.on});if(hand)flWait=at;return true}
@@ -43,7 +43,7 @@ function flThrow(){if(!chRun())return;const s=chStep(),w=flPl.find(p=>p.at===flW
 function flTick(){if(!chRun()){flPl=[];flWait=null;return}const s=chStep();if(FL.ev&&!r3Touch){const P=16*FL.ev,at=(Math.floor(s/P)+1)*P;if(at-s<=4*FL.n+3)flPlan(at,false)}flPaint(s)}
 function flPaint(s){const run=s!=null&&flPl.some(p=>p.from<=s&&p.at>s),wait=s!=null&&flWait!=null&&flPl.some(p=>p.at===flWait&&p.from>s);for(const id of ['fl-btn','fl-go']){const b=$(id);if(b.classList.contains('on')!==run)b.classList.toggle('on',run);if(b.classList.contains('wait')!==wait)b.classList.toggle('wait',wait)}}
 /* the Fills part of the Beat window */
-function flCtl(){[...$('flwc').children].forEach((b,i)=>{const w=FL.w[i];b.setAttribute('aria-pressed',w>0);setT(b.children[0],DNAME(i));setT(b.children[1],w<0?'goes on':w?'plays':'rests')});
+function flCtl(){[...$('flwc').children].forEach((b,i)=>{const w=FL.w[i];b.setAttribute('aria-pressed',w>0);setT(b.children[0],DNAME(i));setT(b.children[1],w<0?'goes on':w?'adds':'rests')});
   $('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-g').value=Math.round(FL.g*1000);setT($('fl-g-o'),FL.g<.005?'off':Math.round(FL.g*100)+'%');setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller')}
 function flInit(){$('fl-btn').addEventListener('click',flThrow);$('fl-go').addEventListener('click',flThrow);
   for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.append(document.createElement('span'),document.createElement('small'));b.addEventListener('click',()=>{FL.w[i]=FL.w[i]<0?1:FL.w[i]>0?0:-1;flAgain();paintOut();touch()});$('flwc').appendChild(b)}

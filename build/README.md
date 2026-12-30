@@ -38,7 +38,7 @@ After changing a script, copy it back into `build/scripts/` in the same commit a
 
 - `python3 -c "import ast;ast.parse(open('mk_drifter.py').read())"` before running a builder. A builder that stops with an error leaves the old page in place, and a pipe into `grep` hides the error: read the builder's last line.
 - Take the largest `<script>` out of the built page and run `node --check` on it.
-- `e808.mjs` and `ebass.mjs` run the engine with no browser. `ehenke.mjs` does the same for Drift henke, from its built page, and `hbrowser.mjs` drives that page in Chrome. `efill.mjs` and `fbrowser.mjs` are the same two for its fills, gravity and Reset, and `ebass2.mjs` and `bbrowser.mjs` for its sequenced bass.
+- `e808.mjs` and `ebass.mjs` run the engine with no browser. `ehenke.mjs` does the same for Drift henke, from its built page, and `hbrowser.mjs` drives that page in Chrome. `efill.mjs` and `fbrowser.mjs` are the same two for its fills, gravity and Reset, `eadd.mjs` and `fadd.mjs` for fills that add over the rhythm (`eadd.mjs` wants a copy of the page from before that change at `/home/claude/keep-henke-before-add.html`: commit b08ae7a's `drift-henke/index.html` will do), and `ebass2.mjs` and `bbrowser.mjs` for its sequenced bass.
 - The other tests drive the page in headless Chrome at phone size through Playwright (`rmlib.mjs`, `k8lib.mjs`), from a local server: `cd /home/claude && python3 -m http.server 8790`. They record a take with the page's own Record button and measure it. They were written against one workspace's Chrome and Playwright paths, which are at the top of `rmlib.mjs`.
 - Add `?pagethread` to a page's address to run its engines on the page's own thread, which is what a phone falls back to. Test both.
 
