@@ -24,8 +24,8 @@ function flMake(sd,skip){let z=(sd*2654435761)>>>0||1;const R=()=>{z^=z<<13;z>>>
     if(i<skip)continue;const q=FLROW[to];(rows[q]=rows[q]||new Array(S.length-skip).fill(0))[i-skip]=to===5?1+(i%3===2?1:0):h[1]}
   /* a fill adds: every drum goes on with its own rhythm but one that rests, and the engine puts the rows in around it */
   const on=[0,0,0,0,0,0];w.forEach((x,d)=>{on[FLROW[d]]=x?1:0});
-  /* a fill that echoes or rises strikes nothing new: the drums that add are marked, and the engine does it to their own hits. The echo's delay is gravity's, and falls as steeply as Gravity says, or 60% where that is off */
-  if(FL.sk){const fd=[0,0,0,0,0,0];w.forEach((x,d)=>{if(x>0)fd[FLROW[d]]=1});return{rows:{},on,sk:FL.sk,fd,g:FL.sk===1?{k:2,a:FL.g>.004?FL.g:.6}:0}}
+  /* a fill that echoes or rises strikes nothing new: the drums that add are marked, and the engine does it to their own hits. The echo's delay is gravity's, and its time falls as steeply as Gravity says, or holds still where that is right down */
+  if(FL.sk){const fd=[0,0,0,0,0,0];w.forEach((x,d)=>{if(x>0)fd[FLROW[d]]=1});return{rows:{},on,sk:FL.sk,fd,g:FL.sk===1?{k:2,a:FL.g>.004?FL.g:0}:0}}
   return{rows,on,g:FL.g>.004&&FL.gk<3?{k:FL.gk,a:FL.g}:0}}
 /* a fill that ends on step `at`. If there is no longer room for all of it, its end is played */
 function flPlan(at,hand){if(!rngPost||!chRun())return false;const s=chStep();flPl=flPl.filter(p=>p.at>s-16);if(flPl.some(p=>p.at===at))return false;const N=4*FL.n,from=Math.max(at-N,Math.ceil(s+.4));if(at-from<2)return false;
@@ -47,7 +47,7 @@ function flTick(){if(!chRun()){flPl=[];flWait=null;return}const s=chStep();if(FL
 function flPaint(s){const run=s!=null&&flPl.some(p=>p.from<=s&&p.at>s),wait=s!=null&&flWait!=null&&flPl.some(p=>p.at===flWait&&p.from>s);for(const id of ['fl-btn','fl-go']){const b=$(id);if(b.classList.contains('on')!==run)b.classList.toggle('on',run);if(b.classList.contains('wait')!==wait)b.classList.toggle('wait',wait)}}
 /* the Fills part of the Beat window */
 function flCtl(){[...$('flwc').children].forEach((b,i)=>{const w=FL.w[i];b.setAttribute('aria-pressed',w>0);setT(b.children[0],DNAME(i));setT(b.children[1],w<0?'goes on':w?['adds','echoes','rises'][FL.sk|0]:'rests')});
-  $('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-g').value=Math.round(FL.g*1000);setT($('fl-g-o'),FL.g<.005?(FL.sk===1?'60%':'off'):Math.round(FL.g*100)+'%');$('flgkrow').hidden=$('flbzmix').hidden=$('flkprow').hidden=FL.sk!==0;$('flgmix').hidden=FL.sk===2;setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller')}
+  $('fl-ch').checked=!!fillK;$('fl-bz').value=Math.round(FL.bz*1000);$('fl-g').value=Math.round(FL.g*1000);setT($('fl-g-o'),FL.g<.005?(FL.sk===1?'steady':'off'):Math.round(FL.g*100)+'%');$('flgkrow').hidden=$('flbzmix').hidden=$('flkprow').hidden=FL.sk!==0;$('flgmix').hidden=FL.sk===2;setT($('fl-bz-o'),Math.abs(FL.bz-.5)<.02?'as drawn':FL.bz<.5?'thinner':'fuller')}
 function flInit(){$('fl-btn').addEventListener('click',flThrow);$('fl-go').addEventListener('click',flThrow);
   for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.append(document.createElement('span'),document.createElement('small'));b.addEventListener('click',()=>{FL.w[i]=FL.w[i]<0?1:FL.w[i]>0?0:-1;flAgain();paintOut();touch()});$('flwc').appendChild(b)}
   $('fl-ch').addEventListener('change',ev=>{fillK=ev.target.checked?1:0;touch()});for(const[id,f]of [['fl-bz',x=>{FL.bz=x}],['fl-g',x=>{FL.g=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintCtl();touch()})}

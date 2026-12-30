@@ -179,7 +179,7 @@ BASS='<div id="clbass" hidden>'+brow[0].replace('>Bass<','>Pitch<')+brow[1].repl
 FILLS="""<p class="sub first">Fills</p>
 <div class="brow"><button type="button" id="fl-go">Throw a fill</button></div>
 <div class="brow"><span id="flsk-l">A fill</span><div class="chips" id="flskc" role="group" aria-labelledby="flsk-l"></div></div>
-<p class="dim hint">Echoes: for the length of the fill, the drums that add play into a delay as well as out, and the delay's time falls away, so the rhythm's own echoes crowd together and climb toward the next bar. Nothing new is struck. Gravity is how steeply the delay falls. Rises: the drums that add grow louder hit by hit, up to the next bar. Nothing new is struck. Adds hits: new hits are put in around the rhythm, as below.</p>
+<p class="dim hint">Echoes: for the length of the fill, the drums that add play into a delay as well as out, and the delay's time falls away, so the rhythm's own echoes crowd together and climb toward the next bar. Nothing new is struck. Gravity is how steeply the delay's time falls: right down, it holds still, three steps long. Rises: the drums that add grow louder hit by hit, up to the next bar. Nothing new is struck. Adds hits: new hits are put in around the rhythm, as below.</p>
 <div class="mix" id="flgmix" role="group" aria-label="Gravity">
   <label for="fl-g">Gravity</label><input id="fl-g" type="range" min="0" max="1000" step="1"><output id="fl-g-o" for="fl-g"></output>
 </div>

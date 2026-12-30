@@ -2,7 +2,7 @@
      A fill is {from, to, rows, on, g}, for the steps from `from` up to `to` (rows and on by engine row: kick, skin, wood, snare, shaker, bass). A fill adds: a drum's own rhythm goes on where `on` says so, and the hits of its row here are put in as well.
      Where a hit of the row would land on a hit of the drum's own, only the drum's own is struck (as an accent, if the row's was one). A drum with `on` at 0 and no row is silent; with `on` at 0 and a row it plays the row alone.
      The first step after a fill is the landing: what the drums play there of their own, they play as an accent.
-     A fill need not strike anything new. With sk at 1 it echoes: the drums marked in fd play their own rhythm into the delay of gravity's second kind as well as out, and nothing is added.
+     A fill need not strike anything new. With sk at 1 it echoes: the drums marked in fd play their own rhythm into the delay of gravity's second kind as well as out, and nothing is added. There g.a may be 0: the delay's time then holds still at three steps.
      With sk at 2 it rises: the drums marked in fd play their own rhythm louder step by step, up to 1.7 times as loud on the last step, and nothing is added. (this.tf and this.rs say which drums, for the length of one step; see hit)
      Gravity never cuts a sound short. g.a is how much, g.k is what it pulls on:
      1, the hits. The rhythm stays on the grid, and the fill's hits come off it: every hit is struck afresh, but the time between one step of the fill and the next shrinks by the same ratio each time, so they crowd onto the line like a ball coming to rest. The last step is 24^-a of the first, and together they last exactly as long as the fill did.
@@ -25,7 +25,7 @@
   /* would a hit of the fill's, on row q at time te, land on top of the drum's own hit: on the step before, or on the one coming at ts */
   near(q,te,ts){const w=Math.min(.03,.3/(4*this.fb)),S=this.ns,snd=s=>{const F=this.fq.find(f=>s>=f.from&&s<f.to);return(!F||(F.on?!!F.on[q]:q===0||q===5))&&!!this.own(q,s)};
     return(ts-te<w&&snd(S))||(te-this.when(S-1)<w&&snd(S-1))}
-  gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0))return;
+  gravGo(f,s,fon){const g=f.g,a=Math.max(0,Math.min(1,+g.a||0)),T0=this.when(s),D=this.when(f.to)-T0,n=f.to-s;if(!(D>.02)||!(a>0||g.k===2&&f.sk===1))return;
     if(g.k===1&&n>1){const r=Math.pow(24,-a/(n-1)),z=1-Math.pow(r,n);f.st=2;this.ev=[];for(let j=0;j<n;j++)for(let q=0;q<6;q++){const x=f.rows[q]&&f.rows[q][s-f.from+j]|0;if(x)this.ev.push({t:T0+D*(1-Math.pow(r,j))/z,q,x,o:j,m:Math.pow(.65,1-j/(n-1))})}}
     else if(g.k===2){let d=.75/this.fb;while(d>.9)d/=2;if(!this.gc)this.gc=[new Float32Array(65536),new Float32Array(65536)];this.gc[0].fill(0);this.gc[1].fill(0);this.G={w:0,d:d*this.sr,k:Math.exp(-a*Math.log(24)/(D*this.sr)),D:D*this.sr,l:[0,0],h:[0,0],pk:0,n:0}}}
   /* the echo: what the fill's drums play is in gl and gr, and goes out as it is; the delay is fed with it and with itself, crossed over */
