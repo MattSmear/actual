@@ -4,9 +4,15 @@
    as a finger would put it, so its pitch goes from one note of the set to the next and its swell from one row's rate to the next. Nothing glides but the last 30 ms.
    Every path is counted from the same beat, the first of the piece, so paths of 8 and 12 beats come round together every 24.
    tpOn: a drag draws a path (My path) or only moves the tone (Still). tpN is the number of beats the next path drawn is given */
-const TPM=['Still','My path'],TPNS=[4,6,8,12,16,24,32];let tpOn=false,tpN=8;
+/* the lengths a path can be given, in beats (TPS), on one slider. Whole beats are the wide stops: up to 8 beats there are quarter beats between them, up to 16 there are halves, and from there to 32 whole beats only. TPW is how wide each stop is, TPC where each begins */
+const TPM=['Still','My path'],TPS=[],TPW=[],TPC=[0];for(let q=4;q<=128;q++){const b=q/4,w=b%1===0;if(b>16&&!w||b>8&&b%.5)continue;TPS.push(b);TPW.push(b<=8?(w?2:1):b<=16?(w?1.3:.9):1.1);TPC.push(TPC[TPC.length-1]+TPW[TPW.length-1])}
+const tpIdx=n=>{let k=0;for(let i=1;i<TPS.length;i++)if(Math.abs(TPS[i]-n)<Math.abs(TPS[k]-n))k=i;return k},
+  tpAt=v=>{const x=Math.min(1,Math.max(0,v))*TPC[TPS.length];let i=0;while(i<TPS.length-1&&TPC[i+1]<=x)i++;return TPS[i]},
+  tpPos=n=>{const i=tpIdx(n);return(TPC[i]+TPC[i+1])/2/TPC[TPS.length]},
+  tpSay=n=>{const w=Math.floor(n),f=Math.round((n-w)*4);return w+['','\u00bc','\u00bd','\u00be'][f]+(n===1?' beat':' beats')};
+let tpOn=false,tpN=8,tpDrag=false;
 const tpOut=d=>d.tp?{n:d.tp.n,D:+d.tp.D.toFixed(3),p:d.tp.p.map(q=>[+q.t.toFixed(3),q.c,q.r])}:undefined,
-  tpIn=(d,t)=>{if(t&&TPNS.includes(t.n)&&Array.isArray(t.p)&&t.p.length>1&&t.D>0&&t.p.every(q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)))d.tp={n:t.n,D:+t.D,p:t.p.slice(0,64).map(q=>({t:Math.max(0,+q[0]),c:q[1]|0,r:q[2]|0}))};return d},
+  tpIn=(d,t)=>{if(t&&t.n>=1&&t.n<=32&&Array.isArray(t.p)&&t.p.length>1&&t.D>0&&t.p.every(q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)))d.tp={n:t.n,D:+t.D,p:t.p.slice(0,64).map(q=>({t:Math.max(0,+q[0]),c:q[1]|0,r:q[2]|0}))};return d},
   tpCell=(P,b)=>{let ph=frac(b/P.n)*2*P.D;if(ph>P.D)ph=2*P.D-ph;let i=P.p.length-1;while(i>0&&P.p[i].t>ph)i--;return P.p[i]};
 function tpStep(){if(!ctx||!playing||ctx.state!=='running')return;const k=Math.floor(beatPos(ctx.currentTime+.03)*4);let ch=false;
   for(const d of dots){if(!d.tp||d.drag||d.k||d.tq===k)continue;d.tq=k;const q=tpCell(d.tp,k/4),c=clamp(q.c,0,NC-1),r=clamp(q.r,0,NR-1);if(c!==d.c||r!==d.r){place(d,c,r);ch=true}}

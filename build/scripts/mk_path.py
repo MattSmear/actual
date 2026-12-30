@@ -40,21 +40,25 @@ rep("dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg}))","dots:dots.map(d
 rep("dots=q.dots.slice(0,24).map(d=>mkDot(d.c,d.r,d.vol,d.k,d.sg));","dots=q.dots.slice(0,24).map(d=>tpIn(mkDot(d.c,d.r,d.vol,d.k,d.sg),d.tp));")
 rep("dots.push(mkDot(o.c,o.r,o.vol,0,0));","dots.push(tpIn(mkDot(o.c,o.r,o.vol,0,0),o.tp));")
 rep("const snap=()=>({v:3,dr:1,gA,","const snap=()=>({v:3,dr:1,gA,tpN,")
-rep("kSpd=num('kSpd',0,1,.5);","kSpd=num('kSpd',0,1,.5);if(s&&TPNS.includes(s.tpN))tpN=s.tpN;")
+rep("kSpd=num('kSpd',0,1,.5);","kSpd=num('kSpd',0,1,.5);if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];")
 # the window: it is Paths now, with the tones first and the origin after
 rep('<section class="win" id="w-origin" hidden aria-label="Origin">\n<div class="win-h"><span>Origin</span>','<section class="win" id="w-origin" hidden aria-label="Paths">\n<div class="win-h"><span>Paths</span>')
 rep('aria-controls="w-origin">Origin</button>','aria-controls="w-origin">Paths</button>')
 rep('<div class="ctls">\n  <div><span id="org-l">Origin</span>',
 '''<div class="ctls">
   <div><span id="tp-l">Tones</span><div class="chips" id="tps" role="group" aria-labelledby="tp-l"></div><p class="dim" id="tp-say" aria-live="polite"></p><button type="button" id="tp-clear" hidden>Stop them all</button><p class="dim hint">Still: a drag moves a tone, and it stays where you leave it. My path: a drag draws a path for the tone through the crossings you pass, and the tone walks it there and back, at the pace you drew it. It steps: on a sixteenth it goes from one note to the next, and from one swell to the next as it changes row. A touch on empty ground and a drag makes a new tone that walks. With Still chosen, dragging a walking tone takes its path away. A tap takes a tone away, as ever.</p></div>
-  <div><span id="tpn-l">The next path you draw goes there and back every</span><div class="chips" id="tpns" role="group" aria-labelledby="tpn-l"></div><p class="dim hint">Beats. Each tone keeps the number it was drawn with, and all paths are counted from the same beat, so paths of 8 and 12 beats come round together every 24.</p></div>
+  <div><span id="tpn-l">The next path you draw goes there and back every <output id="tp-n-o" for="tp-n"></output></span><input id="tp-n" type="range" min="0" max="1000" step="1" aria-labelledby="tpn-l"><p class="dim hint">From 1 beat to 32. Whole beats are the wide stops; up to 8 beats there are quarter beats between them, and up to 16, halves. Each tone keeps the length it was drawn with, and all paths are counted from the same beat. So a path of 3 beats meets the bar every 12 beats, and one of 4¼ beats comes round a sixteenth later each time.</p></div>
 </div>
 <p class="sub">The origin</p>
 <div class="ctls">
   <div><span id="org-l">Origin</span>''')
-rep("chips('orgs',HEADS,","chips('tps',TPM,x=>x,()=>tpOn?1:0,i=>{tpOn=!!i}),chips('tpns',TPNS,x=>x+' beats',()=>TPNS.indexOf(tpN),i=>{tpN=TPNS[i]}),()=>{const n=dots.filter(d=>d.tp).length;setT($('tp-say'),n?n+(n>1?' tones are':' tone is')+' walking':'');$('tp-clear').hidden=!n},chips('orgs',HEADS,")
-rep("$('org-clear').addEventListener('click',","$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});\n$('org-clear').addEventListener('click',")
-rep("</style>","#tps button,#tpns button{min-width:0}#tpns{gap:4px}#tpns button{padding:5px 8px}#tp-say{margin:5px 0 0}#tp-say:empty{display:none}#tp-clear{margin-top:6px;min-height:38px}#tp-clear[hidden]{display:none}\n</style>",s.count("</style>"))
+rep("chips('orgs',HEADS,","chips('tps',TPM,x=>x,()=>tpOn?1:0,i=>{tpOn=!!i}),()=>{const e=$('tp-n'),t=tpSay(tpN);if(!tpDrag)e.value=Math.round(tpPos(tpN)*1000);setT($('tp-n-o'),t);e.setAttribute('aria-valuetext',t)},()=>{const n=dots.filter(d=>d.tp).length;setT($('tp-say'),n?n+(n>1?' tones are':' tone is')+' walking':'');$('tp-clear').hidden=!n},chips('orgs',HEADS,")
+rep("$('org-clear').addEventListener('click',","$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});\n"
+    # the length slider: while a finger is on it only the words follow it; when it is let go the thumb sits in the middle of its stop. The arrow keys go a stop at a time
+    "{const e=$('tp-n');e.addEventListener('pointerdown',()=>{tpDrag=true});e.addEventListener('input',()=>{tpN=tpAt(+e.value/1000);const t=tpSay(tpN);setT($('tp-n-o'),t);e.setAttribute('aria-valuetext',t);touch()});e.addEventListener('change',()=>{tpDrag=false;paintCtl();touch()});for(const k of['pointerup','pointercancel','blur'])e.addEventListener(k,()=>{tpDrag=false});\n"
+    " e.addEventListener('keydown',ev=>{const d=ev.key==='ArrowRight'||ev.key==='ArrowUp'?1:ev.key==='ArrowLeft'||ev.key==='ArrowDown'?-1:0;if(!d)return;ev.preventDefault();tpN=TPS[Math.min(TPS.length-1,Math.max(0,tpIdx(tpN)+d))];paintCtl();touch()})}\n"
+    "$('org-clear').addEventListener('click',")
+rep("</style>","#tps button{min-width:0}#tp-n{display:block;width:100%;height:32px;margin:8px 0 2px}#tp-n-o{font-weight:600;white-space:nowrap}#tp-say{margin:5px 0 0}#tp-say:empty{display:none}#tp-clear{margin-top:6px;min-height:38px}#tp-clear[hidden]{display:none}\n</style>",s.count("</style>"))
 
 # ---------------- the wobble, taken from the swells ----------------
 # the page keeps each swell's clock and tells the engine
