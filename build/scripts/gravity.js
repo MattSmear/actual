@@ -2,6 +2,8 @@
      A fill is {from, to, rows, on, g}, for the steps from `from` up to `to` (rows and on by engine row: kick, skin, wood, snare, shaker, bass). A fill adds: a drum's own rhythm goes on where `on` says so, and the hits of its row here are put in as well.
      Where a hit of the row would land on a hit of the drum's own, only the drum's own is struck (as an accent, if the row's was one). A drum with `on` at 0 and no row is silent; with `on` at 0 and a row it plays the row alone.
      The first step after a fill is the landing: what the drums play there of their own, they play as an accent.
+     A fill need not strike anything new. With sk at 1 it echoes: the drums marked in fd play their own rhythm into the delay of gravity's second kind as well as out, and nothing is added.
+     With sk at 2 it rises: the drums marked in fd play their own rhythm louder step by step, up to 1.7 times as loud on the last step, and nothing is added. (this.tf and this.rs say which drums, for the length of one step; see hit)
      Gravity never cuts a sound short. g.a is how much, g.k is what it pulls on:
      1, the hits. The rhythm stays on the grid, and the fill's hits come off it: every hit is struck afresh, but the time between one step of the fill and the next shrinks by the same ratio each time, so they crowd onto the line like a ball coming to rest. The last step is 24^-a of the first, and together they last exactly as long as the fill did.
         Each is louder than the last by the same ratio as well, from 0.65 of its level up to all of it. One that would land within 30 ms of a hit of its drum's own (a third of a step, if that is less) is left out.
@@ -10,7 +12,7 @@
   fillAt(s){const Q=this.fq;while(Q.length&&s>=Q[0].to)Q.shift();for(const f of Q)if(s>=f.from&&s<f.to)return f;return null}
   fillIn(f){const ns=this.ns==null?-1e15:this.ns;if(!f){this.fq=this.fq.filter(q=>q.from<ns);return}if(!f.rows||!(f.to>f.from))return;
     /* a fill that has begun, sent again because a drum's part has changed: only the parts are taken. With gravity on the hits they are already laid out, so there a drum can be let go on or be silenced, but not put in */
-    const o=this.fq.find(q=>q.to===f.to&&q.from===f.from&&q.from<ns);if(o){for(let q=0;q<6;q++){o.on[q]=f.on[q];if(o.st===2){if(!f.rows[q])this.ev=this.ev.filter(e=>e.q!==q)}else if(f.rows[q])o.rows[q]=f.rows[q];else delete o.rows[q]}return}
+    const o=this.fq.find(q=>q.to===f.to&&q.from===f.from&&q.from<ns);if(o){if(f.fd)o.fd=f.fd;for(let q=0;q<6;q++){o.on[q]=f.on[q];if(o.st===2){if(!f.rows[q])this.ev=this.ev.filter(e=>e.q!==q)}else if(f.rows[q])o.rows[q]=f.rows[q];else delete o.rows[q]}return}
     this.fq=this.fq.filter(q=>q.to>ns&&q.to!==f.to);this.fq.push(f);this.fq.sort((a,b)=>a.from-b.from);if(this.fq.length>6)this.fq.length=6}
   fhit(q,x,o,d,fl,m){const n0=this.v.length;if(!(m>0))m=1;this.hq={c:x,j:o,d,o};if(q===0){if(this.p.kick)this.hit(0,m*[0,.5,.84,1][x])}else if(q===5)this.hit(5,m,false,x-1);else if(q===4)this.hit(4,m*[0,.38,.7,1][x],false,x===3?.7:.05);else this.hit(q,m*(x===1?.3:[0,0,.8,1][x]*(1+.3*d)));if(fl&&this.G)for(let k=n0;k<this.v.length;k++)this.v[k].fl=1}
   /* does the drum of row q strike step s with its own rhythm: the kick's ring, the nest's rings, the bass by its line. It answers as step() plays them */

@@ -126,7 +126,9 @@ rep("this.bzOn=false;this.fill=null;","this.bzOn=false;this.fq=[];this.ev=[];thi
 rep("if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,","const Fl=this.fillAt(s),land=this.fland===s,fx=q=>Fl&&Fl.st!==2&&Fl.rows[q]?Fl.rows[q][s-Fl.from]|0:0,fon=q=>!Fl||(Fl.on?!!Fl.on[q]:q===0||q===5),")
 # the landing: the first step after a fill is struck as an accent
 rep("let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}","let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}if(land)nod=1.2;if(Fl)this.fland=Fl.to;else if(land)this.fland=null;")
-rep("const R=this.nr,av=","if(Fl&&Fl.g&&!Fl.st){Fl.st=1;this.gravGo(Fl,s,fon)}const R=this.nr,av=")
+rep("const R=this.nr,av=","if(Fl&&Fl.g&&!Fl.st){Fl.st=1;this.gravGo(Fl,s,fon)}this.tf=Fl&&Fl.sk===1&&this.G?Fl.fd:null;this.rs=Fl&&Fl.sk===2?Fl.fd:null;if(this.rs)this.rm=1+.7*(s-Fl.from+1)/(Fl.to-Fl.from);const R=this.nr,av=")
+# a fill that echoes or rises works on the drums' own hits, for the length of the step that strikes them
+rep("  step(s){if(this.later&&s>=this.later.at)this.takeLater();","  step(s){this.stepA(s);this.tf=null;this.rs=null}\n  stepA(s){if(this.later&&s>=this.later.at)this.takeLater();")
 rep("kh=this.nkpat[kj];if(kh&&p.kick){const cl=kh===2||md(s,8)===0?3:2;","kh=this.nkpat[kj];if(kh&&p.kick&&fon(0)){const cl=kh===2||md(s,8)===0||land||fx(0)===3?3:2;")
 i=s.index("      if(Fl){const sk=fa(1),w=fa(2)"); j=s.index("      else for(let i=0;i<4;i++){if(!p.nall",i)
 s=s[:i]+"      if(Fl&&Fl.st!==2)for(let q=0;q<6;q++){const x=fx(q);if(x&&!(fon(q)&&this.own(q,s)))this.fhit(q,x,s-Fl.from,d,!!Fl.g)}\n"+s[j:].replace("      else for(let i=0;i<4;i++){if(!p.nall","      for(let i=0;i<4;i++){if(!fon([1,4,2,3][i]))continue;if(!p.nall",1)
@@ -176,21 +178,23 @@ KICK='<div id="clkick" hidden><div class="brow"><span id="kkind-l">Tuned kick</s
 BASS='<div id="clbass" hidden>'+brow[0].replace('>Bass<','>Pitch<')+brow[1].replace('>Its notes<','>Notes<')+bhint+'</div>\n'
 FILLS="""<p class="sub first">Fills</p>
 <div class="brow"><button type="button" id="fl-go">Throw a fill</button></div>
-<div class="mix" role="group" aria-label="Gravity">
+<div class="brow"><span id="flsk-l">A fill</span><div class="chips" id="flskc" role="group" aria-labelledby="flsk-l"></div></div>
+<p class="dim hint">Echoes: for the length of the fill, the drums that add play into a delay as well as out, and the delay's time falls away, so the rhythm's own echoes crowd together and climb toward the next bar. Nothing new is struck. Gravity is how steeply the delay falls. Rises: the drums that add grow louder hit by hit, up to the next bar. Nothing new is struck. Adds hits: new hits are put in around the rhythm, as below.</p>
+<div class="mix" id="flgmix" role="group" aria-label="Gravity">
   <label for="fl-g">Gravity</label><input id="fl-g" type="range" min="0" max="1000" step="1"><output id="fl-g-o" for="fl-g"></output>
 </div>
-<div class="brow"><span id="flgk-l">Pulls on</span><div class="chips" id="flgkc" role="group" aria-labelledby="flgk-l"></div></div>
-<p class="dim hint">A fill adds to the rhythm and takes nothing out of it, and the first beat after it is struck as an accent. Gravity is how steeply it falls, and right down is off: the fill as it is, on the grid. Hits: the rhythm stays where it is and the fill's hits come off the grid over it, far apart at first, each gap shorter than the last by the same ratio and each hit louder, crowding onto the first beat of the next bar. Echo: the fill's hits go into a delay as well, whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
+<div class="brow" id="flgkrow"><span id="flgk-l">Pulls on</span><div class="chips" id="flgkc" role="group" aria-labelledby="flgk-l"></div></div>
+<p class="dim hint">A fill adds to the rhythm and takes nothing out of it, and the first beat after it is struck as an accent. With Adds hits, Gravity is how steeply it falls, and right down is off: the fill as it is, on the grid. Hits: the rhythm stays where it is and the fill's hits come off the grid over it, far apart at first, each gap shorter than the last by the same ratio and each hit louder, crowding onto the first beat of the next bar. Echo: the fill's hits go into a delay as well, whose time falls away, so the echoes crowd together and climb. Tones: the fill is played as it is, and the drone bounces under it, faster and faster, and is whole again on the line.</p>
 <div class="brow"><span id="fln-l">Beats long</span><div class="chips" id="flnc" role="group" aria-labelledby="fln-l"></div></div>
 <div id="flwc" role="group" aria-label="What each drum does in a fill"></div>
-<p class="dim hint">Touch a drum to change what it does in a fill. Adds: it keeps its own rhythm, and the fill's hits are put in around it; where one would land on a hit of its own, its own is the one struck. Goes on: its own rhythm and nothing more. Rests: silent, so with some at rest a fill has a gap in it. A touch counts at once, in the middle of a fill too.</p>
-<div class="mix" role="group" aria-label="The fills">
+<p class="dim hint">Touch a drum to change what it does in a fill. Echoes, Rises or Adds, by the kind of fill: it keeps its own rhythm, and that is done to it. With Adds, the fill's hits are put in around it; where one would land on a hit of its own, its own is the one struck. Goes on: its own rhythm and nothing more. Rests: silent, so with some at rest a fill has a gap in it. A touch counts at once, in the middle of a fill too.</p>
+<div class="mix" id="flbzmix" role="group" aria-label="The fills">
   <label for="fl-bz">Busy</label><input id="fl-bz" type="range" min="0" max="1000" step="1"><output id="fl-bz-o" for="fl-bz"></output>
 </div>
-<div class="brow"><span id="flkp-l">Each time</span><div class="chips" id="flkpc" role="group" aria-labelledby="flkp-l"></div></div>
+<div class="brow" id="flkprow"><span id="flkp-l">Each time</span><div class="chips" id="flkpc" role="group" aria-labelledby="flkp-l"></div></div>
 <div class="brow"><span id="flev-l">Every, bars</span><div class="chips" id="flevc" role="group" aria-labelledby="flev-l"></div></div>
 <div class="brow"><label class="chk"><input type="checkbox" id="fl-ch"> Before a change of scene</label></div>
-<p class="dim hint">Throw a fill, and Fill at the end of the row over the faders, are the same: a fill lands on the first bar line it has room to reach, and the button blinks while it waits. Touch it again before it starts to call it off. Busy thins the fill out or fills it in. A new one is drawn each time, or The last one is kept.</p>
+<p class="dim hint">Throw a fill, and Fill at the end of the row over the faders, are the same: a fill lands on the first bar line it has room to reach, and the button blinks while it waits. Touch it again before it starts to call it off. With Adds hits, Busy thins the fill out or fills it in, and a new one is drawn each time, or The last one is kept.</p>
 """
 x=W.index('<div class="ctls">'); W=W[:x]+FILLS+'<p class="sub">Tempo</p>\n'+W[x:]
 y=W.index('id="divs"'); y=W.index('</div></div>',y)+len('</div></div>'); W=W[:y]+'\n  '+khpb+W[y:]
@@ -295,6 +299,11 @@ rep("chips('feedc',['Off','On'],x=>x,()=>fz?1:0,i=>{gFeed=1;fz=!!i;gSet=0;ampSet
 i=s.index('<p class="dim hint">The amplifier is for the tones. On puts them through it'); j=s.index('</p>',i)+4
 s=s[:i]+"""<p class="dim hint">The amplifier is for the tones, and works on each of them by itself, so a chord stays as clear as it was and every tone keeps its swell. Bloom grows the overtones above each tone, and they come up and sink with its swell; Gain is how many. Halo leaves the tones as they are and hangs their octaves and twelfths over them in a long tail; Gain is how much of those. Rotary is a gentler Bloom through a slowly turning speaker. Blur is the tail: how much of the sound is heard as a haze of several seconds. Glide lets the tones sag in pitch and come back, once in two bars. Tone is how bright it is. It is as loud as Tones, in the Levels window, makes it.</p>"""+s[j:]
 st=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=8)).strftime('%-d %b, %H:%M')
+# fills that echo or rise: the kinds' chips, and the two marks in the engine's hit. These work on text the earlier steps have already made
+rep("chips('flevc',FLEV,","chips('flskc',FLSK,x=>x,()=>FL.sk,i=>{FL.sk=i}),chips('flevc',FLEV,")
+rep("  hit(i,vel,tap,x){const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;","  hit(i,vel,tap,x){if(this.rs&&this.rs[i])vel*=this.rm;const n0=this.v.length,cc=i<6&&this.p.cell?this.p.cell[i]:null;")
+rep("if(cc)for(let q=n0;q<this.v.length;q++)this.cellIn(this.v[q],i,cc);","if(cc)for(let q=n0;q<this.v.length;q++)this.cellIn(this.v[q],i,cc);if(this.tf&&this.tf[i]&&this.G)for(let q=n0;q<this.v.length;q++)this.v[q].fl=1;")
+rep("</style>","#flgkrow[hidden],#flgmix[hidden],#flbzmix[hidden],#flkprow[hidden]{display:none!important}#flskc{gap:4px}#flskc button{min-width:0;padding:5px 9px}\n</style>",s.count("</style>"))
 m=re.search(r'(<p class="dim" id="build">This copy was built )[^<]*(</p>)',s); assert m
 s=s[:m.start()]+m.group(1)+st+'.'+m.group(2)+s[m.end():]
 os.makedirs(P+'drift-henke',exist_ok=True)
