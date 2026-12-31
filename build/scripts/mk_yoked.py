@@ -1,4 +1,5 @@
-# Euclid yoked: Drift euclid with each tone's ring taken from its own pitch ratio (yoked.js), and no ring to set for the tones.
+# Drift euclid yoked: Drift euclid with each tone's ring taken from its own pitch ratio (yoked.js), and no ring to set for the tones.
+# For its first half hour, on 31 Dec 2026, the page was called Euclid yoked and lived in `euclid-yoked/`. A save left there (euclidyoked.v1) is taken up on a first visit, and the takes are kept under the name they had.
 # Made from the built page of Drift euclid, which it leaves as it is.
 import os,re,datetime
 P='/home/claude/'
@@ -9,15 +10,15 @@ def rep(a,b,n=1):
     s=s.replace(a,b)
 
 # ---------------- its own name, save and takes; a first visit starts from Drift euclid as it was left, or Drift path ----------------
-rep('<title>Drift euclid</title>','<title>Euclid yoked</title>')
-rep('<h1>Drift euclid</h1>','<h1>Euclid yoked</h1>')
+rep('<title>Drift euclid</title>','<title>Drift euclid yoked</title>')
+rep('<h1>Drift euclid</h1>','<h1>Drift euclid yoked</h1>')
 m=re.search(r'<meta name="claude:search" content="[^"]*">',s); assert m
-s=s.replace(m.group(0),'<meta name="claude:search" content="Euclid yoked: a phone sound instrument. Drone tones in small-number ratios on a touch square. Each tone\'s swells follow a Euclidean ring taken from its own pitch ratio, so rhythm and pitch share their numbers. With five drums and a bass whose wobble has a ring of its own.">')
-rep("const KEY='drifteuclid.v1',firstPath=false","const KEY='euclidyoked.v1',firstPath=false")
-rep("localStorage.getItem(KEY)||localStorage.getItem('driftpath.v1')||","localStorage.getItem(KEY)||localStorage.getItem('drifteuclid.v1')||localStorage.getItem('driftpath.v1')||")
+s=s.replace(m.group(0),'<meta name="claude:search" content="Drift euclid yoked: a phone sound instrument. Drone tones in small-number ratios on a touch square. Each tone\'s swells follow a Euclidean ring taken from its own pitch ratio, so rhythm and pitch share their numbers. With five drums and a bass whose wobble has a ring of its own.">')
+rep("const KEY='drifteuclid.v1',firstPath=false","const KEY='drifteuclidyoked.v1',firstPath=false")
+rep("localStorage.getItem(KEY)||localStorage.getItem('driftpath.v1')||","localStorage.getItem(KEY)||localStorage.getItem('euclidyoked.v1')||localStorage.getItem('drifteuclid.v1')||localStorage.getItem('driftpath.v1')||")
 rep("'drift-euclid-takes'","'euclid-yoked-takes'")
-rep("return'drift-euclid-take-'","return'euclid-yoked-take-'")
-rep("'Drift euclid take '","'Euclid yoked take '")
+rep("return'drift-euclid-take-'","return'drift-euclid-yoked-take-'")
+rep("'Drift euclid take '","'Drift euclid yoked take '")
 
 # ---------------- each tone's ring is its ratio ----------------
 rep(open(P+'scripts/euclid.js',encoding='utf-8').read(),open(P+'scripts/yoked.js',encoding='utf-8').read())
@@ -46,6 +47,6 @@ rep("eu:()=>EU,be:()=>BE,","eu:d=>euOf(d),be:()=>BE,ratOf,")
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
 s=s.replace(m.group(0),'This copy was built '+stamp+'.</p>')
-os.makedirs(P+'euclid-yoked',exist_ok=True)
-open(P+'euclid-yoked/index.html','w',encoding='utf-8').write(s)
+os.makedirs(P+'drift-euclid-yoked',exist_ok=True)
+open(P+'drift-euclid-yoked/index.html','w',encoding='utf-8').write(s)
 print('built',len(s))

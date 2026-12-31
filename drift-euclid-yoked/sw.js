@@ -1,4 +1,4 @@
-/* Offline copy of Euclid yoked. The network is tried first, so a new version shows up as soon as the phone is online. */
+/* Offline copy of Drift euclid yoked. The network is tried first, so a new version shows up as soon as the phone is online. */
 const CACHE = 'yoked-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {

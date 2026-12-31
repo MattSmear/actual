@@ -306,9 +306,9 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 
 It installs to a home screen the same way, from `/drift-henke/`.
 
-## Euclid yoked
+## Drift euclid yoked
 
-Drift euclid with rhythm yoked to pitch, in `euclid-yoked/`. Drift euclid is as it was. A first visit starts from Drift euclid as it was left, or from Drift path. Made 31 Dec 2026.
+Drift euclid with rhythm yoked to pitch, in `drift-euclid-yoked/`. For its first half hour the page was called Euclid yoked, in `euclid-yoked/`; a save left there is taken up on a first visit. Drift euclid is as it was. A first visit starts from Drift euclid as it was left, or from Drift path. Made 31 Dec 2026.
 
 - **Each tone's ring is its pitch ratio.** Of the ratio's two numbers the larger is the steps and the smaller is how many of them swell, spread as evenly as they will go. A tone at 3/2 swells on 2 of every 3 steps, one at 5/4 on 4 of every 5, one at 8/3 on 3 of every 8, and one at 1/1 on every step, which is the plain swell. Left of the origin the ratios are upside down and the rings are the same.
 - There is nothing to set: no ring sliders for the tones. Move a tone to another column, by hand, along a path, by a change of notes or because the origin travels, and its rhythm changes with its pitch. The list of tones says each one's ring.

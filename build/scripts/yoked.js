@@ -1,4 +1,4 @@
-/* ---------- rings yoked to pitch (Euclid yoked) ----------
+/* ---------- rings yoked to pitch (Drift euclid yoked) ----------
    Each tone's swells follow a ring of its own, and the ring is its pitch ratio: of the ratio's two numbers the larger is the steps and the smaller is how many of them swell, spread as evenly as they will go by the drums' own rule. A tone at 3/2 swells on 2 of every 3 steps, one at 8/3 on 3 of every 8, one at 1/1 on every step, which is the plain swell. Left of the origin the ratios are upside down and the rings are the same.
    Nothing sets a ring but where the tone is. A tone that changes column, by a drag, along its path, by a change of notes, or because the origin travels, takes the new column's ring at the next tick, from where the count of steps then stands (d.ek is the ring its swell is on).
    The rest is as in Drift euclid. A tone's row says how fast the steps come. On a step that swells the tone rises to its top exactly on the step, in the shape the plain swell had; on the others it stays down. The steps are counted from beat 0; rows below the origin run half a step late.
