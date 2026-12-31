@@ -306,6 +306,17 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 
 It installs to a home screen the same way, from `/drift-henke/`.
 
+## Drift euclid
+
+Drift path with a Euclidean ring on the tones' swells and on the bass's wobble, in `drift-euclid/`. Drift path is as it was. A first visit starts from Drift path as it was left. Made 31 Dec 2026.
+
+- **The swells' ring** (Timbre window: Swells, Steps). Until now a tone's loudness rose and fell as a plain cosine. Here the swells have a ring, as each drum has: of every so many steps, so many swell, spread as evenly as they will go by the drums' own rule, and on the rest the tone stays down at the floor Swell depth sets. A swell that is there has the shape it always had and reaches its top exactly on its step.
+- A tone's row says how fast the steps come: the row for 2 swells a beat gives 2 steps a beat, so a ring of 8 steps turns once in 4 beats there and once in 32 beats on the row for 1 in 4 beats. Every tone turns the same ring, each at its own row's speed. With as many swells as steps it is the plain swell again.
+- The steps are counted from beat 0 and carry on through each putting back of the swells on the kick. Rows below the origin run half a step late, as their swells always did. Each scene keeps its own ring. A page begins with 3 of 8.
+- **The wobble's ring** (Kit window with the bass chosen: Open, Steps). Of every so many wobbles, so many open, and on the rest the bass stays shut, a plain low note. When the wobble goes by the beat the ring is counted from beat 0; with Each note, and on the dub line, it is counted in wobbles as they come. A page begins with 5 of 8.
+- Swelling, the wobble speed taken from the swells, is not on this page: by ear it failed in every form on Drift path. A save that had it comes back as Mixed.
+- How it is made: one oscillator plays a whole turn of the ring, as a waveform built from the ring's Fourier series, so it stays locked to the clock as the plain swell was. Measured in Chrome, read off each tone's own level: on a ring of 3 of 8 the steps stand at 1.00 0.25 1.00 0.25 0.25 1.00 0.25 0.25 with Swell depth at 75%.
+
 ## Drift path
 
 Drift henke with tones that walk and a bass that listens to them, in `drift-path/`. Drift henke is as it was. A first visit starts from Drift henke as it was left.

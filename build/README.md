@@ -14,6 +14,7 @@ The pages in this repository are built by scripts, and until 28 Dec 2026 those s
 3. `mk_drifted.py` reads the same built page and writes `drift-drifted/index.html`.
 4. `mk_henke.py` reads the built page of Drift drifter, puts `cell.js`, `gravity.js` and `wob.js` into the engine's class and `henke.js`, `fills.js`, `bass.js` and `bliss.js` (the amplifier; tested by `abrowser.mjs`) into the page, and writes `drift-henke/index.html`.
 5. `mk_path.py` reads the built page of Drift henke, puts `couple.js` into the engine's class (the wobble's speed taken from the tones' swells) and `paths.js` into the page (tones that walk a drawn path, and the swell clocks sent to the engine), and writes `drift-path/index.html`. Its tests: `ecouple.mjs` (the engine alone), `pbrowser.mjs` (walking tones in Chrome), `pcouple.mjs` (the coupling end to end, and the Bass slider in Levels), `pmul.mjs` (the swells added or multiplied) and `pfirst.mjs` (a first visit from Drift henke's save). The page tests open the page with `?probe` in the address, which gives them a look at the tones from outside. A page's site folder also needs `sw.js`, `manifest.webmanifest` and the three icons, copied from the page before and renamed by hand: `mk_site.py` writes only `index.html`.
+6. `mk_euclid.py` reads the built page of Drift path, puts `euclid.js` into the page (the rings of the swells and of the wobble: the pattern, the ring's turn as a sum of cosines and sines for the oscillator that plays it, the sliders), changes the engine's wobble so a wobble the ring leaves out stays shut, takes the Swelling speed off the page, and writes `drift-euclid/index.html`. Its tests: `eeu.mjs` (no browser: the ring's turn against its definition, and the wobble's ring in the engine) and `peu.mjs` (in Chrome: the ring read off each tone's own level, the sliders, scenes, saves, a first visit after Drift path). Its site arguments are in `euclid_site_args.txt`.
 
 `mk_site.py <folder> "<short name>" "<description>"`, run from the folder above `scripts/`, copies a built page into the site folder and adds the manifest link, the icons and the service worker.
 
@@ -28,7 +29,7 @@ git clone https://github.com/MattSmear/actual /home/claude/actual
 mkdir -p /home/claude/scripts /home/claude/drift-bliss-strike /home/claude/drift-monotonous /home/claude/drift-drifter /home/claude/drift-drifted /home/claude/drift-henke
 cp /home/claude/actual/build/scripts/* /home/claude/scripts/
 cp /home/claude/actual/build/base/drift-bliss-strike.html /home/claude/drift-bliss-strike/index.html
-cd /home/claude/scripts && python3 mk_monotonous.py && python3 mk_drifter.py && python3 mk_henke.py && python3 mk_path.py
+cd /home/claude/scripts && python3 mk_monotonous.py && python3 mk_drifter.py && python3 mk_henke.py && python3 mk_path.py && python3 mk_euclid.py
 ```
 
 If the workspace has another home, change the prefix in the scripts in one pass.

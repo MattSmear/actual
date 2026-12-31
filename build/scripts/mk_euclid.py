@@ -1,0 +1,81 @@
+# Drift euclid: Drift path with a Euclidean ring on the tones' swells and on the bass's wobble (euclid.js).
+# Made from the built page of Drift path, which it leaves as it is. The wobble that took its speed from the swells (Swelling) is not on this page.
+import os,re,datetime
+P='/home/claude/'
+s=open(P+'drift-path/index.html',encoding='utf-8').read()
+def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:110])
+    s=s.replace(a,b)
+
+# ---------------- its own name, save and takes; a first visit starts from Drift path as it was left ----------------
+rep('<title>Drift path</title>','<title>Drift euclid</title>')
+rep('<h1>Drift path</h1>','<h1>Drift euclid</h1>')
+m=re.search(r'<meta name="claude:search" content="[^"]*">',s); assert m
+s=s.replace(m.group(0),'<meta name="claude:search" content="Drift euclid: a phone sound instrument. Drone tones in small-number ratios on a touch square, whose swells follow a Euclidean ring, hits spread over steps as the drums\' are, with five drums and a bass whose wobble has a ring of its own.">')
+rep("const KEY='driftpath.v1',firstPath=(()=>{try{return!localStorage.getItem('driftpath.v1')}catch(e){return false}})()","const KEY='drifteuclid.v1',firstPath=false")
+rep("localStorage.getItem(KEY)||localStorage.getItem('drifthenke.v1')||localStorage.getItem('driftdrifter.v1')","localStorage.getItem(KEY)||localStorage.getItem('driftpath.v1')||localStorage.getItem('drifthenke.v1')||localStorage.getItem('driftdrifter.v1')")
+rep("'drift-path-takes'","'drift-euclid-takes'")
+rep("return'drift-path-take-'","return'drift-euclid-take-'")
+rep("'Drift path take '","'Drift euclid take '")
+
+# ---------------- the swells' ring ----------------
+rep("/* each tone: one oscillator, its loudness swelled by a clock-locked cosine */",open(P+'scripts/euclid.js',encoding='utf-8').read()+"/* each tone: one oscillator, its loudness swelled by a clock-locked turn of the swells' ring */")
+# the oscillator that swells a tone turns once for a whole ring, and plays the ring's turn from where the count of steps stands
+rep("const lfoF=d=>fbCur*amRate(d)*(1+d.dev);","const lfoF=d=>fbCur*amRate(d)*(1+d.dev)/EU.n;")
+rep("o.setPeriodicWave(waveAt(2*Math.PI*frac(amRate(d)*(beatPos(T)-K0)+amFlip(d))));o.frequency.value=lfoF(d);d.devA=d.dev;","o.setPeriodicWave(euWave(frac((amRate(d)*beatPos(T)+amFlip(d))/EU.n)));o.frequency.value=lfoF(d);d.devA=d.dev;")
+# the turn goes from nothing to one about its average, so the tone's own level sits at that average and the turn is laid on it at full depth
+rep("g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth/2,T,.012);","g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth,T,.012);")
+rep("d.ga.gain.setTargetAtTime(d.amp*(1-am/2),now,.05);","d.ga.gain.setTargetAtTime(d.amp*(1-am*(1-euMu())),now,.05);")
+rep("if(d.lg&&now>d.lfoT+.08)d.lg.gain.setTargetAtTime(d.amp*am/2,now,.05);","if(d.lg&&now>d.lfoT+.08)d.lg.gain.setTargetAtTime(d.amp*am,now,.05);")
+# kept in the scene and in the save
+rep(",gRing,depth,wander,resetN,wave,",",gRing,eu:[EU.k,EU.n],depth,wander,resetN,wave,",s.count(",gRing,depth,wander,resetN,wave,"))
+rep("function plPut(q){if(!q)return;q=kOnFix(q);","function plPut(q){if(!q)return;q=kOnFix(q);if(euIn(q.eu))euApply();")
+rep("const snap=()=>({v:3,dr:1,gA,tpN,","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],")
+rep("if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];","if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];if(s)euIn(s.eu);")
+rep('<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>',
+    '<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>\n'
+    '  <div class="ctl"><label for="eu-k">Swells</label><output id="eu-k-o" for="eu-k"></output><input type="range" id="eu-k" min="1" max="16" step="1"></div>\n'
+    '  <div class="ctl"><label for="eu-n">Steps</label><output id="eu-n-o" for="eu-n"></output><input type="range" id="eu-n" min="1" max="16" step="1"><p class="ring" id="eu-pic" aria-hidden="true"></p><p class="dim hint">The swells have a ring, as each drum has. A tone\'s row says how fast the steps come. Of every so many steps, so many swell, spread as evenly as they will go; on the rest the tone stays down. Every tone turns the same ring, each at its own row\'s speed, so a slow row plays the same figure slowly. With as many swells as steps it is the plain swell.</p></div>')
+
+# ---------------- the wobble's ring ----------------
+# the page: kept with the bass in saves and scenes, and sent with the wobble
+rep("const bState=()=>({bMg:1,bMul,bLine,bSnd,bVo,bRt,","const bState=()=>({bMg:1,bEu:[BE.k,BE.n],bLine,bSnd,bVo,bRt,")
+# a save with the speed taken from the swells, which this page does not have, comes back as Mixed, which is how that went with no tone sounding
+rep("if(q.bVo!=null&&BRT[q.bRt]!==undefined)bRt=q.bRt;bMul=q.bMul?1:0;","if(q.bVo!=null){const r=q.bRt===7?5:q.bRt;if(BRT[r]!==undefined)bRt=r}beIn(q.bEu);")
+rep("bwob:bSnd&&!CL[5].sn?{k:bVo,rt:BRT[bRt],d:+bDp.toFixed(3),h:bHold}:null","bwob:bSnd&&!CL[5].sn?{k:bVo,rt:BRT[bRt],d:+bDp.toFixed(3),h:bHold,e:bePat()}:null")
+rep("BRT=[1,2,3,4,6,0,-1,-2];","BRT=[1,2,3,4,6,0,-1];")
+rep("let bLine=1,bSnd=1,bVo=1,bRt=7,","let bLine=1,bSnd=1,bVo=1,bRt=6,")
+rep("I=fmIdx();voiceSend();swSend(now,run);","I=fmIdx();voiceSend();")
+rep('<div class="brow" id="bmulrow" hidden><span id="bmul-l">The swells are</span><div class="chips" id="bmulc" role="group" aria-labelledby="bmul-l"></div></div>',
+    '<div class="mix" role="group" aria-label="The wobble\'s ring: how many open"><label for="be-k">Open</label><input id="be-k" type="range" min="1" max="16" step="1"><output id="be-k-o" for="be-k"></output></div>\n'
+    '<div class="mix" role="group" aria-label="The wobble\'s ring: steps"><label for="be-n">Steps</label><input id="be-n" type="range" min="1" max="16" step="1"><output id="be-n-o" for="be-n"></output></div>\n'
+    '<p class="ring" id="be-pic" aria-hidden="true"></p>')
+rep("chips('bmulc',['Added','Multiplied'],x=>x,()=>bMul,i=>{bMul=i}),()=>{$('bmulrow').hidden=BRT[bRt]!==-2},chips('brtc',BRT,","euPaint,chips('brtc',BRT,")
+i=s.index(" Swelling takes the wobble's speed from the tones:"); j=s.index("With no tone sounding it goes as Mixed does.",i)+len("With no tone sounding it goes as Mixed does.")
+s=s[:i]+" The wobble has a ring as well: of every so many wobbles (Steps), so many open, spread as evenly as they will go, and on the rest the bass stays shut, a plain low note. By the beat the ring is counted from the bar; with Each note, and on the dub line, it is counted in wobbles as they come. With as many open as steps, every wobble opens."+s[j:]
+# the sliders of both rings. While a finger is on the swells' ring the tones take it up at most seven times a second, and once more when it is let go
+rep("$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});",
+    "$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});\n"
+    "{let t0=0;const go=(tones,fin)=>{if(tones){const now=performance.now();if(fin||now-t0>140){t0=now;euApply()}}paintCtl();touch()};\n"
+    " for(const[id,R,tones]of[['eu',()=>EU,1],['be',()=>BE,0]]){$(id+'-k').addEventListener('input',e=>{const r=R();euSet(r,+e.target.value,r.n);go(tones)});$(id+'-n').addEventListener('input',e=>{const r=R();euSet(r,r.k,+e.target.value);go(tones)});for(const x of['-k','-n'])$(id+x).addEventListener('change',()=>go(tones,1))}}")
+rep("</style>",".ring{margin:6px 0 2px;font-size:15px;letter-spacing:.22em;line-height:1.2;word-break:break-all}\n</style>",s.count("</style>"))
+# the engine: which wobble this is, counted from the bar when the wobble goes by the beat, and in wobbles as they come when it goes by the note
+rep("wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;return u-Math.floor(u)}",
+    "wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;this.wj=W.rt>0?Math.floor(u):Math.floor(h/6)*38+[0,4,10,14,22,26][((h%6)+6)%6]+Math.floor(u);return u-Math.floor(u)}")
+rep("let u;if(dub){lp+=dlp;if(lp>=1)lp=v.one?1:lp-1;u=lp}else u=(i&7)&&v.u!=null?v.u:this.wobPos(t0+i/sr,W);v.u=u;",
+    "let u;if(dub){lp+=dlp;if(lp>=1){if(v.one)lp=1;else{lp-=1;v.j=this.wn=(this.wn|0)+1}}u=lp}else if((i&7)&&v.u!=null)u=v.u;else{u=this.wobPos(t0+i/sr,W);v.j=this.wj}v.u=u;")
+# a wobble the ring leaves out stays shut
+rep("const c=(.5-.5*Math.cos(TAU*(W.rt===-2&&v.cr>=0?v.cr:v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);",
+    "const E=W.e,c=E&&E.length&&!E[(((v.j|0)%E.length)+E.length)%E.length]?0:(.5-.5*Math.cos(TAU*(W.rt===-2&&v.cr>=0?v.cr:v.one?Math.pow(u,.8):u)))*v.ac;m+=km*(c-m);")
+rep("if(!q.s)v.lp=0;","if(!q.s){v.lp=0;v.j=this.wn=(this.wn|0)+1}")
+rep("this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,rt,one,ac,m:0,","this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,j:this.wn=(this.wn|0)+1,rt,one,ac,m:0,")
+# for the tests
+rep("scene:()=>plI,tpOff:()=>tpOff,","scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,depth:()=>depth,amFlip,")
+
+stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
+m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
+s=s.replace(m.group(0),'This copy was built '+stamp+'.</p>')
+os.makedirs(P+'drift-euclid',exist_ok=True)
+open(P+'drift-euclid/index.html','w',encoding='utf-8').write(s)
+print('built',len(s))
