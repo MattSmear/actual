@@ -125,7 +125,7 @@ rep("    /* a fill: for the steps from `from` up to `to` the skin, wood, snare a
 rep("this.bzOn=false;this.fill=null;","this.bzOn=false;this.fq=[];this.ev=[];this.G=null;this.fland=null;this.gc=null;this.gl=new Float32Array(8192);this.gr=new Float32Array(8192);")
 rep("if(this.fill&&s>=this.fill.to)this.fill=null;const Fl=this.fill&&s>=this.fill.from?this.fill:null,","const Fl=this.fillAt(s),land=this.fland===s,fx=q=>Fl&&Fl.st!==2&&Fl.rows[q]?Fl.rows[q][s-Fl.from]|0:0,fon=q=>!Fl||(Fl.on?!!Fl.on[q]:q===0||q===5),")
 # the landing: the first step after a fill is struck as an accent
-rep("let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}","let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}if(land)nod=1.2;if(Fl)this.fland=Fl.to;else if(land)this.fland=null;")
+rep("let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}","let nod=1;if(this.nod&&one){nod=1.2;this.nod=0}if(land)nod=this.fld>0?this.fld:1.2;if(Fl){this.fland=Fl.to;this.fld=Fl.ld}else if(land)this.fland=null;")
 rep("const R=this.nr,av=","if(Fl&&Fl.g&&!Fl.st){Fl.st=1;this.gravGo(Fl,s,fon)}const R=this.nr,av=")
 rep("kh=this.nkpat[kj];if(kh&&p.kick){const cl=kh===2||md(s,8)===0?3:2;","kh=this.nkpat[kj];if(kh&&p.kick&&fon(0)){const cl=kh===2||md(s,8)===0||land||fx(0)===3?3:2;")
 i=s.index("      if(Fl){const sk=fa(1),w=fa(2)"); j=s.index("      else for(let i=0;i<4;i++){if(!p.nall",i)
@@ -192,10 +192,23 @@ FILLS="""<p class="sub first">Fills</p>
 <div class="brow"><label class="chk"><input type="checkbox" id="fl-ch"> Before a change of scene</label></div>
 <p class="dim hint">Throw a fill, and Fill at the end of the row over the faders, are the same: a fill lands on the first bar line it has room to reach, and the button blinks while it waits. Touch it again before it starts to call it off. Busy thins the fill out or fills it in. A new one is drawn each time, or The last one is kept.</p>
 """
+FILLMORE="""<p class="sub">How a fill is made</p>
+<div class="mix" role="group" aria-label="How a fill is made">
+  <label for="fl-ts">Start</label><input id="fl-ts" type="range" min="0" max="1000" step="1"><output id="fl-ts-o" for="fl-ts"></output>
+  <label for="fl-hd">Hand</label><input id="fl-hd" type="range" min="1" max="8" step="1"><output id="fl-hd-o" for="fl-hd"></output>
+  <label for="fl-gh">Ghosts</label><input id="fl-gh" type="range" min="0" max="1000" step="1"><output id="fl-gh-o" for="fl-gh"></output>
+  <label for="fl-rs">Rise</label><input id="fl-rs" type="range" min="200" max="1000" step="1"><output id="fl-rs-o" for="fl-rs"></output>
+  <label for="fl-rm">Room</label><input id="fl-rm" type="range" min="0" max="80" step="1"><output id="fl-rm-o" for="fl-rm"></output>
+  <label for="fl-ld">Landing</label><input id="fl-ld" type="range" min="1000" max="1600" step="1"><output id="fl-ld-o" for="fl-ld"></output>
+</div>
+<div class="brow"><button type="button" id="fl-def">As they began</button></div>
+<p class="dim hint">These six numbers were fixed until now. A fill is made like this. Its length is cut into runs of a beat or half a bar, and for each a written run is drawn from five, for skin, wood and snare, in ghosts, hits and accents. In a fill of more than one run the early runs are thinned and the last is whole, and accents are kept for the last: Start is the chance a hit of the first run is kept. Busy then takes hits out or puts them in, and Ghosts is how many of those put in are ghosts. Then the hits are dealt round the drums that add, in an order drawn for that fill: Hand is the most steps in a row one drum is given. With Gravity pulling on the hits, each hit is louder than the one before, and Rise is how loud the first is against the last; and a hit that would land nearer than Room to a hit of the drum\'s own is left out. Landing is how much harder the first step after the fill is struck. As they began puts the six back.</p>
+"""
 x=W.index('<div class="ctls">'); W=W[:x]+FILLS+'<p class="sub">Tempo</p>\n'+W[x:]
 y=W.index('id="divs"'); y=W.index('</div></div>',y)+len('</div></div>'); W=W[:y]+'\n  '+khpb+W[y:]
 x=W.index('<div class="mix" role="group" aria-label="The drummer">'); W=W[:x]+'<p class="sub">The drummer</p>\n'+W[x:]
 W=W.replace("explained in the Kit window, and Fill is under Fills, below. Each drum","explained in the Kit window. Each drum")
+W=W+FILLMORE
 s=s[:i]+W+s[j:]
 i=s.index('<section class="win" id="w-kit"'); j=s.index('</section>',i); W=s[i:j]
 one=cut('<p class="sub">One drum</p>','<p class="sub">All of them</p>',False).replace('<p class="sub">One drum</p>','<p class="sub first">One drum</p>')
