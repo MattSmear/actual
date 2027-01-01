@@ -4,6 +4,8 @@
    All the times are in steps, so every row plays the same shape at its own speed.
    esTurn is one turn of a ring in the shape chosen, worked out point by point over two turns so that the start of the turn carries what is left of its end. esCo turns a struck turn into the cosines and sines the oscillator needs, by a Fourier transform of 4096 points, which is as finely as the browsers keep such a wave. esDemo, which each page gives, is the ring the little drawing shows */
 let ES={m:0,a:.03,d:2,s:0,r:2};
+/* each tone's turn: its ring is turned that many steps round, as a drum's ring can be, so the tones do not all swell on the same steps. Nothing sets it. A tone takes the next number the first time it is listed or sounds, 1 for the first, 2 for the next and on, and keeps it (saved with the tone as tu), so taking a tone away leaves the others' rhythms where they were */
+const euTurn=d=>{if(!(d.tu>0)){let m=0;for(const x of dots)if(!x.k&&x.tu>m)m=x.tu;d.tu=m+1}return d.tu},tuIn=(d,t)=>{if(Number.isInteger(t)&&t>0&&t<1e5)d.tu=t;return d};
 const esKey=()=>ES.m?'|'+ES.a.toFixed(3)+','+ES.d.toFixed(3)+','+ES.s.toFixed(3)+','+ES.r.toFixed(3):'',
   esTurn=(P,n,N)=>{const w=new Float32Array(N);
     if(!ES.m){for(let i=0;i<N;i++){const x=i*n/N,j=Math.round(x);w[i]=P[j%n]?.5+.5*Math.cos(2*Math.PI*(x-j)):0}return w}
