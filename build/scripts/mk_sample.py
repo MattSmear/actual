@@ -32,19 +32,21 @@ rep("""async function loopBack(nb){const db=await loopDb();if(!db)return;try{con
   try{let rec=await get();if(rec===undefined)rec=await get('drift-screw-loop');if(rec&&rec.bytes){await takeBytes(rec.bytes,rec.name||'your loop',BEATS[nb]);paintCtl()}}catch(e){}}""")
 
 # ---------------- the sample as the tones' wave ----------------
-rep("const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6]];",
-    "const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['sample','Sample',1]];")
-rep("function setWave(o){if(wave==='organ')",open(P+'scripts/smp.js',encoding='utf-8').read()+"function setWave(o,d){if(wave==='sample'){const w=d?smpWave(d):null;if(w)o.setPeriodicWave(w);else{o.type='sine';if(d)d.si=-1}return}if(d)d.si=-1;if(wave==='organ')")
+rep("const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['string','String',1]];",
+    "const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['string','String',1],['sample','Sample',1]];")
+rep("function setWave(o){if(wave==='string'){o.type='sine';return}if(wave==='organ')",open(P+'scripts/smp.js',encoding='utf-8').read()+"function setWave(o,d){if(wave==='sample'){const w=d?smpWave(d):null;if(w)o.setPeriodicWave(w);else{o.type='sine';if(d)d.si=-1}return}if(d)d.si=-1;if(wave==='string'){o.type='sine';return}if(wave==='organ')")
 rep("d.a=ctx.createOscillator();setWave(d.a);d.a.frequency.value=f;","d.a=ctx.createOscillator();setWave(d.a,d);d.a.frequency.value=f;")
-rep("i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}","i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a,d)}}")
+rep("strAll();else for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}","strAll();else for(const d of dots){d.mx=0;if(d.a)setWave(d.a,d)}}")
 rep("peaks();bufSend();texSend();kitCut()}","peaks();bufSend();texSend();kitCut();smpNew()}")
 # Place is kept with the waveform, in the save and in each scene
 rep("depth,wander,resetN,wave,es:esOut(),","depth,wander,resetN,wave,sa:+sAt.toFixed(3),es:esOut(),")
 rep("if(WAVES.some(w=>w[0]===q.wave))wave=q.wave;","if(WAVES.some(w=>w[0]===q.wave))wave=q.wave;sAt=n(q.sa,sAt,0,1);")
 rep("const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),sa:+sAt.toFixed(3),")
 rep("if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;","if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;sAt=num('sa',0,1,sAt);")
-rep('<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div></div>',
-    '<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div><p class="dim" id="smp-msg" hidden></p><p class="dim hint">Sample takes each tone\'s wave from the loop in the Kit window, which can be a file or what the microphone heard: one cycle of the sound, cut where it has a pitch, and played round and round at the tone\'s own pitch. A voice sung or spoken low comes out dark and large; the same voice on a high tone comes out small and bright. Until there is a loop of your own, the tones stay sines.</p></div>\n'
+rep('<p class="dim" id="str-msg" hidden></p>',
+    '<p class="dim" id="str-msg" hidden></p><p class="dim" id="smp-msg" hidden></p><p class="dim hint">Sample takes each tone\'s wave from the loop in the Kit window, which can be a file or what the microphone heard: one cycle of the sound, cut where it has a pitch, and played round and round at the tone\'s own pitch. A voice sung or spoken low comes out dark and large; the same voice on a high tone comes out small and bright. Until there is a loop of your own, the tones stay sines.</p>')
+rep('Colour bends the string\'s pitch a little.</p></div>',
+    'Colour bends the string\'s pitch a little.</p></div>\n'
     '  <div class="ctl" id="smp-ctl" hidden><label for="smp-at">Place</label><output id="smp-at-o" for="smp-at"></output><input type="range" id="smp-at" min="0" max="1000" step="1"><p class="dim hint">Place is where in the sound the first tone\'s cycle is cut, so sliding it goes through the sound\'s vowels. Each tone cuts its own cycle further on, in the order of their turns, so a chord is several moments of the sound at once.</p></div>')
 
 # ---------------- the microphone ----------------

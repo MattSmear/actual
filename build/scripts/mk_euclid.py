@@ -89,6 +89,33 @@ rep("this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,rt,o
 # for the tests
 rep("scene:()=>plI,tpOff:()=>tpOff,","scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,es:()=>ES,depth:()=>depth,amFlip,")
 
+# ---------------- the waveform String: each tone a Karplus-Strong string (tstr.js), tuned by the tone's own oscillator and picked by its own swell ----------------
+rep("const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6]];",
+    "const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['string','String',1]];")
+rep("function setWave(o){if(wave==='organ')","function setWave(o){if(wave==='string'){o.type='sine';return}if(wave==='organ')")
+rep("/* the same classes, handed to the audio thread as text */",open(P+'scripts/tstr.js',encoding='utf-8').read()+"/* the same classes, handed to the audio thread as text */")
+rep("else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});\";",
+    "else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});\"+ToneStr.toString()+\"\\nregisterProcessor('tonestr',class extends AudioWorkletProcessor{constructor(o){super();const p=(o&&o.processorOptions)||{};this.h=new ToneStr(sampleRate,p.f,p.seed);this.dead=false;this.port.onmessage=e=>{const m=e.data;if(m&&m.stop)this.dead=true;else if(m&&m.ask)this.port.postMessage({picks:this.h.picks,f:this.h.ft});else this.h.msg(m)}}process(i,o){const out=o[0]&&o[0][0];if(out)this.h.run((i[0]&&i[0][0])||null,(i[1]&&i[1][0])||null,out,out.length);return!this.dead}});\";")
+# a tone's oscillator goes into its string, and the string goes on where the oscillator went. Where the audio thread is not there, the oscillator goes straight on, as a sine
+rep("d.a.connect(d.ga);d.ga.connect(d.g);d.g.connect(d.an);","strIn(d,f);d.ga.connect(d.g);d.g.connect(d.an);")
+rep("function attach(d,T){if(!ctx||d.a||d.k)return;",
+    "function strIn(d,f){d.ks=d.kt=null;if(wave==='string'&&engine==='audio'){try{const k=new AudioWorkletNode(ctx,'tonestr',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit',processorOptions:{f,seed:(Math.random()*4294967296)>>>0}});d.a.connect(k,0,0);k.connect(d.ga);d.ks=k;return}catch(e){}}d.a.connect(d.ga)}\n"
+    "function strAll(){if(!ctx)return;const T=ctx.currentTime+.03;for(const d of dots)if(!d.k&&d.a){detach(d);attach(d,T)}}\n"
+    "function attach(d,T){if(!ctx||d.a||d.k)return;")
+rep("function detach(d){ampPart(d);","function detach(d){if(d.ks){const k=d.ks,t=d.kt;d.ks=d.kt=null;setTimeout(()=>{try{k.port.postMessage({stop:1});k.disconnect();t&&t.disconnect()}catch(e){}},700)}ampPart(d);")
+# the swell goes to the string as well, before Swell depth, switched over at the very moment a new swell takes over from an old one
+rep("if(d.lfo){const o=d.lfo,g=d.lg;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}\n  d.lfo=d.lg=null;d.sw=null;if(!amRate(d))return;",
+    "if(d.lfo){const o=d.lfo,g=d.lg,k=d.kt;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2);if(k)k.gain.setValueAtTime(0,T)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect();k&&k.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}\n  d.lfo=d.lg=d.kt=null;d.sw=null;if(d.ks)try{d.ks.port.postMessage({lfo:amRate(d)?1:0})}catch(e){}if(!amRate(d))return;")
+rep("o.connect(g);g.connect(d.ga.gain);o.start(T);","o.connect(g);g.connect(d.ga.gain);o.start(T);if(d.ks){const k=ctx.createGain();k.gain.value=0;k.gain.setValueAtTime(1,T);o.connect(k);k.connect(d.ks,0,1);d.kt=k}")
+# choosing String, or leaving it, takes the tones off and puts them back, wired the other way
+rep("i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}",
+    "i=>{const was=wave;wave=WAVES[i][0];if((was==='string')!==(wave==='string'))strAll();else for(const d of dots){d.mx=0;if(d.a)setWave(d.a)}}")
+rep("texReady=engineUp();","texReady=engineUp();texReady.then(()=>{if(wave==='string'&&engine==='audio'&&dots.some(d=>d.a&&!d.ks))strAll()});")
+rep('<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div></div>',
+    '<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div><p class="dim" id="str-msg" hidden></p><p class="dim hint">String makes each tone a plucked string, the string of Karplus and Strong: a loop one cycle of the note long that is filled with a burst of noise and takes a little off its top each time round, so a note starts bright and darkens as it rings. It is picked on the hits of its ring, in Swells or Strikes, and no two picks are alike. Swell depth still says how much the level follows the swell; right down, you hear the picks alone. A tone on the bottom row is picked once and rings on, settling toward a plain tone. Colour bends the string\'s pitch a little.</p></div>')
+rep("\n/* ---------- saving and reloads ---------- */\n","\npaints.push(()=>{const m=$('str-msg'),on=wave==='string'&&(engine==='page'||canThread===false);m.hidden=!on;if(on)setT(m,'String needs the audio thread, which this browser will not start. The tones are sines.')});\n/* ---------- saving and reloads ---------- */\n")
+rep("amFlip,mul:()=>bMul,","amFlip,mul:()=>bMul,ks:d=>!!d.ks,")
+
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
 s=s.replace(m.group(0),'This copy was built '+stamp+'.</p>')

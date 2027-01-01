@@ -25,7 +25,7 @@ for (const [q, vp] of [['', { width: 390, height: 734 }], ['?pagethread', { widt
   await p.goto(O + 'drift-sample/?probe' + (q ? '&' + q.slice(1) : '')); await p.waitForTimeout(900);
   console.log('a first visit:', await p.title(), '| waveforms:', (await p.evaluate(() => [...document.querySelectorAll('#waves button')].map(x => x.textContent))).join(' '), '| loop', JSON.stringify(await p.evaluate(() => __dp.loop())));
   // Sample with no loop of one's own
-  await K.click('power'); await p.waitForTimeout(900); await K.click('b-fuzz'); await p.waitForTimeout(150); await K.chip('waves', 5); await p.waitForTimeout(200);
+  await K.click('power'); await p.waitForTimeout(900); await K.click('b-fuzz'); await p.waitForTimeout(150); await K.chip('waves', 6); await p.waitForTimeout(200);
   console.log('Sample chosen with no loop of your own:', JSON.stringify(await K.txt('smp-msg')), '| Place showing:', await K.shown('smp-ctl'), '| the tones are', (await K.tones()).map(t => t.type).join(' '), '| page', (await K.wide()).join('/'));
   await K.chip('waves', 0); await K.click('b-fuzz'); await K.click('b-kit'); await p.waitForTimeout(200);
   console.log('Kit window: the button reads', JSON.stringify(await K.txt('mic')), '| level before', (await p.evaluate(() => __dp.mg())).toFixed(3), '| page', (await K.wide()).join('/'));

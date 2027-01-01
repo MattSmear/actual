@@ -353,7 +353,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 1 Jan, 11:22.</p>
+<p class="dim" id="build">This copy was built 1 Jan, 14:34.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -507,7 +507,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 <div class="win-h"><span>Timbre</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="fuzz">Close</button></div>
 <p class="dim hint">How a tone sounds, from top to bottom in the order the sound is made: the wave it starts as, what shakes its pitch, how it swells, and the amplifier all the tones go through. Which notes there are is in the Tuning window.</p>
 <div class="ctls">
-  <div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div><p class="dim" id="smp-msg" hidden></p><p class="dim hint">Sample takes each tone's wave from the loop in the Kit window, which can be a file or what the microphone heard: one cycle of the sound, cut where it has a pitch, and played round and round at the tone's own pitch. A voice sung or spoken low comes out dark and large; the same voice on a high tone comes out small and bright. Until there is a loop of your own, the tones stay sines.</p></div>
+  <div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="group" aria-labelledby="wave-l"></div><p class="dim" id="str-msg" hidden></p><p class="dim" id="smp-msg" hidden></p><p class="dim hint">Sample takes each tone's wave from the loop in the Kit window, which can be a file or what the microphone heard: one cycle of the sound, cut where it has a pitch, and played round and round at the tone's own pitch. A voice sung or spoken low comes out dark and large; the same voice on a high tone comes out small and bright. Until there is a loop of your own, the tones stay sines.</p><p class="dim hint">String makes each tone a plucked string, the string of Karplus and Strong: a loop one cycle of the note long that is filled with a burst of noise and takes a little off its top each time round, so a note starts bright and darkens as it rings. It is picked on the hits of its ring, in Swells or Strikes, and no two picks are alike. Swell depth still says how much the level follows the swell; right down, you hear the picks alone. A tone on the bottom row is picked once and rings on, settling toward a plain tone. Colour bends the string's pitch a little.</p></div>
   <div class="ctl" id="smp-ctl" hidden><label for="smp-at">Place</label><output id="smp-at-o" for="smp-at"></output><input type="range" id="smp-at" min="0" max="1000" step="1"><p class="dim hint">Place is where in the sound the first tone's cycle is cut, so sliding it goes through the sound's vowels. Each tone cuts its own cycle further on, in the order of their turns, so a chord is several moments of the sound at once.</p></div>
 </div>
 
@@ -1262,8 +1262,42 @@ class Sp12{
       oL[i]=xl+(o[1]-xl)*wet;oR[i]=xr+(o[3]-xr)*wet}
     this.ph=ph;this.env=env}
 }
+/* One string for one tone: the waveform String.
+   It is the string of the two guitars above, which is Karplus and Strong's: a loop of delay one cycle of the note long, with a little of the top taken off each time round. A pick fills the loop with a burst of noise, and the loop turns the burst into a note that rings and darkens.
+   The burst is the guitars' too: noise with less in it the higher it goes, picked a quarter of the way along the string, and never the same twice.
+   The string has two inputs and needs nothing said to it about pitch or rhythm.
+     The first is the tone's own oscillator, as a sine. The string measures how long that sine takes from one upward crossing of nothing to the next, and is that long. So it is in tune with the square to a hair, and follows a path, a travelling origin, Wander and the tuning as the oscillator would.
+     The second is the tone's own swell, before Swell depth. Where the swell stops rising, the string is picked. So it is picked on the hits of its ring, in Swells or Strikes, on its own turn, and Swell depth is left to say how much the level follows the swell as well.
+   A tone that does not swell (the bottom row) is picked once and left to ring. There the loop gives back exactly what it takes from the note's own pitch, and no more, so that pitch rings on for as long as the page is open while everything above it goes, fastest at the top: over a minute or so the string settles toward a plain tone, which keeps the drone. (Giving back would also let a standing offset creep up, so the loop's average is taken out as it goes.) A tone that swells rings for about six seconds if it is not picked again. */
+class ToneStr{
+  constructor(sr,f,seed){this.sr=sr;this.b=new Float32Array(8192);this.tmp=new Float32Array(8192);this.w=0;this.z=0;this.ft=f>12?f:110;this.fc=this.ft;this.pk=0;this.seed=(seed>>>0)||0x9e3779b9;
+    this.lfo=-1;this.todo=0;this.dc=0;this.g=1;this.x1=0;this.cr=-1;this.n=0;this.hi=0;this.lo=0;this.st=0;this.base=0;this.top=0;this.flat=0;this.got=false;this.picks=0}
+  rnd(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed=x||0x9e3779b9;return x/2147483648-1}
+  msg(o){if(o&&o.lfo!=null){const v=o.lfo?1:0;if(v!==this.lfo){this.lfo=v;if(!v)this.todo=.85}}}
+  pick(vel){const b=this.b,M=b.length-1,sr=this.sr,N=Math.max(8,Math.min(8000,Math.round(sr/this.fc))),pos=Math.max(1,Math.round(N*.26)),t=this.tmp,a=Math.min(.98,1-Math.exp(-6.2832*this.fc*(.6+1.4*vel)/sr));
+    let lp=0,m=0;for(let k=0;k<N;k++){lp+=a*(this.rnd()-lp);t[k]=lp;m+=lp}m/=N;
+    let e=0;for(let k=N-1;k>=0;k--){t[k]=(t[k]-m)-(t[(k-pos+N)%N]-m);e+=t[k]*t[k]}
+    const sc=.4*vel/Math.sqrt(e/N+1e-12),w=this.w;for(let k=0;k<N;k++){const i=(w-N+k)&M;b[i]=b[i]*.3+t[k]*sc}
+    this.z=b[(w-N-1)&M];this.pk=1;this.picks++}
+  /* a: the tone's sine, e: its swell, either of which may be missing; out: the string */
+  run(a,e,out,n){const sr=this.sr,b=this.b,M=b.length-1,sh=.3,kR=1/(4*sr),dr=this.lfo===0,rho=dr?1:Math.pow(10,-3/(this.fc*6)),kd=1/(2*sr),kg=1/(1.5*sr),OUT=.6;let w=this.w,z=this.z,fc=this.fc,pk=this.pk,dc=this.dc,g=this.g;
+    if(this.todo){this.pick(this.todo*(1+.1*this.rnd()));this.todo=0;z=this.z;pk=this.pk}
+    for(let i=0;i<n;i++){
+      if(a){const x=a[i],x1=this.x1;if(x1<0&&x>=0){const tc=this.n+i-1+x1/(x1-x);if(this.cr>=0){const per=tc-this.cr;if(per>8&&per<8000)this.ft+=(sr/per-this.ft)*(1-Math.exp(-per/(.025*sr)))}this.cr=tc}this.x1=x}
+      if(e&&this.lfo!==0){const v=e[i];if(!this.got){this.got=true;this.hi=this.lo=this.base=this.top=v}
+        if(v>this.hi)this.hi=v;else this.hi+=(v-this.hi)*kR;if(v<this.lo)this.lo=v;else this.lo+=(v-this.lo)*kR;const H=.15*(this.hi-this.lo);
+        if(!this.st){if(v<this.base)this.base=this.top=v;if(v>this.top){this.top=v;this.flat=0}else if(H>1e-5&&this.top-this.base>=H&&++this.flat>=3){this.w=w;this.z=z;this.fc=fc;this.pick(1+.1*this.rnd());z=this.z;pk=this.pk;this.st=1;this.base=v}}
+        else{if(v<this.base)this.base=v;else if(v>this.base+.5*H){this.st=0;this.top=v;this.flat=0}}}
+      fc+=(this.ft-fc)*.0015;
+      if(pk>1e-6){const x=w-sr/fc+sh,xi=Math.floor(x),et=x-xi,v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*et;let y=rho*(v+(z-v)*sh);
+        if(dr){const c=1-Math.cos(6.283185307*fc/sr);y/=Math.sqrt((1-2*sh*(1-sh)*c)*(1-2*et*(1-et)*c));dc+=kd*(y-dc);y-=dc*kd*200}
+        z=v;b[w&M]=y;w=(w+1)&M;g+=kg*((dr?Math.max(1,Math.min(8,.7/(pk*OUT+1e-9))):1)-g);out[i]=y*OUT*g;const ay=y<0?-y:y;pk=ay>pk?ay:pk*.99995}   /* left to ring, it is brought up as it settles, so a tone that has become plain is as loud as a plain tone */
+      else{out[i]=0;w=(w+1)&M}}
+    this.n+=n;if(this.n>1e9){this.n-=1e9;if(this.cr>=0)this.cr-=1e9}
+    this.w=w;this.z=z;this.fc=fc;this.pk=pk;this.dc=dc;this.g=g}
+}
 /* the same classes, handed to the audio thread as text */
-const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});"+Rings.toString()+"\nregisterProcessor('rings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Rings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>3)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate,c[2],c[3]);return true}});"+Sp12.toString()+"\nregisterProcessor('sp12',class extends AudioWorkletProcessor{constructor(){super();this.h=new Sp12(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const a=i[0],c=o[0];if(c&&c.length>1){if(a&&a.length)this.h.run(a[0],a[1]||a[0],c[0],c[1],c[0].length);else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});";
+const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});"+Rings.toString()+"\nregisterProcessor('rings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Rings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>3)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate,c[2],c[3]);return true}});"+Sp12.toString()+"\nregisterProcessor('sp12',class extends AudioWorkletProcessor{constructor(){super();this.h=new Sp12(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const a=i[0],c=o[0];if(c&&c.length>1){if(a&&a.length)this.h.run(a[0],a[1]||a[0],c[0],c[1],c[0].length);else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});"+ToneStr.toString()+"\nregisterProcessor('tonestr',class extends AudioWorkletProcessor{constructor(o){super();const p=(o&&o.processorOptions)||{};this.h=new ToneStr(sampleRate,p.f,p.seed);this.dead=false;this.port.onmessage=e=>{const m=e.data;if(m&&m.stop)this.dead=true;else if(m&&m.ask)this.port.postMessage({picks:this.h.picks,f:this.h.ft});else this.h.msg(m)}}process(i,o){const out=o[0]&&o[0][0];if(out)this.h.run((i[0]&&i[0][0])||null,(i[1]&&i[1][0])||null,out,out.length);return!this.dead}});";
 /* pitch columns, and swell rows as swells per beat */
 /* the notes a column can be. A set is a row of ratios of the base, low to high. The tuning then leaves each on its ratio, or shifts it to the nearest of the piano's twelve equal steps */
 const SETS=[['Small ratios',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[5,2],[3,1]]],['Wider top',[[1,1],[6,5],[5,4],[4,3],[3,2],[5,3],[2,1],[9,4],[5,2],[8,3],[3,1]]],
@@ -1284,7 +1318,7 @@ const AMR=[[0,1,'steady'],[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[3,2,'3/2'],[2,1,'2'
 const AMTXT=['steady','1 swell in 4 beats','1 swell in 2 beats','1 swell a beat','3 swells in 2 beats','2 swells a beat','3 swells a beat','4 swells a beat'];
 const DIVS=[64,128,256],HPB=[[1,2,'1/2'],[1,1,'1'],[2,1,'2']],RESETS=[4,8,16,32,0],HEADNS=[4,8,16,32,64,128];
 const FMR=[[.5,'1/2'],[1,'1'],[2,'2'],[3,'3']],WOBR=[[1,4,'1/4'],[1,2,'1/2'],[1,1,'1'],[2,1,'2'],[3,1,'3'],[4,1,'4']];
-const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['sample','Sample',1]];
+const WAVES=[['sine','Sine',1],['triangle','Triangle',1.1],['square','Square',.38],['sawtooth','Saw',.42],['organ','Organ',.6],['string','String',1],['sample','Sample',1]];
 const HEADS=[['still','Still'],['circle','Circle'],['roam','Roam'],['loop','My path']];
 const MAXD=6,TOP=8,BOTPAD=42,BLO=60,BHI=440,ROOM=4,EAR=.09,CS=343;
 const baseTo=x=>Math.round(BLO*Math.pow(BHI/BLO,x)/5)*5,   /* the base goes in steps of 5 Hz */
@@ -1440,7 +1474,7 @@ function smpSay(){const T=wave==='sample'?smpTab():null;if(T)setT($('smp-at-o'),
 function smpPaint(){const on=wave==='sample',T=on?smpTab():null;$('smp-ctl').hidden=!T;$('smp-msg').hidden=!(on&&!T);
   if(on&&!T)setT($('smp-msg'),smpHave()?'No place in this sound could be cut into a cycle. The tones are sines.':'No sample yet. In the Kit window, use Microphone, or set Sounds to Loop and load a file. The tones are sines until then.');
   if(T){$('smp-at').value=Math.round(sAt*1000);smpSay()}}
-function setWave(o,d){if(wave==='sample'){const w=d?smpWave(d):null;if(w)o.setPeriodicWave(w);else{o.type='sine';if(d)d.si=-1}return}if(d)d.si=-1;if(wave==='organ'){if(!organW)organW=ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.5,.33,.25,0,.12]));o.setPeriodicWave(organW)}else o.type=wave}
+function setWave(o,d){if(wave==='sample'){const w=d?smpWave(d):null;if(w)o.setPeriodicWave(w);else{o.type='sine';if(d)d.si=-1}return}if(d)d.si=-1;if(wave==='string'){o.type='sine';return}if(wave==='organ'){if(!organW)organW=ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.5,.33,.25,0,.12]));o.setPeriodicWave(organW)}else o.type=wave}
 /* a cosine that starts at any point of its cycle: phi=0 starts at the peak */
 function waveAt(phi){const c=Math.cos(phi),s=Math.sin(phi);if(Math.abs(s)<1e-6&&c>0)return cosW;return ctx.createPeriodicWave(new Float32Array([0,c]),new Float32Array([0,-s]))}
 function ears(sx,sy,lx,ly,a){const rx=Math.cos(a),ry=Math.sin(a),dx=sx-lx,dy=sy-ly,d=Math.hypot(dx,dy),dL=Math.hypot(dx+EAR*rx,dy+EAR*ry),dR=Math.hypot(dx-EAR*rx,dy-EAR*ry),s=d>1e-6?(dx*rx+dy*ry)/d:0,gd=.8*clamp(1/Math.max(d,1e-6),.18,2);
@@ -1504,19 +1538,21 @@ function euPaint(){for(const[id,R]of[['eu',EU],['be',BE]]){const a=$(id+'-k'),b=
 const amRate=d=>{const a=rowOf(d.r).a;return a[0]/a[1]},amFlip=d=>rowOf(d.r).neg?.5:0;
 const lfoF=d=>fbCur*amRate(d)*(1+d.dev)/EU.n;
 function lfoStart(d,T){
-  if(d.lfo){const o=d.lfo,g=d.lg;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}
-  d.lfo=d.lg=null;d.sw=null;if(!amRate(d))return;
+  if(d.lfo){const o=d.lfo,g=d.lg,k=d.kt;try{g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(0,T,.012);o.stop(T+.2);if(k)k.gain.setValueAtTime(0,T)}catch(e){}setTimeout(()=>{try{o.disconnect();g.disconnect();k&&k.disconnect()}catch(e){}},Math.max(0,T-ctx.currentTime)*1000+500)}
+  d.lfo=d.lg=d.kt=null;d.sw=null;if(d.ks)try{d.ks.port.postMessage({lfo:amRate(d)?1:0})}catch(e){}if(!amRate(d))return;
   const o=ctx.createOscillator(),g=ctx.createGain();o.setPeriodicWave(euWave(frac((amRate(d)*beatPos(T)+amFlip(d)-euTurn(d))/EU.n)));o.frequency.value=lfoF(d);d.devA=d.dev;
-  g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth,T,.012);o.connect(g);g.connect(d.ga.gain);o.start(T);d.lfo=o;d.lg=g;d.lfoT=T;d.sw={T,p:frac(amRate(d)*(beatPos(T)-K0)+amFlip(d)),f:lfoF(d)}}
+  g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth,T,.012);o.connect(g);g.connect(d.ga.gain);o.start(T);if(d.ks){const k=ctx.createGain();k.gain.value=0;k.gain.setValueAtTime(1,T);o.connect(k);k.connect(d.ks,0,1);d.kt=k}d.lfo=o;d.lg=g;d.lfoT=T;d.sw={T,p:frac(amRate(d)*(beatPos(T)-K0)+amFlip(d)),f:lfoF(d)}}
+function strIn(d,f){d.ks=d.kt=null;if(wave==='string'&&engine==='audio'){try{const k=new AudioWorkletNode(ctx,'tonestr',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit',processorOptions:{f,seed:(Math.random()*4294967296)>>>0}});d.a.connect(k,0,0);k.connect(d.ga);d.ks=k;return}catch(e){}}d.a.connect(d.ga)}
+function strAll(){if(!ctx)return;const T=ctx.currentTime+.03;for(const d of dots)if(!d.k&&d.a){detach(d);attach(d,T)}}
 function attach(d,T){if(!ctx||d.a||d.k)return;const f=fOf(d);
   d.a=ctx.createOscillator();setWave(d.a,d);d.a.frequency.value=f;d.ga=ctx.createGain();d.g=ctx.createGain();d.ga.gain.value=0;
   d.an=ctx.createAnalyser();d.an.fftSize=1024;d.buf=new Float32Array(1024);
   d.dl=ctx.createDelay(.1);d.dr=ctx.createDelay(.1);d.gl=ctx.createGain();d.gr=ctx.createGain();
-  d.a.connect(d.ga);d.ga.connect(d.g);d.g.connect(d.an);
+  strIn(d,f);d.ga.connect(d.g);d.g.connect(d.an);
   const pl=ampJoin(d);pl.connect(d.dl);d.dl.connect(d.gl);d.gl.connect(merger,0,0);pl.connect(d.dr);d.dr.connect(d.gr);d.gr.connect(merger,0,1);
   d.mo=ctx.createOscillator();d.mg=ctx.createGain();d.mo.frequency.value=f*FMR[fmr][0];d.mg.gain.value=0;d.mo.connect(d.mg);d.mg.connect(d.a.frequency);wobSum.connect(d.a.detune);
   d.a.start();d.mo.start();lfoStart(d,T)}
-function detach(d){ampPart(d);const n=[d.a,d.mo,d.lfo,d.ga,d.g,d.an,d.dl,d.dr,d.gl,d.gr,d.mg,d.lg],a=d.a;d.a=d.mo=d.lfo=d.ga=d.g=d.an=d.dl=d.dr=d.gl=d.gr=d.mg=d.lg=null;if(!n[0])return;
+function detach(d){if(d.ks){const k=d.ks,t=d.kt;d.ks=d.kt=null;setTimeout(()=>{try{k.port.postMessage({stop:1});k.disconnect();t&&t.disconnect()}catch(e){}},700)}ampPart(d);const n=[d.a,d.mo,d.lfo,d.ga,d.g,d.an,d.dl,d.dr,d.gl,d.gr,d.mg,d.lg],a=d.a;d.a=d.mo=d.lfo=d.ga=d.g=d.an=d.dl=d.dr=d.gl=d.gr=d.mg=d.lg=null;if(!n[0])return;
   try{n[4].gain.setTargetAtTime(0,ctx.currentTime,.05);for(let i=0;i<3;i++)if(n[i])n[i].stop(ctx.currentTime+.4)}catch(e){}
   setTimeout(()=>{try{wobSum.disconnect(a.detune)}catch(e){}for(const x of n)try{x&&x.disconnect()}catch(e){}},700)}
 
@@ -2348,7 +2384,7 @@ function build(){
   shEnv=ctx.createWaveShaper();shPit=ctx.createWaveShaper();kLvlG=ctx.createGain();kLvlG.gain.value=kOn?1.3*kLvl*kLvl:0;kPitG=ctx.createGain();kPitG.gain.value=kf();
   shEnv.connect(kLvlG);kLvlG.connect(kVca.gain);shPit.connect(kPitG);kPitG.connect(kOsc.frequency);
   kickCurves();kOsc.start(T0);sawStart(T0);wobStart(T0);
-  for(const d of dots)attach(d,T0);ctx.onstatechange=paintPower;texReady=engineUp();return true;
+  for(const d of dots)attach(d,T0);ctx.onstatechange=paintPower;texReady=engineUp();texReady.then(()=>{if(wave==='string'&&engine==='audio'&&dots.some(d=>d.a&&!d.ks))strAll()});return true;
 }
 function start(){
   clearTimeout(stopTimer);userStopped=false;
@@ -2417,7 +2453,7 @@ const swKeep=(d,t)=>{const w=d.sw;if(w){w.p=frac(w.p+w.f*(t-w.T));w.T=t;w.f=lfoF
 function swSend(now,run){if(!run||!rngPost||now-swAt<.08)return;const a=[];for(const d of dots){if(d.k||!d.a)continue;const w=d.sw;a.push(w?[+w.f.toFixed(5),+w.p.toFixed(5),+w.T.toFixed(4)]:[0,0,0])}
   const sig=resetN+'/'+bMul+JSON.stringify(a);if(sig===swLast&&now-swAt<2)return;swLast=sig;swAt=now;rngPost({sw:a,rn:resetN,mu:bMul})}
 /* for the tests, and only when the address asks for it: a look at the tones and the clock from outside */
-if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,es:()=>ES,depth:()=>depth,amFlip,mul:()=>bMul,smp:()=>smpTab(),sAt:()=>sAt,wave:()=>wave,kit:()=>kitOn,mg:()=>master?master.gain.value:null,loop:()=>({own:lOwn,name:lName,n:srcL?srcL.length:0,sr:srcSR}),hits:()=>KIT?KIT.sl.length:0,cyc:i=>{const T=smpTab();if(!T||!T.fr[i])return null;const c=smpCycle(srcL,srcR||srcL,srcSR,T.fr[i],T.voiced);return{re:Array.from(c.re),im:Array.from(c.im),P:c.P,K:c.K,H:c.H}},geo:()=>({NC,NR,TOP,BOTPAD}),place};
+if(/[?&]probe\b/.test(location.search))window.__dp={dots:()=>dots,beat:()=>ctx?beatPos(ctx.currentTime):0,fb:()=>fbCur,amRate,fOf,rt:()=>BRT[bRt],scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,es:()=>ES,depth:()=>depth,amFlip,mul:()=>bMul,smp:()=>smpTab(),sAt:()=>sAt,wave:()=>wave,kit:()=>kitOn,mg:()=>master?master.gain.value:null,loop:()=>({own:lOwn,name:lName,n:srcL?srcL.length:0,sr:srcSR}),hits:()=>KIT?KIT.sl.length:0,cyc:i=>{const T=smpTab();if(!T||!T.fr[i])return null;const c=smpCycle(srcL,srcR||srcL,srcSR,T.fr[i],T.voiced);return{re:Array.from(c.re),im:Array.from(c.im),P:c.P,K:c.K,H:c.H}},ks:d=>!!d.ks,geo:()=>({NC,NR,TOP,BOTPAD}),place};
 function tick(dt){
   const now=ctx?ctx.currentTime:0,run=ctx&&playing&&ctx.state==='running';
   if(run){if(now>=clockBusy&&(base!==aBase||div!==aDiv||kOct!==aOct||kHpb!==aHpb))applyClock(now);if(now>=clockBusy)resets(now)}
@@ -2711,6 +2747,7 @@ function paintTakes(){
 $('rec').addEventListener('click',()=>{mrec?recStop():recStart()});
 $('recvid').addEventListener('click',()=>{recVid=!recVid;paintCtl();touch()});
 
+paints.push(()=>{const m=$('str-msg'),on=wave==='string'&&(engine==='page'||canThread===false);m.hidden=!on;if(on)setT(m,'String needs the audio thread, which this browser will not start. The tones are sines.')});
 /* ---------- the microphone ----------
    Microphone, in the Kit window, listens for up to 30 seconds and makes what it heard the loop, as if a file had been loaded: the drums are cut from it and the tones take their wave from it.
    The sound is taken as plain numbers through a sound context of its own and written as a WAV, so no codec stands between the voice and the cycle cut from it. That context is made in the touch itself, before the browser has answered about the microphone, because a phone lets a page start sound only from a touch.
@@ -2804,7 +2841,7 @@ function boot(data){
   $('cl-fr').addEventListener('change',ev=>{CL[dSel].fr=ev.target.checked?1:0;paintOut();touch()});for(const[id,f]of [['cl-st',x=>{CL[dSel].st=x}],['cl-rp',x=>{CL[dSel].rp=x}],['cl-acc',x=>{cAcc=x}],['kit-spd',x=>{kSpd=x}]])$(id).addEventListener('input',ev=>{f(+ev.target.value/1000);paintOut();touch()});
   flInit();bInit();
   paints.push(chips('divs',DIVS,x=>String(x),()=>div,i=>{div=i}),chips('kocts',[1,2,3,4],x=>String(x),()=>kOct-1,i=>{kOct=i+1}),chips('khpbs',HPB,x=>x[2],()=>kHpb,i=>{kHpb=i}),
-    chips('waves',WAVES,x=>x[1],()=>WAVES.findIndex(w=>w[0]===wave),i=>{wave=WAVES[i][0];for(const d of dots){d.mx=0;if(d.a)setWave(d.a,d)}}),
+    chips('waves',WAVES,x=>x[1],()=>WAVES.findIndex(w=>w[0]===wave),i=>{const was=wave;wave=WAVES[i][0];if((was==='string')!==(wave==='string'))strAll();else for(const d of dots){d.mx=0;if(d.a)setWave(d.a,d)}}),
     chips('resets',RESETS,x=>x?x+' beats':'never',()=>RESETS.indexOf(resetN),i=>{resetN=RESETS[i];nextResetK=0}),
     chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('wobrs',WOBR,x=>x[2],()=>wobr,i=>{wobr=i;if(ctx)wobStart(ctx.currentTime+.03)}),
     chips('putk',['Tone','Break'],x=>x,()=>putK,i=>{putK=i}),chips('lbeatsc',BEATS,x=>String(x),()=>lBeats,i=>{lBeats=i;texSend()}),chips('lbpks',BPKS,x=>x[2],()=>lBpk,i=>{lBpk=i;texSend()}),
