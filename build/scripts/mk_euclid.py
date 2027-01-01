@@ -116,9 +116,44 @@ rep('<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="g
 rep("\n/* ---------- saving and reloads ---------- */\n","\npaints.push(()=>{const m=$('str-msg'),on=wave==='string'&&(engine==='page'||canThread===false);m.hidden=!on;if(on)setT(m,'String needs the audio thread, which this browser will not start. The tones are sines.')});\n/* ---------- saving and reloads ---------- */\n")
 rep("amFlip,mul:()=>bMul,","amFlip,mul:()=>bMul,ks:d=>!!d.ks,")
 
+# ---------------- the deal: the swells' ring as one line, its hits dealt round the tones (deal.js) ----------------
+# Drift euclid yoked has no one ring to deal, so it is made from the page as it stands here, before the deal goes in
+NODEAL=s
+rep("/* each tone: one oscillator, its loudness swelled by a clock-locked turn of the swells' ring */",open(P+'scripts/deal.js',encoding='utf-8').read()+"/* each tone: one oscillator, its loudness swelled by a clock-locked turn of the swells' ring, or of the cycle it is dealt */")
+# a tone's swell oscillator turns once for the whole cycle it is dealt
+rep("const lfoF=d=>fbCur*amRate(d)*(1+d.dev)/EU.n;","const lfoF=d=>fbCur*amRate(d)*(1+d.dev)/(d.dq?d.dq.L:EU.n);")
+rep("d.lfo=d.lg=d.kt=null;d.sw=null;if(d.ks)try{","d.lfo=d.lg=d.kt=null;d.sw=null;d.dq=null;if(d.ks)try{")
+rep("o.setPeriodicWave(euWave(frac((amRate(d)*beatPos(T)+amFlip(d)-euTurn(d))/EU.n)));o.frequency.value=lfoF(d);d.devA=d.dev;",
+    "d.dq=DL.on?dlCo(d):null;o.setPeriodicWave(d.dq?dlWave(d,T):euWave(frac((amRate(d)*beatPos(T)+amFlip(d)-euTurn(d))/EU.n)));o.frequency.value=lfoF(d);d.devA=d.dev;")
+rep("d.ga.gain.setTargetAtTime(d.amp*(1-am*(1-euMu())),now,.05);","d.ga.gain.setTargetAtTime(d.amp*(1-am*(1-(d.dq?d.dq.mu:euMu()))),now,.05);")
+rep("W=wanderPct(),I=fmIdx();voiceSend();","W=wanderPct(),I=fmIdx();voiceSend();dlTick();")
+# kept in the scene and in the save
+rep("wave,es:esOut(),","wave,es:esOut(),dl:dlOut(),",s.count("wave,es:esOut(),"))
+rep("const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),dl:dlOut(),")
+rep("if(euIn(q.eu))euApply();esIn(q.es);","if(euIn(q.eu))euApply();esIn(q.es);dlIn(q.dl);")
+rep("if(s)euIn(s.eu);if(s)esIn(s.es);","if(s)euIn(s.eu);if(s)esIn(s.es);if(s)dlIn(s.dl);")
+# the controls, under the strike's sliders
+rep('  <div class="ctl es-x" hidden><label for="es-r">Release</label><output id="es-r-o" for="es-r"></output><input type="range" id="es-r" min="0" max="1000" step="1"></div>',
+    '  <div class="ctl es-x" hidden><label for="es-r">Release</label><output id="es-r-o" for="es-r"></output><input type="range" id="es-r" min="0" max="1000" step="1"></div>\n'
+    '  <div><span id="dl-l">The hits go to</span><div class="chips" id="dlc" role="group" aria-labelledby="dl-l"></div>'
+    '<svg id="dl-pic" viewBox="0 0 320 4" width="100%" role="img" aria-label="Which tone has each hit: a row for each tone, highest at the top, over one round of the deal"></svg><p class="dim" id="dl-say"></p>'
+    '<p class="dim hint">Every tone: each tone plays every hit of the ring. Dealt round: the ring is one line, and its hits are dealt round the tones as a fill\'s are round the drums, a hand of steps to one tone and then the next, so the chord speaks as a melody. Hand is how many steps one tone holds before the next takes over; at 1 step every hit goes to the next tone. Deal again draws another order for the tones. Tones on one row share the line and sound one at a time; tones on other rows take their hands on their own clock. A steady tone is left out of the deal and drones on. The drawing is who has each hit, highest tone at the top.</p></div>\n'
+    '  <div class="ctl dl-x" hidden><label for="dl-h">Hand</label><output id="dl-h-o" for="dl-h"></output><input type="range" id="dl-h" min="1" max="8" step="1"></div>\n'
+    '  <div class="dl-x" hidden><button type="button" id="dl-new">Deal again</button></div>')
+rep("chips('esmc',['Swells','Strikes'],x=>x,()=>ES.m,i=>{ES.m=i;esApply()}),","chips('esmc',['Swells','Strikes'],x=>x,()=>ES.m,i=>{ES.m=i;esApply()}),chips('dlc',['Every tone','Dealt round'],x=>x,()=>DL.on,i=>{DL.on=i}),dlPaint,")
+rep("$('es-s').addEventListener('change',()=>go(1));$('depth').addEventListener('input',()=>esDraw())}",
+    "$('es-s').addEventListener('change',()=>go(1));$('depth').addEventListener('input',()=>esDraw())}\n"
+    "$('dl-h').addEventListener('input',e=>{DL.h=clamp(Math.round(+e.target.value),1,8);dlPaint();touch()});$('dl-new').addEventListener('click',()=>{dlAgain();dlPaint();touch()});")
+rep(".es-x[hidden]{display:none!important}",".es-x[hidden],.dl-x[hidden]{display:none!important}#dl-pic{display:block;margin:8px 0 2px}#dl-say{margin:4px 0 0}#dl-say:empty{display:none}#dl-new{min-height:38px;margin-top:4px}",s.count(".es-x[hidden]{display:none!important}"))
+# the list of tones says each one's hand
+rep("(w.i?', turn '+d.tu:'')","(w.i?(DL.on?dlSay(d):', turn '+d.tu):'')")
+rep("amFlip,mul:()=>bMul,ks:d=>!!d.ks,","amFlip,mul:()=>bMul,ks:d=>!!d.ks,dl:()=>DL,dlOrd:()=>dlOrd().map(d=>d.id),dq:d=>d.dq?{L:d.dq.L,p:d.dq.p,T:d.dq.T,mu:d.dq.mu,Q:Array.from(d.dq.Q)}:null,")
+
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m
 s=s.replace(m.group(0),'This copy was built '+stamp+'.</p>')
 os.makedirs(P+'drift-euclid',exist_ok=True)
 open(P+'drift-euclid/index.html','w',encoding='utf-8').write(s)
+os.makedirs(P+'scripts/out',exist_ok=True)
+open(P+'scripts/out/drift-euclid-nodeal.html','w',encoding='utf-8').write(NODEAL.replace(re.search(r'This copy was built [^<]*?\.</p>',NODEAL).group(0),'This copy was built '+stamp+'.</p>'))
 print('built',len(s))

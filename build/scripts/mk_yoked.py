@@ -3,7 +3,8 @@
 # Made from the built page of Drift euclid, which it leaves as it is.
 import os,re,datetime
 P='/home/claude/'
-s=open(P+'drift-euclid/index.html',encoding='utf-8').read()
+# (the built page as it stands before the deal goes in: `mk_euclid.py` writes it beside the page itself. The deal is of one ring, and here each tone has its own)
+s=open(P+'scripts/out/drift-euclid-nodeal.html',encoding='utf-8').read()
 def rep(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:110])
