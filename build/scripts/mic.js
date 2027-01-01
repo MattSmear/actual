@@ -19,7 +19,7 @@ async function micStart(){
   try{ac=new AC();const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){ac=null}
   try{st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){micBusy=false;micSess(false);try{ac&&ac.close()}catch(e2){}
-    micSay(e&&e.name==='NotFoundError'?'No microphone was found on this device.':inClaude?'Claude did not open the microphone to this page. If it asked just now, say yes and touch Microphone again. In the Claude phone app it cannot be opened: use the page on the site, or load a voice memo as a loop.':'The microphone was not allowed. Allow it for this site in the browser\u2019s settings and touch Microphone again, or load a voice memo as a loop.');return}
+    micSay(inClaude?'Claude did not open the microphone to this page. If it asked just now, say yes and touch Microphone again. In the Claude phone app it cannot be opened: use the page on the site, or load a voice memo as a loop.':e&&e.name==='NotFoundError'?'No microphone was found on this device.':'The microphone was not allowed. Allow it for this site in the browser\u2019s settings and touch Microphone again, or load a voice memo as a loop.');return}
   micBusy=false;
   if(!ac||!ac.createScriptProcessor){for(const t of st.getTracks())try{t.stop()}catch(e){}micSess(false);try{ac&&ac.close()}catch(e){}micSay('This browser cannot take sound from the microphone here. A voice memo loaded as a loop does the same.');return}
   const bufs=[],src=ac.createMediaStreamSource(st),sp=ac.createScriptProcessor(4096,1,1),z=ac.createGain();z.gain.value=0;
