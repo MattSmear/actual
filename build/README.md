@@ -24,13 +24,14 @@ The older pages have their own builders here (`mk_ring.py`, `mk_fuzz.py` and so 
 ## Putting it back in a fresh workspace
 
 Every path in the scripts starts with `/home/claude`.
+8. `mk_sample.py` reads the built page of Drift euclid and puts in `smp.js` (the sample as the tones' wave: `smpScan` finds the places in the loop that have a pitch, `smpCycle` cuts one cycle at a place and gives its overtones, and the page's part gives each tone its cycle by Place and by the tone's turn) and `mic.js` (the Microphone button: the sound taken as plain numbers through a sound context of its own, written as a WAV and handed on as the loop; and the Place slider's listeners). It adds the waveform Sample, keeps the loop in the page's own store `drift-sample-loop` (reading the shared `drift-screw-loop` only when its own holds nothing), and writes `drift-sample/index.html`. Its tests: `smpt.mjs` (no browser: the cutter against made-up voices whose overtones are known) and `psm.mjs` (in Chrome with `--use-file-for-fake-audio-capture`: a made-up voice as the microphone, the kit, each tone's cycle and what its oscillator sounds, Place, a reload, another page's loop, the microphone refused). Its site arguments are in `sample_site_args.txt`.
 
 ```
 git clone https://github.com/MattSmear/actual /home/claude/actual
 mkdir -p /home/claude/scripts /home/claude/drift-bliss-strike /home/claude/drift-monotonous /home/claude/drift-drifter /home/claude/drift-drifted /home/claude/drift-henke
 cp /home/claude/actual/build/scripts/* /home/claude/scripts/
 cp /home/claude/actual/build/base/drift-bliss-strike.html /home/claude/drift-bliss-strike/index.html
-cd /home/claude/scripts && python3 mk_monotonous.py && python3 mk_drifter.py && python3 mk_henke.py && python3 mk_path.py && python3 mk_euclid.py && python3 mk_yoked.py
+cd /home/claude/scripts && python3 mk_monotonous.py && python3 mk_drifter.py && python3 mk_henke.py && python3 mk_path.py && python3 mk_euclid.py && python3 mk_yoked.py && python3 mk_sample.py
 ```
 
 If the workspace has another home, change the prefix in the scripts in one pass.

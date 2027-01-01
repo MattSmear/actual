@@ -306,6 +306,18 @@ Drift drifter with every drum and the bass put through a sample cell of its own,
 
 It installs to a home screen the same way, from `/drift-henke/`.
 
+## Drift sample
+
+Drift euclid with a microphone, and with a sound of your own as the tones' wave, in `drift-sample/`. Drift euclid is as it was. A first visit starts from Drift euclid as it was left, or from Drift path. Made 1 Jan 2027.
+
+- **Microphone**, the first thing in the Kit window, listens for up to 30 seconds; touch it again to end. The page goes quiet while it listens, so it does not record itself. What it heard becomes the loop, as if a file had been loaded: Sounds goes to Loop, so the drums are cut from it, and the tones' waveform goes to Sample. Nothing is sent anywhere.
+- **Sample**, a sixth waveform in the Timbre window, gives each tone one cycle of the loop, cut where the sound has a pitch and played round and round at the tone's own pitch. The loop can be what the microphone heard or a file loaded with Load a loop. Until there is a loop of your own the tones stay sines.
+- **Place**, under the waveforms when Sample is chosen, is where in the sound the first tone's cycle is cut. Each tone cuts its own further on, a seventh of the places for each step of its turn, so a chord is several moments of the sound at once. Place is kept in each scene.
+- How a cycle is found: every 25 ms the page asks how well the sound matches itself a little later, at every lag from 1/500 to 1/60 of a second. Where it matches well the sound has a pitch, and the lag is its cycle. Up to four cycles in a row are laid over each other, the step where the end does not meet the start is taken out, and overtones above 8 kHz in the sound as it was are left out, so breath does not become hiss. Every cycle is brought to the same strength. A sound with no pitch anywhere, such as a drum loop, gives its loudest places with a set cycle, and the page says no pitch was found.
+- The recording is taken as plain numbers and written as a WAV, so no codec stands between the voice and its cycle. A loop kept on this page is the page's own (`drift-sample-loop`); the other Drift pages share theirs, which this page reads on a first visit and never writes.
+- Inside the Claude phone app a page is given no microphone; there the page says so, and a voice memo loaded as a loop does the same.
+- Measured, not heard, with made-up voices whose overtones are known. Without a browser: the cycle's length found within 0.03% and the cut cycle's overtones within 0.1% of the strongest for five held vowels; for a rough voice with breath under it, within 2.2% at the middle place and 15% at the worst. In Chrome at phone size, with a made-up voice standing in for the microphone: the recording became the loop and the kit, each tone's oscillator sounded its cycle's overtones within about 1 dB, the page's level was at nothing while it listened, and the voice was there after a reload. Not tried on a phone's own microphone.
+
 ## Drift euclid yoked
 
 Drift euclid with rhythm yoked to pitch, in `drift-euclid-yoked/`. For its first half hour the page was called Euclid yoked, in `euclid-yoked/`; a save left there is taken up on a first visit. Drift euclid is as it was. A first visit starts from Drift euclid as it was left, or from Drift path. Made 31 Dec 2026.

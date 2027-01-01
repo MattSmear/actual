@@ -1,0 +1,2 @@
+Sample
+Talk or sing into the microphone, or load a sound: the drums are cut from it and the drone tones take their waveform from it, one cycle each, with Euclidean swells, five drums and a bass.
