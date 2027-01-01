@@ -20,7 +20,7 @@ rep("return'drift-path-take-'","return'drift-euclid-take-'")
 rep("'Drift path take '","'Drift euclid take '")
 
 # ---------------- the swells' ring ----------------
-rep("/* each tone: one oscillator, its loudness swelled by a clock-locked cosine */",open(P+'scripts/euclid.js',encoding='utf-8').read()+"/* each tone: one oscillator, its loudness swelled by a clock-locked turn of the swells' ring */")
+rep("/* each tone: one oscillator, its loudness swelled by a clock-locked cosine */",open(P+'scripts/adsr.js',encoding='utf-8').read()+open(P+'scripts/euclid.js',encoding='utf-8').read()+"/* each tone: one oscillator, its loudness swelled by a clock-locked turn of the swells' ring */")
 # the oscillator that swells a tone turns once for a whole ring, and plays the ring's turn from where the count of steps stands
 rep("const lfoF=d=>fbCur*amRate(d)*(1+d.dev);","const lfoF=d=>fbCur*amRate(d)*(1+d.dev)/EU.n;")
 rep("o.setPeriodicWave(waveAt(2*Math.PI*frac(amRate(d)*(beatPos(T)-K0)+amFlip(d))));o.frequency.value=lfoF(d);d.devA=d.dev;","o.setPeriodicWave(euWave(frac((amRate(d)*beatPos(T)+amFlip(d))/EU.n)));o.frequency.value=lfoF(d);d.devA=d.dev;")
@@ -29,14 +29,21 @@ rep("g.gain.value=0;g.gain.setTargetAtTime(d.amp*depth/2,T,.012);","g.gain.value
 rep("d.ga.gain.setTargetAtTime(d.amp*(1-am/2),now,.05);","d.ga.gain.setTargetAtTime(d.amp*(1-am*(1-euMu())),now,.05);")
 rep("if(d.lg&&now>d.lfoT+.08)d.lg.gain.setTargetAtTime(d.amp*am/2,now,.05);","if(d.lg&&now>d.lfoT+.08)d.lg.gain.setTargetAtTime(d.amp*am,now,.05);")
 # kept in the scene and in the save
-rep(",gRing,depth,wander,resetN,wave,",",gRing,eu:[EU.k,EU.n],depth,wander,resetN,wave,",s.count(",gRing,depth,wander,resetN,wave,"))
-rep("function plPut(q){if(!q)return;q=kOnFix(q);","function plPut(q){if(!q)return;q=kOnFix(q);if(euIn(q.eu))euApply();")
-rep("const snap=()=>({v:3,dr:1,gA,tpN,","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],")
-rep("if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];","if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];if(s)euIn(s.eu);")
+rep(",gRing,depth,wander,resetN,wave,",",gRing,eu:[EU.k,EU.n],depth,wander,resetN,wave,es:esOut(),",s.count(",gRing,depth,wander,resetN,wave,"))
+rep("function plPut(q){if(!q)return;q=kOnFix(q);","function plPut(q){if(!q)return;q=kOnFix(q);if(euIn(q.eu))euApply();esIn(q.es);")
+rep("const snap=()=>({v:3,dr:1,gA,tpN,","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),")
+rep("if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];","if(s&&s.tpN>=1&&s.tpN<=32)tpN=TPS[tpIdx(+s.tpN)];if(s)euIn(s.eu);if(s)esIn(s.es);")
 rep('<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>',
     '<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>\n'
     '  <div class="ctl"><label for="eu-k">Swells</label><output id="eu-k-o" for="eu-k"></output><input type="range" id="eu-k" min="1" max="16" step="1"></div>\n'
-    '  <div class="ctl"><label for="eu-n">Steps</label><output id="eu-n-o" for="eu-n"></output><input type="range" id="eu-n" min="1" max="16" step="1"><p class="ring" id="eu-pic" aria-hidden="true"></p><p class="dim hint">The swells have a ring, as each drum has. A tone\'s row says how fast the steps come. Of every so many steps, so many swell, spread as evenly as they will go; on the rest the tone stays down. Every tone turns the same ring, each at its own row\'s speed, so a slow row plays the same figure slowly. With as many swells as steps it is the plain swell.</p></div>')
+    '  <div class="ctl"><label for="eu-n">Steps</label><output id="eu-n-o" for="eu-n"></output><input type="range" id="eu-n" min="1" max="16" step="1"><p class="ring" id="eu-pic" aria-hidden="true"></p><p class="dim hint">The swells have a ring, as each drum has. A tone\'s row says how fast the steps come. Of every so many steps, so many swell, spread as evenly as they will go; on the rest the tone stays down. Every tone turns the same ring, each at its own row\'s speed, so a slow row plays the same figure slowly. With as many swells as steps it is the plain swell.</p></div>\n'
+    '  <div><span id="esm-l">Each hit is</span><div class="chips" id="esmc" role="group" aria-labelledby="esm-l"></div>'
+    '<svg id="es-pic" viewBox="0 0 320 56" width="100%" role="img" aria-label="The tones\' loudness over the ring in the shape as set, with a dot under each step that hits"><line x1="0" y1="40" x2="320" y2="40" stroke="currentColor" stroke-width=".5" opacity=".5"/><polyline id="es-line" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g id="es-dots"></g></svg>'
+    '<p class="dim hint">A swell rises to its top on the step, as a plain swell does. A strike is struck on the step and shaped by four sliders. Attack is how long it takes to reach the top. Decay is how long it takes to fall from there to the Sustain level, where it stays until the step ends. Release is how long it then takes to fall away. The times are in steps, so every row plays the same shape at its own speed. With Sustain at nothing it is a strike that dies away; with Sustain full and a short Release it is a gate, on for the step and off. The drawing is the ring in the shape as set, from silence at the thin line.</p></div>\n'
+    '  <div class="ctl es-x" hidden><label for="es-a">Attack</label><output id="es-a-o" for="es-a"></output><input type="range" id="es-a" min="0" max="1000" step="1"></div>\n'
+    '  <div class="ctl es-x" hidden><label for="es-d">Decay</label><output id="es-d-o" for="es-d"></output><input type="range" id="es-d" min="0" max="1000" step="1"></div>\n'
+    '  <div class="ctl es-x" hidden><label for="es-s">Sustain</label><output id="es-s-o" for="es-s"></output><input type="range" id="es-s" min="0" max="1000" step="1"></div>\n'
+    '  <div class="ctl es-x" hidden><label for="es-r">Release</label><output id="es-r-o" for="es-r"></output><input type="range" id="es-r" min="0" max="1000" step="1"></div>')
 
 # ---------------- the wobble's ring ----------------
 # the page: kept with the bass in saves and scenes, and sent with the wobble
@@ -51,15 +58,19 @@ rep('<div class="brow" id="bmulrow" hidden><span id="bmul-l">The swells are</spa
     '<div class="mix" role="group" aria-label="The wobble\'s ring: how many open"><label for="be-k">Open</label><input id="be-k" type="range" min="1" max="16" step="1"><output id="be-k-o" for="be-k"></output></div>\n'
     '<div class="mix" role="group" aria-label="The wobble\'s ring: steps"><label for="be-n">Steps</label><input id="be-n" type="range" min="1" max="16" step="1"><output id="be-n-o" for="be-n"></output></div>\n'
     '<p class="ring" id="be-pic" aria-hidden="true"></p>')
-rep("chips('bmulc',['Added','Multiplied'],x=>x,()=>bMul,i=>{bMul=i}),()=>{$('bmulrow').hidden=BRT[bRt]!==-2},chips('brtc',BRT,","euPaint,chips('brtc',BRT,")
+rep("chips('bmulc',['Added','Multiplied'],x=>x,()=>bMul,i=>{bMul=i}),()=>{$('bmulrow').hidden=BRT[bRt]!==-2},chips('brtc',BRT,","euPaint,esPaint,chips('esmc',['Swells','Strikes'],x=>x,()=>ES.m,i=>{ES.m=i;esApply()}),chips('brtc',BRT,")
 i=s.index(" Swelling takes the wobble's speed from the tones:"); j=s.index("With no tone sounding it goes as Mixed does.",i)+len("With no tone sounding it goes as Mixed does.")
 s=s[:i]+" The wobble has a ring as well: of every so many wobbles (Steps), so many open, spread as evenly as they will go, and on the rest the bass stays shut, a plain low note. By the beat the ring is counted from the bar; with Each note, and on the dub line, it is counted in wobbles as they come. With as many open as steps, every wobble opens."+s[j:]
 # the sliders of both rings. While a finger is on the swells' ring the tones take it up at most seven times a second, and once more when it is let go
 rep("$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});",
     "$('tp-clear').addEventListener('click',()=>{for(const d of dots)d.tp=null;paintCtl();touch()});\n"
     "{let t0=0;const go=(tones,fin)=>{if(tones){const now=performance.now();if(fin||now-t0>140){t0=now;euApply()}}paintCtl();touch()};\n"
-    " for(const[id,R,tones]of[['eu',()=>EU,1],['be',()=>BE,0]]){$(id+'-k').addEventListener('input',e=>{const r=R();euSet(r,+e.target.value,r.n);go(tones)});$(id+'-n').addEventListener('input',e=>{const r=R();euSet(r,r.k,+e.target.value);go(tones)});for(const x of['-k','-n'])$(id+x).addEventListener('change',()=>go(tones,1))}}")
-rep("</style>",".ring{margin:6px 0 2px;font-size:15px;letter-spacing:.22em;line-height:1.2;word-break:break-all}\n</style>",s.count("</style>"))
+    " for(const[id,R,tones]of[['eu',()=>EU,1],['be',()=>BE,0]]){$(id+'-k').addEventListener('input',e=>{const r=R();euSet(r,+e.target.value,r.n);go(tones)});$(id+'-n').addEventListener('input',e=>{const r=R();euSet(r,r.k,+e.target.value);go(tones)});for(const x of['-k','-n'])$(id+x).addEventListener('change',()=>go(tones,1))}}\n"
+    # the four sliders of a strike. While a finger is on one the tones take the shape up at most six times a second, and once more when it is let go
+    "{let t0=0;const go=fin=>{const now=performance.now();if(fin||now-t0>160){t0=now;esApply()}esPaint();touch()};\n"
+    " for(const k of['a','d','r']){$('es-'+k).addEventListener('input',e=>{ES[k]=esTo(k,e.target.value/1000);go()});$('es-'+k).addEventListener('change',()=>go(1))}\n"
+    " $('es-s').addEventListener('input',e=>{ES.s=e.target.value/1000;go()});$('es-s').addEventListener('change',()=>go(1));$('depth').addEventListener('input',()=>esDraw())}")
+rep("</style>",".ring{margin:6px 0 2px;font-size:15px;letter-spacing:.22em;line-height:1.2;word-break:break-all}.es-x[hidden]{display:none!important}#es-pic{display:block;margin:8px 0 2px}\n</style>",s.count("</style>"))
 # the engine: which wobble this is, counted from the bar when the wobble goes by the beat, and in wobbles as they come when it goes by the note
 rep("wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;return u-Math.floor(u)}",
     "wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;this.wj=W.rt>0?Math.floor(u):Math.floor(h/6)*38+[0,4,10,14,22,26][((h%6)+6)%6]+Math.floor(u);return u-Math.floor(u)}")
@@ -71,7 +82,7 @@ rep("const c=(.5-.5*Math.cos(TAU*(W.rt===-2&&v.cr>=0?v.cr:v.one?Math.pow(u,.8):u
 rep("if(!q.s)v.lp=0;","if(!q.s){v.lp=0;v.j=this.wn=(this.wn|0)+1}")
 rep("this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,rt,one,ac,m:0,","this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,j:this.wn=(this.wn|0)+1,rt,one,ac,m:0,")
 # for the tests
-rep("scene:()=>plI,tpOff:()=>tpOff,","scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,depth:()=>depth,amFlip,")
+rep("scene:()=>plI,tpOff:()=>tpOff,","scene:()=>plI,tpOff:()=>tpOff,eu:()=>EU,be:()=>BE,es:()=>ES,depth:()=>depth,amFlip,")
 
 stamp=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).strftime('%-d %b, %H:%M')
 m=re.search(r'This copy was built [^<]*?\.</p>',s); assert m

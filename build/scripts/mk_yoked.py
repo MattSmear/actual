@@ -38,6 +38,7 @@ i=s.index('\n  <div class="ctl"><label for="eu-k">Swells</label>'); j=s.index('i
 s=s[:i]+s[j:]
 rep('<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"></div>',
     '<div class="ctl"><label for="depth">Swell depth</label><output id="depth-o" for="depth"></output><input type="range" id="depth" min="0" max="1000" step="1"><p class="dim hint">Each tone\'s swells follow a ring of its own, and the ring is its pitch. Of the two numbers of its ratio, the larger is the steps and the smaller is how many of them swell, spread as evenly as they will go. So a tone at 3/2 swells on 2 of every 3 steps, one at 8/3 on 3 of every 8, and one at 1/1 on every step, the plain swell. On the other steps the tone stays down, as far as Swell depth says. A tone\'s row says how fast the steps come. Move a tone to another column and its rhythm changes with its pitch. The list of tones shows each one\'s ring.</p></div>')
+rep("The drawing is the ring in the shape as set, from silence at the thin line.","The drawing is one hit and the three steps after it, twice over, from silence at the thin line.")
 rep("for(const[id,R,tones]of[['eu',()=>EU,1],['be',()=>BE,0]])","for(const[id,R,tones]of[['be',()=>BE,0]])")
 rep("{let t0=0;const go=(tones,fin)=>{if(tones){const now=performance.now();if(fin||now-t0>140){t0=now;euApply()}}paintCtl();touch()};","{const go=()=>{paintCtl();touch()};")
 # the list of tones says each one's ring

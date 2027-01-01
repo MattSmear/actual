@@ -1,9 +1,9 @@
 // Drift euclid with no browser: (1) the ring's turn as a sum of cosines and sines, against the turn worked out directly; (2) the bass's wobble ring in the engine
 import fs from 'fs';
-const src = fs.readFileSync(new URL('./euclid.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('./adsr.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('./euclid.js', import.meta.url), 'utf8');
 // 1. the swells' ring
 { const made = []; const ctx = { createPeriodicWave: (re, im, o) => { made.push({ re, im, o }); return made[made.length - 1] } };
-  const api = new Function('ctx', 'clamp', 'dots', 'lfoStart', '$', 'setT', src + '\nreturn{set:(k,n)=>{EU={k,n}},euPat,euWave,euMu}')(ctx, (v, a, b) => Math.min(b, Math.max(a, v)), [], () => { }, () => null, () => { });
+  const api = new Function('ctx', 'clamp', 'dots', 'lfoStart', '$', 'setT', src + '\nreturn{set:(k,n)=>{EU={k,n}},es:o=>{ES=Object.assign({},ES,o)},esTurn,euPat,euWave,euMu}')(ctx, (v, a, b) => Math.min(b, Math.max(a, v)), [], () => { }, () => null, () => { });
   const direct = (P, n, th) => { const x = ((th % 1) + 1) % 1 * n, j = Math.round(x) % n; return P[j] ? .5 + .5 * Math.cos(2 * Math.PI * (x - Math.round(x))) : 0 }, pic = P => Array.from(P, v => v ? 'x' : '.').join('');
   let worst = 0; const rows = [];
   for (const [k, n] of [[1, 1], [3, 8], [5, 8], [2, 5], [3, 7], [4, 4], [7, 16], [5, 16], [1, 16], [16, 16], [5, 12], [2, 3]]) { api.set(k, n); const P = api.euPat(k, n); let e = 0, mean = 0;
@@ -11,6 +11,14 @@ const src = fs.readFileSync(new URL('./euclid.js', import.meta.url), 'utf8');
     worst = Math.max(worst, e); rows.push(`${k} of ${n} ${pic(P)} off by ${e.toExponential(1)}, average height ${mean.toFixed(4)} against ${api.euMu().toFixed(4)}`) }
   console.log('1. the ring\'s turn rebuilt from its cosines and sines, begun at four points, against the turn itself (heights run 0 to 1):\n   ' + rows.join('\n   '));
   api.set(4, 4); const w = api.euWave(0); console.log('   4 of 4 is the plain swell four times a turn: only term 4 is there:', Array.from(w.re).map((v, m) => Math.abs(v) > 1e-6 ? m + ':' + v.toFixed(3) : '').filter(x => x).join(' '), '| the wave is made without rescaling:', made[made.length - 1].o.disableNormalization === true, '| worst of all', worst.toExponential(1)) }
+// 1b. strikes: a hit struck on its step, with attack, decay, sustain and release
+{ const made = []; const ctx = { createPeriodicWave: (re, im, o) => { made.push({ re, im, o }); return made[made.length - 1] } };
+  const api = new Function('ctx', 'clamp', 'dots', 'lfoStart', '$', 'setT', src + '\nreturn{set:(k,n)=>{EU={k,n}},es:o=>{ES=Object.assign({},ES,o)},esTurn,euPat,euWave,euMu}')(ctx, (v, a, b) => Math.min(b, Math.max(a, v)), [], () => { }, () => null, () => { });
+  const at = (w, n, x) => w[Math.round(x / n * w.length) % w.length], rebuilt = (w, mu, t) => { let y = mu; for (let m = 1; m < w.re.length; m++)y += w.re[m] * Math.cos(2 * Math.PI * m * t) + w.im[m] * Math.sin(2 * Math.PI * m * t); return y };
+  for (const [name, es, k, n] of [['a strike that dies away (attack 0.03, decay 2, sustain nothing, release 0.5)', { m: 1, a: .03, d: 2, s: 0, r: .5 }, 3, 8], ['a gate (attack 0.02, sustain full, release 0.05)', { m: 1, a: .02, d: 1, s: 1, r: .05 }, 3, 8], ['a held strike (attack 0.1, decay 0.5, sustain 40%, release 1)', { m: 1, a: .1, d: .5, s: .4, r: 1 }, 5, 8]]) { api.set(k, n); api.es(es); const P = api.euPat(k, n), w = api.esTurn(P, n, 4096), hit = [...P].indexOf(1, 1);
+    let e = 0; for (const th0 of [0, .123, .77]) { const W = api.euWave(th0), mu = api.euMu(); for (let i = 0; i < 800; i++) { const t = i / 800; e = Math.max(e, Math.abs(rebuilt(W, mu, t) - w[Math.round(((t + th0) % 1) * 4096) % 4096])) } }
+    console.log(`1b. ${name}, ring ${k} of ${n} ${Array.from(P, v => v ? 'x' : '.').join('')}: height just before the hit on step ${hit}: ${at(w, n, hit - .01).toFixed(2)}, at the end of its attack ${at(w, n, hit + es.a).toFixed(2)}, half a step in ${at(w, n, hit + .5).toFixed(2)}, at the step's end ${at(w, n, hit + .999).toFixed(2)}, half a step after ${at(w, n, hit + 1.5).toFixed(2)} | average ${api.euMu().toFixed(3)} | rebuilt from its cosines and sines, off by at most ${e.toFixed(3)} | terms ${made[made.length - 1].re.length - 1}`) }
+  api.es({ m: 0 }); api.set(3, 8); const w0 = api.esTurn(api.euPat(3, 8), 8, 800); console.log('   back to swells, 3 of 8: heights on the eight steps', [0, 1, 2, 3, 4, 5, 6, 7].map(s => w0[s * 100].toFixed(2)).join(' '), '| average', api.euMu().toFixed(4)) }
 // 2. the wobble's ring
 const load = path => { const page = fs.readFileSync(path, 'utf8'), i0 = page.indexOf('class Rings{'); return new Function(page.slice(i0, page.indexOf('\n}\n', i0) + 3) + '\nreturn Rings')() };
 const NEW = load('/home/claude/drift-euclid/index.html'), OLD = load('/home/claude/drift-path/index.html'), sr = 48000, fb = 1.875, B = 128, st = sr / (4 * fb);
