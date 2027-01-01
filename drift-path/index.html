@@ -347,7 +347,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 1 Jan, 09:12.</p>
+<p class="dim" id="build">This copy was built 1 Jan, 09:51.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -441,7 +441,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 <div class="brow" id="bmulrow" hidden><span id="bmul-l">The swells are</span><div class="chips" id="bmulc" role="group" aria-labelledby="bmul-l"></div></div>
 <div class="mix" role="group" aria-label="The wobble">
   <label for="b-dp">Wobble</label><input id="b-dp" type="range" min="0" max="1000" step="1"><output id="b-dp-o" for="b-dp"></output>
-</div></div><p class="dim hint">Round is the bass as it was. Wobble is one low voice in two kinds. Sub is a sine that is driven harder and softer, so its overtones bloom and sink. Growl is the same frequency modulation the tones have, pushed in and out over a plain sine. Log is a log drum, struck and not wobbled: each note starts above its pitch and drops onto it within a thirtieth of a second, with a knock of close, uneven overtones that falls away into a round low note. With it the slider is Wood, how much knock; Notes is how long a note rings before the next one ends it; and a note tied to the next slides into it. Wobbles a beat is how fast. Each note gives every note one swell, so the wobble has the rhythm of the line; Mixed changes speed, by the half bar, or by the note on the dub line. Swelling takes the wobble's speed from the tones: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall, so the wobble hurries and slackens with the tones. A steady tone counts as always up. Added: the speed follows how far up the swells are on average. Multiplied: the swells are multiplied together, so the wobble is fast only when they are all up at once and slow the rest of the time, and the differences between the swells' rates come into its rhythm. It starts afresh whenever the swells are put back on the kick. With no tone sounding it goes as Mixed does. Notes: Plucked leaves the steps that are not struck silent, and Held runs each note into the next. Wobble is how deep. It goes straight out, with no room on it. As it is, the bass's lowest note is your lowest tone brought down to between 55 and 110 Hz. Octave down puts the whole line an octave lower, its lowest note between 27.5 and 55 Hz: felt more than heard, and a phone's own speaker will give only its overtones, so it wants headphones or real speakers. Octave up puts it an octave higher. Its notes: Plucked fades in a fifth of a second; Rung rings for most of a second; Held goes on until the next note, so an even line becomes a low drone with a pulse in it. The bass is the sixth fader under the square.</p></div>
+</div></div><p class="dim hint">Round is the bass as it was. Wobble is one low voice in two kinds. Sub is a sine that is driven harder and softer, so its overtones bloom and sink. Growl is the same frequency modulation the tones have, pushed in and out over a plain sine. Log is the amapiano log drum: the Log Drum preset of the DX10 synthesizer, worked out here by that synthesizer's own arithmetic, with a soft clip after it. Each note is struck: a burst of hollow overtones that is over in a hundredth of a second, then a short hollow note. With it the slider is Hit, how hard it is struck: harder is louder, brighter and more clipped, and an accent is struck harder than the rest. Notes is the preset's own decay, as it is at Plucked and longer at Rung and Held. A note tied to the next slides into it. Wobbles a beat is how fast. Each note gives every note one swell, so the wobble has the rhythm of the line; Mixed changes speed, by the half bar, or by the note on the dub line. Swelling takes the wobble's speed from the tones: 1 a beat when every tone's swell is down, 6 a beat when every one is up, and between as they rise and fall, so the wobble hurries and slackens with the tones. A steady tone counts as always up. Added: the speed follows how far up the swells are on average. Multiplied: the swells are multiplied together, so the wobble is fast only when they are all up at once and slow the rest of the time, and the differences between the swells' rates come into its rhythm. It starts afresh whenever the swells are put back on the kick. With no tone sounding it goes as Mixed does. Notes: Plucked leaves the steps that are not struck silent, and Held runs each note into the next. Wobble is how deep. It goes straight out, with no room on it. As it is, the bass's lowest note is your lowest tone brought down to between 55 and 110 Hz. Octave down puts the whole line an octave lower, its lowest note between 27.5 and 55 Hz: felt more than heard, and a phone's own speaker will give only its overtones, so it wants headphones or real speakers. Octave up puts it an octave higher. Its notes: Plucked fades in a fifth of a second; Rung rings for most of a second; Held goes on until the next note, so an even line becomes a low drone with a pulse in it. The bass is the sixth fader under the square.</p></div>
 <div class="brow"><div class="chips" id="clbitc" role="group" aria-label="How finely each value is kept"></div><label class="chk"><input type="checkbox" id="cl-fr"> Free</label></div>
 <div class="mix" role="group" aria-label="One drum's cell">
   <label for="cl-st">Start</label><input id="cl-st" type="range" min="0" max="1000" step="1"><output id="cl-st-o" for="cl-st"></output>
@@ -938,7 +938,7 @@ class Rings{
      On the dub line each note brings a rate as well (rt 0 takes it). On the other lines any other rt goes by the beat, and rt 0 is 2, 3, 2, 4, 2, 6, half a bar each.
      How long a note lasts is the dub line's to say. On the others h says: 0 plucked, let go within its step, so that the steps that are not struck are silent; 1 rung, 2 held until the next. It goes out on the second pair of channels, which on this page has no room and no echo on it */
   wob(vel,tap,x){const p=this.p,q=this.bq||{},W=p.bwob,bs=p.bs&&p.bs.length?p.bs:[60],f=bs[Math.max(0,Math.min(bs.length-1,x|0))],lv=p.blev||(tap?.5:0);if(!(lv>0))return;const st=this.sr/(4*Math.max(.2,this.fb)),v=this.v.find(v=>v.k===13&&!v.rel),one=W.rt===-1,n1=q.len||(q.nx?(W.h===0?1:W.h===1?Math.min(2,q.nx):q.nx):tap?3:W.h===0?2:4),gt=q.len||(one&&!tap)?(n1+(q.g?.06:-.14))*st:W.h===0?(q.g?1.06:q.a?.62:.5)*st:(tap?.8:4)*this.sr,a=.6*vel*lv,rt=one?4/(q.g?n1+1:n1):q.len?(W.rt||q.rt||2):-1,ac=!one||q.a||q.len||tap?1:.72;
-    if(W.k===2){this.logHit(q,f,a,tap,st);return}
+    if(W.k===2){this.logHit(q,f,a,tap,st,vel);return}
     if(v&&!v.lg){v.f0=f;v.gt=v.t+gt;v.at=a;v.gl=q.s?1:0;if(!q.s||v.ae<.5)v.up=1;if(!q.s)v.lp=0;if(!q.s||!one)v.rt=rt;v.one=one;v.ac=ac;v.en2=1;v.dd=1;return}
     for(const v of this.v)if(v.row===5){v.rel=1;v.gt=0}
     this.v.push({k:13,t:0,W,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,gl:0,lp:0,rt,one,ac,m:0,x1:0,y1:0,l1:0,l2:0,rel:0})}
@@ -968,26 +968,46 @@ class Rings{
       const w=y*ae*am;L[i]+=w;R[i]+=w}
     v.t=t;v.ph=ph;v.p2=p2;v.ae=ae;v.fg=fg;v.a=am;v.m=m;v.lp=lp;v.x1=x1;v.y1=y1;v.l1=l1;v.l2=l2;return t>=v.gt&&ae<3e-4}
   /* ---------- the log drum ----------
-     p.bwob.k: 2. A third voice for the same line, and a struck one: every note that is not tied to the one before is hit again.
-     It is frequency modulation and nothing else: one sine whose phase is pushed by another 11/16 as fast, so the overtones it makes are close together and fit no series, which is what reads as wood. How far it is pushed is greatest at the strike; most of it is gone in a few hundredths of a second and the rest in a few tenths, so the knock falls inward onto a plain low note. Wood (d) is how far.
-     At the strike the note stands above its pitch, an octave for an accent and a fourth for the rest, and is down on it within a thirtieth of a second. The low note is a little held back while the knock lasts and comes up as it goes.
-     A light soft clip, leaning to one side, gives the low note its octave and its twelfth, so it is there on a small speaker. What is over about 900 Hz is rounded away; there is no filter with a peak.
-     The note rings down by itself and is ended by the next strike: Notes (h) says how long, plucked, rung or held. A note tied to the one before is not struck: the pitch slides to it and the level is lifted. On the dub line a note lasts as long as the line says */
-  logHit(q,f,a,tap,st){const v=this.v.find(v=>v.k===13&&v.lg&&!v.rel),sl=!!(q.s&&v&&v.ae>.02),gt=q.len?(q.len-.15)*st:1e12;
-    if(v){v.f0=f;v.at=a;v.gt=v.t+gt;v.gl=sl?1:0;v.up=1;v.en2=1;v.dd=1;if(sl)v.pk=Math.max(v.ae,.8);else{v.pk=1;v.ts=0;v.dr=q.a||tap?2:4/3}return}
+     p.bwob.k: 2. The amapiano log drum is one preset of one small synthesizer: "Log Drum" in FL Studio's Fruity DX10, which Image-Line's manual calls an enhanced version of Paul Kellett's DX10. Kellett's DX10 is open source (mda, MIT licence). What is below is that synthesizer's own arithmetic with that preset's own numbers, read from its source in M.I. Hollemans's JUCE version (DX10/Source/PluginProcessor.cpp); dx10ref.mjs is the same arithmetic ported line for line, and elog.mjs checks one against the other. The DX10 is copyright (c) 2008 Paul Kellett, its JUCE version (c) 2021-2025 M.I. Hollemans, under the MIT licence, whose text is in build/scripts/LICENSE-mda.txt of this page's repository. The first log drum on this page was built from a description instead, and had the wrong modulator, a pitch drop the synthesizer does not have, and a tail that was too long and too plain.
+     The preset, in its own terms: Attack 0, Decay .3, Release .5, Coarse .32, Fine 0, Mod Init .467, Mod Dec .079, Mod Sus .158, Mod Rel .5, Mod Vel .5, Waveform .151, Mod Thru .02. What those come to:
+       one sine (nearly: a fifth-order curve, bent a little toward a saw) whose frequency is pushed by a second sine at twice its pitch, so the overtones are the odd ones, the hollow sound of a tube closed at one end;
+       the push starts near ten times what it settles to and gets there with a time constant of 4.3 ms. That burst is the knock. There is no drop in pitch: the knock is the overtones falling inward;
+       the push does not go to nothing. It stays at about a tenth, so the note that is left is hollow and not a plain sine;
+       both sines start from nothing at every strike, so every strike of a note is the same strike. How the two stand to each other after the burst depends on the pitch, so each pitch has its own colour;
+       the level falls from the strike with a time constant of 74 ms; a note let go falls with 82 ms. How hard it is struck (velocity) sets the level and half of the push.
+     One thing follows from that which matters for a bass: after the burst the note's own pitch can come out strong, or nearly cancelled with its twelfth standing in for it, by pitch and by how hard it was struck (17 dB apart between two strikes of one note, by the synthesizer's arithmetic).
+     What is not the synthesizer's but the producers', from what they have said in print: a sub under it with the same envelope and in step with it, and a soft clip after it (Kooldrink, to Splice). The sub here is a sine at the note's pitch that rises and falls with the note. To be in step it has to start where the note's own pitch will stand once the burst is over, which differs from strike to strike, so at each strike the two sines are run ahead silently for a thirtieth of a second to find it.
+     On this page: Hit (d) is how hard it is struck, and an accent is struck harder than the rest. Notes (h) is the preset's Decay: as it is, or turned up to .45 or .6. A note is let go when the next is struck, and the two overlap, as on the synthesizer. A note tied to the one before is not struck: the pitch slides and the level is lifted, which is this page's own.
+     FL's DX10 has a second modulator that Kellett's has not; what the preset does with it there I could not read, so it is not here */
+  logHit(q,f,a,tap,st,vel){const v=this.v.find(v=>v.k===13&&v.lg&&!v.rel),W=this.p.bwob,N=v&&v.n.length?v.n[v.n.length-1]:null,sl=!!(q.s&&N&&!N.off&&N.env>.01),gt=q.len?(q.len-.1)*st:1e12,
+      mv=Math.max(1,Math.min(127,127*(.3+.7*Math.max(0,Math.min(1,W.d)))*Math.min(1,(vel>0?vel:1)/1.05))),at=a/(vel>0?vel:1);
+    if(v){v.f0=f;v.at=at;v.gt=v.t+gt;v.en2=1;v.dd=1;if(sl){v.gl=1;v.lift=1}else{v.gl=0;v.mv=mv;v.st=1}return}
     for(const v of this.v)if(v.row===5||v.k===13){v.rel=1;v.gt=0}
-    this.v.push({k:13,lg:1,t:0,W:this.p.bwob,a,at:a,f,fg:0,ph:0,p2:0,gt,ae:0,up:1,pk:1,gl:0,ts:0,dr:q.a||tap?2:4/3,pe:0,ie:0,i2:0,be:0,x1:0,y1:0,l1:0,l2:0,rel:0})}
-  logRun(v,L,R,a,b,t0){const sr=this.sr,P=this.p.bwob,W=P&&P.k===2?P:v.W,TAU=6.283185307,d=Math.max(0,Math.min(1,W.d)),kd=Math.exp(-1/(([.12,.32,1][W.h|0]||.12)*sr)),kr=Math.exp(-1/(.045*sr)),kp=Math.exp(-1/(.009*sr)),ki=Math.exp(-1/(.02*sr)),k2=Math.exp(-1/(.08*sr)),kb=Math.exp(-1/(.03*sr)),
-      glS=1-Math.exp(-1/(.06*sr)),glN=1-Math.exp(-1/(.002*sr)),ka=1-Math.exp(-1/(.005*sr)),hp=Math.exp(-TAU*18/sr),lc=1-Math.exp(-TAU*900/sr),up=1/(.0015*sr),B=.3,TB=Math.tanh(B),NR=1/(Math.tanh(1.5-B)+TB);
+    this.v.push({k:13,lg:1,t:0,W,a:at,at,f,fg:0,gt,mv,st:1,gl:0,lift:0,n:[],x1:0,y1:0,sh:0,rel:0,dn:0})}
+  logRun(v,L,R,a,b,t0){const sr=this.sr,P=this.p.bwob,W=P&&P.k===2?P:v.W,isr=1/sr,TAU=6.283185307,RICH=.5-3*.151*.151,MIX=.25*.02*.02,
+      att=1-Math.exp(-isr*Math.exp(8)),dec=Math.exp(-isr*Math.exp(5-8*([.3,.45,.6][W.h|0]||.3))),rls=Math.exp(-isr*Math.exp(2.5)),mdc=1-Math.exp(-isr*Math.exp(6-7*.079)),mrl=1-Math.exp(-isr*Math.exp(1)),
+      MI=.0002*.467*.467,MS=.0002*.158*.158,K44=44100*isr,glS=1-Math.exp(-isr/.05),ka=1-Math.exp(-isr/.005),hp=Math.exp(-TAU*18*isr),DRV=1.3,NRM=1/Math.tanh(DRV*1.8),OUT=[.8,.62,.55][W.h|0]||.8,n=v.n,
+      off=p=>{if(!p.off){p.off=1;p.cdec=rls;p.env=p.cenv;p.catt=1;p.mlev=0;p.mdec=mrl}};
     v.W=W;if(!(P&&P.k===2)&&!v.rel){v.rel=1;v.gt=0}
-    let{t,ts,ph,p2,ae,fg,a:am,pe,ie,i2,be,x1,y1,l1,l2}=v;if(!fg)fg=v.f;
-    for(let i=a;i<b;i++,t++,ts++){if(!ts){pe=v.dr-1;ie=.85;i2=.15;be=1}
-      fg+=(v.gl?glS:glN)*(v.f-fg);am+=ka*(v.at-am);
-      if(v.rel||t>=v.gt)ae*=kr;else if(v.up){ae+=up*v.pk;if(ae>=v.pk){ae=v.pk;v.up=0}}else ae*=kd;
-      pe*=kp;ie*=ki;i2*=k2;be*=kb;const q=fg*(1+pe)/sr;ph+=q;if(ph>=1)ph-=1;p2+=.6875*q;if(p2>=1)p2-=1;
-      const y=(Math.tanh(1.5*Math.sin(TAU*ph+9*d*(ie+i2)*Math.sin(TAU*p2))+B)-TB)*NR,z=y-x1+hp*y1;x1=y;y1=z;l1+=lc*(z-l1);l2+=lc*(l1-l2);
-      const w=l2*(1-.28*be)*ae*am;L[i]+=w;R[i]+=w}
-    v.t=t;v.ts=ts;v.ph=ph;v.p2=p2;v.ae=ae;v.fg=fg;v.a=am;v.pe=pe;v.ie=ie;v.i2=i2;v.be=be;v.x1=x1;v.y1=y1;v.l1=l1;v.l2=l2;return!v.up&&ae<3e-4}
+    if(!v.fg)v.fg=v.f;
+    if(v.st){v.st=0;for(const p of n)off(p);v.fg=v.f;   /* a strike: the notes before are let go, and a new one starts from nothing */
+      const pn=Math.min(50,v.f/4.08789945782)*(64+.5*(v.mv-64)),pr={car:0,mp:0,m1:0,sp:0,menv:MI*pn,mlev:MS*pn,mdec:mdc,env:(v.mv+10)/137,cenv:0,cdec:dec,catt:att,f:v.f,off:0};
+      {let x=0,mp=0,me=pr.menv,A=0,C=0;const dc=2*v.f*isr,th=TAU*dc,w=TAU*v.f*isr,N1=Math.ceil(.03*sr),M=Math.max(8,Math.round(2*sr/v.f));
+        for(let i=1;i<=N1+M;i++){mp+=th;me+=mdc*(pr.mlev-me);x+=dc-Math.sin(mp)*me*K44;if(i>N1){const u=x-2*Math.floor((x+1)/2),s=u+u*u*u*(RICH*u*u-1-RICH);A+=s*Math.sin(w*i);C+=s*Math.cos(w*i)}}pr.sp=Math.atan2(C,A)/TAU}
+      n.push(pr);
+      while(n.length>4)n.shift()}
+    if(v.lift){v.lift=0;const p=n[n.length-1];if(p&&!p.off){p.env=Math.max(p.env,.7*(v.mv+10)/137);p.catt=1-Math.exp(-isr/.004)}}
+    if(v.rel&&!v.dn){v.dn=1;for(const p of n)off(p)}
+    let{t,fg,a:am,x1,y1,sh}=v;const top=n[n.length-1];
+    for(let i=a;i<b;i++,t++){if(v.gl)fg+=glS*(v.f-fg);else fg=v.f;am+=ka*(v.at-am);if(top&&t>=v.gt&&!top.off)off(top);
+      let o=0,sb=0;for(let k=0;k<n.length;k++){const p=n[k],f=p===top?fg:p.f,dcar=2*f*isr,e=p.env;p.env=e*p.cdec;p.cenv+=p.catt*(e-p.cenv);p.sp+=f*isr;if(p.sp>1)p.sp-=1;sb+=p.cenv*Math.sin(TAU*p.sp);
+        p.mp+=TAU*dcar;if(p.mp>TAU)p.mp-=TAU;const y=-Math.sin(p.mp);p.menv+=p.mdec*(p.mlev-p.menv);
+        let x=p.car+dcar+y*p.menv*K44;while(x>1)x-=2;while(x<-1)x+=2;p.car=x;o+=p.cenv*(MIX*p.m1+(x+x*x*x*(RICH*x*x-1-RICH)));p.m1=y}
+      o*=3.03;let w;
+      if(W.raw)w=W.raw===2?.8*sb:o;else{const y=Math.tanh(DRV*(o+.8*sb))*NRM,z=y-x1+hp*y1;x1=y;y1=z;w=OUT*z}
+      w*=am;L[i]+=w;R[i]+=w}
+    if(top)top.f=fg;for(let k=n.length-1;k>=0;k--)if(n[k].off&&n[k].env<2e-5)n.splice(k,1);
+    v.t=t;v.fg=fg;v.a=am;v.x1=x1;v.y1=y1;v.sh=sh;return!n.length&&!v.st}
   /* the sequenced line. p.bsq: e which steps are struck, m which note, a which are accents, g which are tied to the next; pv, every so many bars the second half of the bar comes a sixteenth early */
   seq(s){const Q=this.p.bsq,n=Q.e.length,md=(x,m)=>((x%m)+m)%m,push=Q.pv>1&&md(Math.floor(s/16),Q.pv)===Q.pv-1&&md(s,16)>=8,j=md(push?s+1:s,n);if(!Q.e[j])return;
     /* the dub line: l how many steps a note lasts, r how many wobbles a beat it has, s whether it slides from the note before */
@@ -1656,7 +1676,7 @@ function bgNew(){BCH.push(JSON.stringify(BC));if(BCH.length>12)BCH.shift();const
 function bgBack(){while(BCH.length){let b=null;try{b=JSON.parse(BCH.pop())}catch(e){}if(bcOk(b)){BC=b;break}}rngKey='';paintOut();touch()}
 /* ---------- the bass: its line and its sound ----------
    bLine: 0 by rule, as before; 1 a sequence of sixteenths; 2 dub, a few long notes with gaps. Each keeps a ring of its own in BRG, and the bass's fader, Steps and Turn work whichever is chosen.
-   bSnd: 0 round, the bass as it was; 1 the wobble (wob.js). bVo is which of its voices: 0 sub, 1 growl, 2 the log drum, which is struck and does not wobble. bRt is how many wobbles a beat, bDp how deep, or for the log drum how much wood. bHold is how long a note rings, where the line does not say.
+   bSnd: 0 round, the bass as it was; 1 the wobble (wob.js). bVo is which of its voices: 0 sub, 1 growl, 2 the log drum, which is struck and does not wobble. bRt is how many wobbles a beat, bDp how deep, or for the log drum how hard it is struck. bHold is how long a note rings, where the line does not say.
    The sequence and the dub line are drawn from one number, bSd, by the rules below, and nothing in it is written out by hand. bPv: every so many bars its second half comes a sixteenth early */
 const BPV=[0,2,4,8],SQN=32,BRT=[1,2,3,4,6,0,-1,-2];
 let bLine=1,bSnd=1,bVo=1,bRt=7,bDp=.75,bPv=2,bSd=12,BRG=[[16,4,0],[16,11,0],[32,5,0]],SQH=[];DR[5]=BRG[1].slice();
@@ -1707,7 +1727,7 @@ function sqDraw(g,G,live,pos,run){const Q=blNow(),n=Q.e.length,cw=G.sw/n,H=[14,1
     if(!Q.e[j]){if(!Q.l){g.fillStyle=C.rule;g.fillRect(x+cw/2-1,G.yt+FDS/2-1,2,2)}}else if(!Q.l){const h=H[Q.m[j]];g.globalAlpha=(live?1:.4)*(Q.a[j]?1:.5);g.fillStyle=run&&live&&j===pos?C.free:C.ink;g.fillRect(x+1,bot-h,Math.max(2,(Q.g[j]?cw:cw*.72)-1),h);g.globalAlpha=1}}
   if(Q.l)for(let j=0;j<n;j++)if(Q.e[j]){const on=run&&live&&((pos-j+n)%n)<Q.l[j],h=H[Q.m[j]]+2,T=BRT[bRt]<0?4/Q.l[j]:BRT[bRt]||Q.r[j];g.globalAlpha=live?1:.4;g.fillStyle=on?C.free:C.ink;for(let x=0;x<Q.l[j]*cw-1.5;x++){const y=h*(1-(bSnd&&bVo!==2&&!CL[5].sn?bDp*.8:0)*(.5+.5*Math.cos(6.2832*x/cw/4*T))),X=G.sx+((j*cw+x)%G.sw);g.fillRect(X,bot-y,1.2,y)}g.globalAlpha=1}
   if(run){g.strokeStyle=C.free;g.lineWidth=1.5;g.strokeRect(G.sx+pos*cw+.75,G.yt+1.75,Math.max(2,cw-1.5),FDS-3.5)}}
-function bCtl(){const sn=!!CL[5].sn;$('bround').hidden=sn;$('bwob').hidden=sn||bSnd!==1;if(bLine===2&&bSnd===1)$('bround').hidden=true;$('b-dp').value=Math.round(bDp*1000);setT($('b-dp-o'),bDp<.005?'none':Math.round(bDp*100)+'%');$('bpvrow').hidden=bLine!==1;{const lg=bVo===2,h=(id,up)=>{const e=$(id);if(e)(up?e.parentElement:e).hidden=lg},l=document.querySelector('label[for="b-dp"]');h('brt-l',1);h('be-k',1);h('be-n',1);h('be-pic',0);if(l)setT(l,lg?'Wood':'Wobble')}$('bl-back').disabled=!(bLine?SQH:BCH).length}
+function bCtl(){const sn=!!CL[5].sn;$('bround').hidden=sn;$('bwob').hidden=sn||bSnd!==1;if(bLine===2&&bSnd===1)$('bround').hidden=true;$('b-dp').value=Math.round(bDp*1000);setT($('b-dp-o'),bDp<.005?'none':Math.round(bDp*100)+'%');$('bpvrow').hidden=bLine!==1;{const lg=bVo===2,h=(id,up)=>{const e=$(id);if(e)(up?e.parentElement:e).hidden=lg},l=document.querySelector('label[for="b-dp"]');h('brt-l',1);h('be-k',1);h('be-n',1);h('be-pic',0);if(l)setT(l,lg?'Hit':'Wobble')}$('bl-back').disabled=!(bLine?SQH:BCH).length}
 function bInit(){$('bl-new').addEventListener('click',blNew);$('bl-back').addEventListener('click',blBack);$('b-dp').addEventListener('input',ev=>{bDp=+ev.target.value/1000;paintOut();touch()});$('try-motor').addEventListener('click',motorTry);$('try-dub').addEventListener('click',dubTry)}
 /* Motor: the sequence in the middle of a plain kit, with the tones left as they are above it. Kick on the beats, shaker on the offbeats, snare on two and four, no skin and no wood, and the drummer not leaning. A new scene where there is room */
 function motorTry(){if(PL.length<4){PL[plI]=plTake();PL.splice(plI+1,0,plTake());plI++}const q=plTake();Object.assign(q,{bLine:1,bSnd:1,bRt:6,bHold:0,bPv:2,bOct:1,BRG:[BRG[0].slice(),[16,11,0],BRG[2].slice()],DR:[[16,4,0],[16,0,0],[16,4,2],[16,0,0],[16,2,4],[16,11,0]],kOn:true,kLvl:.65,dLvl:.6,bLvl:.65,mListen:0,r3Swing:.5});q.CL=clCopy(CL);q.CL[5].sn=0;
