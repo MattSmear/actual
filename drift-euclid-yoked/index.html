@@ -353,7 +353,7 @@ label[for=k-lvl],#k-lvl,#k-lvl-o,label[for=sn-lvl],#sn-lvl,#sn-lvl-o,label[for=m
 </div>
 <div><label class="chk"><input type="checkbox" id="rev" checked> Reverb</label><label class="chk" style="display:none"><input type="checkbox" id="hiss"> Hiss</label></div>
 
-<p class="dim" id="build">This copy was built 2 Jan, 07:55.</p>
+<p class="dim" id="build">This copy was built 2 Jan, 08:49.</p>
 </section>
 <section class="win" id="w-beat" hidden aria-label="Beat">
 <div class="win-h"><span>Beat</span><button type="button" class="win-q" aria-pressed="false" aria-label="Show the explanations">?</button><button type="button" class="win-x" data-win="beat">Close</button></div>
@@ -1277,10 +1277,15 @@ class Sp12{
      (Until 1 Jan 2027, evening, the string measured its pitch off the tone's oscillator, crossing by crossing, and eased toward it. A change of note took a fifth of a second to arrive and slid all the way, a tone on a path never arrived, and Colour, which bends that oscillator, could put the string on another note altogether. `keep/tstr-v1.js`.)
    It has one input, the tone's own swell, before Swell depth. Where the swell stops rising, the string is picked. So it is picked on the hits of its ring, in Swells or Strikes, on its own turn, and Swell depth is left to say how much the level follows the swell as well.
    A tone that does not swell (the bottom row) is picked once and left to ring. There the loop gives back exactly what it takes from the note's own pitch, and no more, so that pitch rings on for as long as the page is open while everything above it goes, fastest at the top: over a minute or so the string settles toward a plain tone, which keeps the drone. (Giving back would also let a standing offset creep up, so the loop's average is taken out as it goes.) A tone that swells rings for about six seconds if it is not picked again.
-   How loud (OUT): until 1 Jan 2027, night, every string came out at .6 of the loop. Read off the page, a picked string was then 12 to 16 dB under the same tone as a sine and a string left to ring 6 dB under, and Matt: "the strings need to be louder". A picked string now comes out at 1.9 (10 dB more) and one left to ring at 1.2, brought up toward a loudest value of 1.4 (6 dB more, which is the sine's level). `keep/tstr-v2.js` is the string before. */
+   A string left to ring (the bottom row) is a loop that gives back exactly what it takes at the note's own pitch. Three things keep it there.
+     A standing push (a value that is the same all the way round) is the one thing such a loop makes grow, because what is given back to the note is given to it too. A filter inside the loop lets none of it through (hp = in - last in + R * last hp). What that filter takes from the note, and how far ahead it puts it, are worked out at the note's pitch and given back, so the note is neither quieter nor out of tune for it. The filter reaches higher for a higher note (.3 of the square of the note's pitch, in radians a sample), which leaves every overtone still losing a little each time round.
+     The loop is held to a loudest value of 1: while it is under, it gives back a hair more, and while over a hair less (one and a half times the shortfall a second).
+     And if a loop ever runs away, it is emptied and picked again, so nothing of it reaches the page.
+     (Until 2 Jan 2027 the standing push was followed slowly and taken off at a fixed rate. That held below about 500 Hz, which was the whole range then. With the tones' octaves a string left to ring could be far higher, and there the push outran it: the loop ran away after a minute at 600 Hz, a second and a half at 1200, at once above 4 kHz, and took the page's sound with it. `keep/tstr-v3.js`.)
+   How loud (OUT): until 1 Jan 2027, night, every string came out at .6 of the loop. Read off the page, a picked string was then 12 to 16 dB under the same tone as a sine and a string left to ring 6 dB under, and Matt: "the strings need to be louder". A picked string now comes out at 1.9 (10 dB more) and one left to ring at a loudest value of 1.4 (6 dB more, which is the sine's level). `keep/tstr-v2.js` is the string before. */
 class ToneStr{
   constructor(sr,f,seed){this.sr=sr;this.b=new Float32Array(8192);this.tmp=new Float32Array(8192);this.w=0;this.z=0;this.ft=f>12?f:110;this.fc=this.ft;this.pk=0;this.seed=(seed>>>0)||0x9e3779b9;
-    this.lfo=-1;this.todo=0;this.dc=0;this.g=1;this.kf=1-Math.exp(-1/(.002*sr));this.hi=0;this.lo=0;this.st=0;this.base=0;this.top=0;this.flat=0;this.got=false;this.picks=0}
+    this.lfo=-1;this.todo=0;this.hx=0;this.hy=0;this.burst=0;this.kf=1-Math.exp(-1/(.002*sr));this.hi=0;this.lo=0;this.st=0;this.base=0;this.top=0;this.flat=0;this.got=false;this.picks=0}
   rnd(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;this.seed=x||0x9e3779b9;return x/2147483648-1}
   msg(o){if(o&&o.lfo!=null){const v=o.lfo?1:0;if(v!==this.lfo){this.lfo=v;if(!v)this.todo=.85}}}
   pick(vel){const b=this.b,M=b.length-1,sr=this.sr,N=Math.max(8,Math.min(8000,Math.round(sr/this.fc))),pos=Math.max(1,Math.round(N*.26)),t=this.tmp,a=Math.min(.98,1-Math.exp(-6.2832*this.fc*(.6+1.4*vel)/sr));
@@ -1289,7 +1294,11 @@ class ToneStr{
     const sc=.4*vel/Math.sqrt(e/N+1e-12),w=this.w;for(let k=0;k<N;k++){const i=(w-N+k)&M;b[i]=b[i]*.3+t[k]*sc}
     this.z=b[(w-N-1)&M];this.pk=1;this.picks++}
   /* e: the tone's swell, which may be missing; out: the string */
-  run(e,out,n){const sr=this.sr,b=this.b,M=b.length-1,sh=.3,kR=1/(4*sr),dr=this.lfo===0,rho=dr?1:Math.pow(10,-3/(this.fc*6)),kd=1/(2*sr),kg=1/(1.5*sr),kf=this.kf,OUT=dr?1.2:1.9;let w=this.w,z=this.z,fc=this.fc,pk=this.pk,dc=this.dc,g=this.g;
+  run(e,out,n){const sr=this.sr,b=this.b,M=b.length-1,sh=.3,kR=1/(4*sr),dr=this.lfo===0,rho=dr?1:Math.pow(10,-3/(this.fc*6)),kf=this.kf,OUT=dr?1.4:1.9;let w=this.w,z=this.z,fc=this.fc,pk=this.pk,hx=this.hx,hy=this.hy;
+    /* the numbers of a string left to ring, worked out once for this stretch: R is the pole of the filter that keeps a standing push out of the loop, hg what that filter takes from the note's own pitch, hd how far ahead it puts it (in samples), ka how hard the loop is held to a loudest value of 1 */
+    let R=0,hg=1,hd=0,ka=0;if(dr){const w0=6.283185307*fc/sr,c=1-Math.cos(w0),wc=Math.min(.5,.3*w0*w0);R=1-wc;hg=Math.sqrt((wc*wc+2*R*c)/(2*c));
+      /* hd: the filter's lead, less what the loop's own smoothing really holds the note back by beyond the .3 of a sample it is reckoned at (the two differ only high up) */
+      hd=((Math.PI-w0)/2-Math.atan2(R*Math.sin(w0),1-R*Math.cos(w0)))/w0-(Math.atan2(sh*Math.sin(w0),1-sh+sh*Math.cos(w0))/w0-sh);ka=1.5/fc}
     if(this.todo){this.pick(this.todo*(1+.1*this.rnd()));this.todo=0;z=this.z;pk=this.pk}
     for(let i=0;i<n;i++){
       if(e&&this.lfo!==0){const v=e[i];if(!this.got){this.got=true;this.hi=this.lo=this.base=this.top=v}
@@ -1297,11 +1306,15 @@ class ToneStr{
         if(!this.st){if(v<this.base)this.base=this.top=v;if(v>this.top){this.top=v;this.flat=0}else if(H>1e-5&&this.top-this.base>=H&&++this.flat>=3){this.w=w;this.z=z;this.fc=fc;this.pick(1+.1*this.rnd());z=this.z;pk=this.pk;this.st=1;this.base=v}}
         else{if(v<this.base)this.base=v;else if(v>this.base+.5*H){this.st=0;this.top=v;this.flat=0}}}
       fc+=(this.ft-fc)*kf;
-      if(pk>1e-6){const x=w-sr/fc+sh,xi=Math.floor(x),et=x-xi,v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*et;let y=rho*(v+(z-v)*sh);
-        if(dr){const c=1-Math.cos(6.283185307*fc/sr);y/=Math.sqrt((1-2*sh*(1-sh)*c)*(1-2*et*(1-et)*c));dc+=kd*(y-dc);y-=dc*kd*200}
-        z=v;b[w&M]=y;w=(w+1)&M;g+=kg*((dr?Math.max(1,Math.min(8,1.4/(pk*OUT+1e-9))):1)-g);out[i]=y*OUT*g;const ay=y<0?-y:y;pk=ay>pk?ay:pk*.99995}   /* left to ring, it is brought up as it settles, so a tone that has become plain is as loud as a plain tone */
+      if(pk>1e-6){const x=w-sr/fc+sh-hd,xi=Math.floor(x);let et=x-xi;
+      /* left to ring, the reading between two samples is weighted so that the note's own pitch is held back by exactly the part of a sample asked for (a plain weighting is a little off high up, and a loop that gives back everything has to be exact) */
+      if(dr){const w0=6.283185307*fc/sr,a=Math.sin(et*w0),q=a+Math.sin((1-et)*w0);if(q>1e-9)et=a/q}
+      const v0=b[xi&M],v=v0+(b[(xi+1)&M]-v0)*et;let y=rho*(v+(z-v)*sh);
+        if(dr){const c=1-Math.cos(6.283185307*fc/sr);y*=hg/Math.sqrt((1-2*sh*(1-sh)*c)*(1-2*et*(1-et)*c));const h=y-hx+R*hy;hx=y;hy=h;y=h*(1+(pk>2?-1:1-pk)*ka)}
+        if(!(y>-16&&y<16)){b.fill(0);y=0;hx=hy=0;pk=0;this.z=0;if(dr)this.todo=1;this.burst=(this.burst|0)+1}   /* a loop that has run away is emptied, and a string left to ring is picked again: it must never reach the page's output */
+        z=pk?v:0;b[w&M]=y;w=(w+1)&M;out[i]=y*OUT;const ay=y<0?-y:y;pk=ay>pk?ay:pk*.99995}
       else{out[i]=0;w=(w+1)&M}}
-    this.w=w;this.z=z;this.fc=fc;this.pk=pk;this.dc=dc;this.g=g}
+    this.w=w;this.z=z;this.fc=fc;this.pk=pk;this.hx=hx;this.hy=hy}
 }
 /* the same classes, handed to the audio thread as text */
 const WORKLET=Pads.toString()+"\nregisterProcessor('pads',class extends AudioWorkletProcessor{constructor(){super();this.h=new Pads(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1){this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);if(this.h.out.length){this.port.postMessage(this.h.out);this.h.out=[]}}return true}});"+Strings.toString()+"\nregisterProcessor('strings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Strings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>1)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate);return true}});"+Rings.toString()+"\nregisterProcessor('rings',class extends AudioWorkletProcessor{constructor(){super();this.h=new Rings(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const c=o[0];if(c&&c.length>3)this.h.render(c[0],c[1],c[0].length,currentFrame/sampleRate,c[2],c[3]);return true}});"+Sp12.toString()+"\nregisterProcessor('sp12',class extends AudioWorkletProcessor{constructor(){super();this.h=new Sp12(sampleRate);this.port.onmessage=e=>this.h.set(e.data)}process(i,o){const a=i[0],c=o[0];if(c&&c.length>1){if(a&&a.length)this.h.run(a[0],a[1]||a[0],c[0],c[1],c[0].length);else this.h.run(null,null,c[0],c[1],c[0].length)}return true}});"+ToneStr.toString()+"\nregisterProcessor('tonestr',class extends AudioWorkletProcessor{static get parameterDescriptors(){return[{name:'f',defaultValue:110,minValue:8,maxValue:9000,automationRate:'k-rate'},{name:'det',defaultValue:0,minValue:-4800,maxValue:4800,automationRate:'k-rate'}]}constructor(o){super();const p=(o&&o.processorOptions)||{};this.h=new ToneStr(sampleRate,p.f,p.seed);this.dead=false;this.port.onmessage=e=>{const m=e.data;if(m&&m.stop)this.dead=true;else if(m&&m.ask)this.port.postMessage({picks:this.h.picks,f:this.h.ft});else this.h.msg(m)}}process(i,o,q){const out=o[0]&&o[0][0];if(out){const f=q.f[0]*Math.pow(2,q.det[0]/1200);if(f>8&&f<20000)this.h.ft=f;this.h.run((i[1]&&i[1][0])||null,out,out.length)}return!this.dead}});";
