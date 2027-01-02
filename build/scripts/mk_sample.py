@@ -45,8 +45,8 @@ rep("const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),","const snap=()
 rep("if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;","if(WAVES.some(w=>w[0]===s.wave))wave=s.wave;sAt=num('sa',0,1,sAt);")
 rep('<p class="dim" id="str-msg" hidden></p>',
     '<p class="dim" id="str-msg" hidden></p><p class="dim" id="smp-msg" hidden></p><p class="dim hint">Sample takes each tone\'s wave from the loop in the Kit window, which can be a file or what the microphone heard: one cycle of the sound, cut where it has a pitch, and played round and round at the tone\'s own pitch. A voice sung or spoken low comes out dark and large; the same voice on a high tone comes out small and bright. Until there is a loop of your own, the tones stay sines.</p>')
-rep('Colour bends the string\'s pitch a little.</p></div>',
-    'Colour bends the string\'s pitch a little.</p></div>\n'
+rep('Colour does not reach a string.</p></div>',
+    'Colour does not reach a string.</p></div>\n'
     '  <div class="ctl" id="smp-ctl" hidden><label for="smp-at">Place</label><output id="smp-at-o" for="smp-at"></output><input type="range" id="smp-at" min="0" max="1000" step="1"><p class="dim hint">Place is where in the sound the first tone\'s cycle is cut, so sliding it goes through the sound\'s vowels. Each tone cuts its own cycle further on, in the order of their turns, so a chord is several moments of the sound at once.</p></div>')
 
 # ---------------- the microphone ----------------
