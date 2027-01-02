@@ -26,9 +26,9 @@ const dlNo=(sd,tu)=>{let x=(Math.imul(sd|0,0x9E3779B1)^Math.imul(tu|0,0x85EBCA6B
   dlSay=d=>{const W=dlOrd(),p=W.indexOf(d);return p<0?'':', hand '+(p+1)+' of '+W.length};
 /* the drawing: the tones dealt to, highest at the top, and the steps that are each one's, over the longest of their cycles (64 beats at most). Time runs in beats, so tones on different rows are drawn against each other as they sound */
 function dlDraw(){const v=$('dl-pic');if(!v)return;while(v.firstChild)v.removeChild(v.firstChild);if(!DL.on){v.setAttribute('viewBox','0 0 320 4');return}
-  const W=dlOrd(),T=W.length,n=EU.n,P=euPat(EU.k,n),rows=W.map((d,p)=>({d,r:amRate(d),fl:amFlip(d),D:dlPat(P,n,DL.h,T,p)})).sort((a,b)=>fOf(b.d)-fOf(a.d)),NS='http://www.w3.org/2000/svg',X0=40,XW=276,RH=11;
+  const W=dlOrd(),T=W.length,n=EU.n,P=euPat(EU.k,n),rows=W.map((d,p)=>({d,r:amRate(d),fl:amFlip(d),D:dlPat(P,n,DL.h,T,p)})).sort((a,b)=>fOf(b.d)-fOf(a.d)),NS='http://www.w3.org/2000/svg',X0=46,XW=270,RH=11;
   const span=Math.min(64,Math.max(1,...rows.map(o=>o.D.L/o.r))),el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);v.appendChild(e);return e};
   v.setAttribute('viewBox','0 0 320 '+(Math.max(1,T)*RH+6));
-  rows.forEach((o,i)=>{const y=3+i*RH;el('line',{x1:X0,y1:y+RH-2,x2:X0+XW,y2:y+RH-2,stroke:'currentColor','stroke-width':.4,opacity:.45});const t=el('text',{x:0,y:y+RH-3,'font-size':9,fill:'currentColor'});t.textContent=txtOf(o.d.c);
+  rows.forEach((o,i)=>{const y=3+i*RH;el('line',{x1:X0,y1:y+RH-2,x2:X0+XW,y2:y+RH-2,stroke:'currentColor','stroke-width':.4,opacity:.45});const t=el('text',{x:0,y:y+RH-3,'font-size':8.5,fill:'currentColor'});t.textContent=txtOf(o.d.c)+(o.d.o>1?' ('+o.d.o+')':'');
     const st=1/o.r,w=Math.max(1.6,st/span*XW-.8);for(let j=0;;j++){const b=(j-o.fl)*st;if(b>=span-1e-9)break;if(b<-1e-9||!o.D.Q[j%o.D.L])continue;el('rect',{x:(X0+b/span*XW).toFixed(1),y:y+1,width:Math.min(w,X0+XW-(X0+b/span*XW)).toFixed(1),height:RH-4,fill:'currentColor'})}})}
 function dlPaint(){if(!$('dl-h'))return;for(const e of document.querySelectorAll('.dl-x'))e.hidden=!DL.on;$('dl-h').value=DL.h;setT($('dl-h-o'),DL.h+(DL.h===1?' step':' steps'));const n=dlOrd().length;setT($('dl-say'),!DL.on?'':n<2?'The deal wants two tones or more that swell: put tones on any row above the steady one.':'');dlDraw()}

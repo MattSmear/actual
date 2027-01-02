@@ -10,7 +10,7 @@ for (const [dir, key] of [['drift-euclid', 'drifteuclid.v1'], ['drift-euclid-yok
     tap = async (c, r) => { const [x, y] = await xy(c, r); await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForTimeout(200) };
   await p.goto(O + dir + '/?probe'); await p.waitForTimeout(900); await p.evaluate(() => document.getElementById('power').click()); await p.waitForTimeout(1200);
   console.log('=====', dir, '| the tones as they start (column,row:turn):', await tus());
-  await tap(8, 2); console.log('the second tone tapped away:', await tus());
+  { const [x, y] = await xy(8, 2); await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(250) } console.log('the second tone held away:', await tus());
   await tap(2, 5); console.log('a tone put down:', await tus());
   const S = await st(); console.log('saved turns:', JSON.stringify(S.dots.map(d => d.tu)));
   await p.reload(); await p.waitForTimeout(900); console.log('after a reload, before sound is on:', await tus()); await p.evaluate(() => document.getElementById('power').click()); await p.waitForTimeout(900); console.log('and with sound on:', await tus());

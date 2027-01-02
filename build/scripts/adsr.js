@@ -30,3 +30,15 @@ function esDraw(){const line=$('es-line'),g=$('es-dots');if(!line||!g)return;con
   pts.push((W-4)+','+(y0-H*(1-depth+depth*w[0])).toFixed(1));line.setAttribute('points',pts.join(' '));
   while(g.firstChild)g.removeChild(g.firstChild);const ns=turns*n;for(let s=0;s<=ns;s++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),hit=P[s%n];c.setAttribute('cx',(4+s/ns*(W-8)).toFixed(1));c.setAttribute('cy',50);c.setAttribute('r',hit?3:2.2);c.setAttribute('fill',hit?'currentColor':'none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-width',1);if(!hit)c.setAttribute('opacity',.55);g.appendChild(c)}}
 function esPaint(){if(!$('es-a'))return;for(const e of document.querySelectorAll('.es-x'))e.hidden=!ES.m;for(const k of['a','d','r']){$('es-'+k).value=Math.round(esFrom(k,ES[k])*1000);setT($('es-'+k+'-o'),esSay(ES[k]))}$('es-s').value=Math.round(ES.s*1000);setT($('es-s-o'),ES.s<.005?'nothing':Math.round(ES.s*100)+'%');esDraw()}
+
+/* ---------- shorter steps, and the tones' octaves (2 Jan 2027) ----------
+   SX: a step of the swells' ring is 1, 1/2, 1/3 or 1/4 of what the tone's row says (SX is 1 to 4, and amRate is that many times the row's). BX is the same for the bass's wobble: that many wobbles where there was one (sent to the engine as bwob.x).
+   A tone has an octave, d.o, 1 to 6: 1 is where it is put down, and each one up doubles its pitch. A tap on a tone takes it to the next, and after 6 to 1 again. A finger held on a circle (HOLDMS) takes it away, where a tap did before. The number is drawn in the circle */
+let SX=1,BX=1;
+const SXS=[1,2,3,4],HOLDMS=550,
+  sxIn=v=>{if(Number.isInteger(v)&&v>=1&&v<=4&&v!==SX){SX=v;esApply()}},
+  bxIn=v=>{if(Number.isInteger(v)&&v>=1&&v<=4)BX=v},
+  ocIn=(d,o)=>{if(Number.isInteger(o)&&o>=1&&o<=6)d.o=o;return d},
+  ocUp=d=>{d.o=(d.o||1)%6+1;touch();paintList()},
+  holdOff=s=>{if(s&&s.hold){clearTimeout(s.hold);s.hold=0}};
+function holdArm(id){const s=drags.get(id);if(!s)return;s.hold=setTimeout(()=>{s.hold=0;if(drags.get(id)!==s||s.moved)return;const d=s.org?near(s.x,s.y,26):s.d;if(!d||dots.indexOf(d)<0)return;s.gone=true;removeDot(d);touch();paintList();paintCtl()},HOLDMS)}

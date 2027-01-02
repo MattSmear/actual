@@ -117,6 +117,54 @@ rep('<div><span id="wave-l">Waveform</span><div class="chips" id="waves" role="g
 rep("\n/* ---------- saving and reloads ---------- */\n","\npaints.push(()=>{const m=$('str-msg'),on=wave==='string'&&(engine==='page'||canThread===false);m.hidden=!on;if(on)setT(m,'String needs the audio thread, which this browser will not start. The tones are sines.')});\n/* ---------- saving and reloads ---------- */\n")
 rep("amFlip,mul:()=>bMul,","amFlip,mul:()=>bMul,ks:d=>!!d.ks,")
 
+# ---------------- shorter steps for both rings, and the tones' octaves (2 Jan 2027; the helpers are in adsr.js) ----------------
+# the swells: a tone's steps come SX times as fast as its row says
+rep("const amRate=d=>{const a=rowOf(d.r).a;return a[0]/a[1]},amFlip=","const amRate=d=>{const a=rowOf(d.r).a;return a[0]/a[1]*SX},amFlip=")
+rep("it is the plain swell.</p></div>",
+    "it is the plain swell.</p></div>\n"
+    '  <div><span id="sx-l">A step is</span><div class="chips" id="sxc" role="group" aria-labelledby="sx-l"></div>'
+    '<p class="dim hint">How long a step of the swells\' ring is, against what the tone\'s row says: all of it, a half, a third or a quarter. At a quarter a tone on the 4 a beat row has 16 steps a beat, which is fast enough to be heard as a buzz as much as a rhythm.</p></div>')
+rep("chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),","chips('fmrs',FMR,x=>x[1],()=>fmr,i=>{fmr=i}),chips('sxc',SXS,x=>x===1?'1':'1/'+x,()=>SX-1,i=>{SX=SXS[i];esApply()}),chips('bxc',SXS,x=>x===1?'1':'1/'+x,()=>BX-1,i=>{BX=SXS[i]}),")
+rep("wave,es:esOut(),","wave,es:esOut(),sx:SX,",s.count("wave,es:esOut(),"))
+rep("const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),","const snap=()=>({v:3,dr:1,gA,tpN,eu:[EU.k,EU.n],es:esOut(),sx:SX,")
+rep("esIn(q.es);","esIn(q.es);sxIn(q.sx);")
+rep("if(s)esIn(s.es);","if(s)esIn(s.es);if(s)sxIn(s.sx);")
+# the wobble: BX wobbles where there was one. By the beat, the count of wobbles is that many times as fast; with Each note, and on the dub line, a note has that many
+rep('<p class="ring" id="be-pic" aria-hidden="true"></p>',
+    '<p class="ring" id="be-pic" aria-hidden="true"></p>\n'
+    '<div class="brow"><span id="bx-l">A step is</span><div class="chips" id="bxc" role="group" aria-labelledby="bx-l"></div></div>\n'
+    '<p class="dim hint">How long a wobble is, against what Wobbles a beat says: all of it, a half, a third or a quarter. With Each note a note has that many wobbles in place of one.</p>')
+rep("h('be-pic',0);","h('be-pic',0);h('bx-l',1);")
+rep("h:bHold,e:bePat()}","h:bHold,e:bePat(),x:BX}")
+rep("BRT[bRt]<0?4/Q.l[j]:BRT[bRt]||Q.r[j];","(BRT[bRt]<0?4/Q.l[j]:BRT[bRt]||Q.r[j])*BX;")
+rep("bState=()=>({bMg:1,bEu:[BE.k,BE.n],","bState=()=>({bMg:1,bEu:[BE.k,BE.n],bX:BX,")
+rep("beIn(q.bEu);","beIn(q.bEu);bxIn(q.bX);")
+rep("wobPos(t,W){const b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6],u=(W.rt>0?b:b-2*h)*r;this.wj=W.rt>0?Math.floor(u):Math.floor(h/6)*38+[0,4,10,14,22,26][((h%6)+6)%6]+Math.floor(u);return u-Math.floor(u)}",
+    "wobPos(t,W){const X=W.x>1?W.x:1,b=(t-this.tref)*this.fb,h=Math.floor(b/2),r=(W.rt>0?W.rt:[2,3,2,4,2,6][((h%6)+6)%6])*X,u=(W.rt>0?b:b-2*h)*r;this.wj=W.rt>0?Math.floor(u):(Math.floor(h/6)*38+[0,4,10,14,22,26][((h%6)+6)%6])*X+Math.floor(u);return u-Math.floor(u)}")
+rep("dlp=v.rt*this.fb/sr,","WX=W.x>1?W.x:1,dlp=v.rt*WX*this.fb/sr,")
+rep("if(lp>=1){if(v.one)lp=1;else{lp-=1;v.j=this.wn=(this.wn|0)+1}}u=lp}","if(lp>=1){if(v.one&&(v.wc=(v.wc|0)+1)>=WX)lp=1;else{lp-=1;v.j=this.wn=(this.wn|0)+1}}u=lp}")
+rep("if(!q.s){v.lp=0;v.j=this.wn=(this.wn|0)+1}","if(!q.s){v.lp=0;v.wc=0;v.j=this.wn=(this.wn|0)+1}")
+# the tones' octaves
+rep("function mkDot(c,r,v,k,sg){return{k:k?1:0,","function mkDot(c,r,v,k,sg){return{o:1,k:k?1:0,")
+rep("const fOf=d=>base*valOf(d.c);","const fOf=d=>base*valOf(d.c)*(1<<((d.o||1)-1));")
+rep("dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg,tp:tpOut(d),tu:d.tu}))","dots:dots.map(d=>({c:d.c,r:d.r,vol:d.vol,k:d.k,sg:d.sg,tp:tpOut(d),tu:d.tu,o:d.o}))",2)
+rep("tuIn(tpIn(mkDot(d.c,d.r,d.vol,d.k,d.sg),d.tp),d.tu)","ocIn(tuIn(tpIn(mkDot(d.c,d.r,d.vol,d.k,d.sg),d.tp),d.tu),d.o)")
+rep("tuIn(tpIn(mkDot(o.c,o.r,o.vol,0,0),o.tp),o.tu)","ocIn(tuIn(tpIn(mkDot(o.c,o.r,o.vol,0,0),o.tp),o.tu),o.o)")
+# a tap is the next octave; a held finger takes the circle away; a tone's path is kept until the tone is dragged
+rep("drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});return}}","drags.set(ev.pointerId,{org:true,x:p.x,y:p.y,moved:false});holdArm(ev.pointerId);return}}")
+rep("tp:tpOn&&!d.k?[{t:0,c:d.c,r:d.r}]:null});if(tpOn&&!d.k)d.tp=null;touch();paintList()});","tp:tpOn&&!d.k?[{t:0,c:d.c,r:d.r}]:null});if(!fresh)holdArm(ev.pointerId);touch();paintList()});")
+rep("if(s.org){if(Math.hypot(p.x-s.x,p.y-s.y)>8){s.moved=true;orgDrag=true}","if(s.org){if(Math.hypot(p.x-s.x,p.y-s.y)>8){s.moved=true;orgDrag=true;holdOff(s)}")
+rep("if(Math.hypot(p.x-s.x,p.y-s.y)>8)s.moved=true;if(s.moved||s.fresh){if(s.moved&&!s.tp&&s.d.tp)s.d.tp=null;","if(Math.hypot(p.x-s.x,p.y-s.y)>8){s.moved=true;holdOff(s)}if(s.moved||s.fresh){if(s.moved&&s.d.tp)s.d.tp=null;")
+rep("function endDrag(ev,cancel){const s=drags.get(ev.pointerId);if(!s)return;drags.delete(ev.pointerId);","function endDrag(ev,cancel){const s=drags.get(ev.pointerId);if(!s)return;drags.delete(ev.pointerId);holdOff(s);")
+rep("if(!cancel&&!s.moved){const d=near(s.x,s.y,26);if(d)removeDot(d);else if(room(putK)){","if(!cancel&&!s.moved&&!s.gone){const d=near(s.x,s.y,26);if(d){if(!d.k)ocUp(d)}else if(room(putK)){")
+rep("if(!cancel&&!s.fresh&&!s.moved&&performance.now()-s.t<450)removeDot(s.d);","if(!cancel&&!s.fresh&&!s.moved&&!s.gone&&!s.d.k)ocUp(s.d);")
+# the number in the circle, drawn after the origin's handle so a tone that sits on the origin shows its number too
+rep("g.fillRect(orgX-7,orgY-7,14,14);g.strokeRect(orgX-7,orgY-7,14,14);g.lineWidth=1;",
+    "g.fillRect(orgX-7,orgY-7,14,14);g.strokeRect(orgX-7,orgY-7,14,14);g.lineWidth=1;\n"
+    "  g.font='600 13px system-ui,-apple-system,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';for(const d of dots)if(!d.k){const t=String(d.o||1);g.lineWidth=3;g.strokeStyle=C.paper;g.strokeText(t,d.px,d.py+.5);g.fillStyle=C.ink;g.fillText(t,d.px,d.py+.5)}g.lineWidth=1;g.textAlign='start';g.textBaseline='alphabetic';")
+rep("amFlip,mul:()=>bMul,ks:d=>!!d.ks,","amFlip,mul:()=>bMul,ks:d=>!!d.ks,org:()=>[ox,oy],sx:()=>SX,bx:()=>BX,")
+rep("Tap a dot to take it away.","The number in a tone's circle is its octave: it is put down at 1, a tap takes it up one, each octave twice the pitch, and after 6 it is at 1 again. Hold a finger on a circle to take it away.")
+
 # ---------------- the deal: the swells' ring as one line, its hits dealt round the tones (deal.js) ----------------
 # Drift euclid yoked has no one ring to deal, so it is made from the page as it stands here, before the deal goes in
 NODEAL=s
